@@ -1,9 +1,9 @@
 {
     "openapi": "3.1.0",
     "info": {
-        "title": "api · 站群管理接口",
+        "title": "api · 站点管理接口",
         "version": "1.0.0",
-        "description": "面向 AI Agent 与外部程序的站群管理 API：站点、页面布局、区块、内容、菜单、CSS、JS、发布与运维巡检。统一信封 {status,msg,data}；成功 status=200，业务失败 status=201。"
+        "description": "面向 AI Agent 与外部程序的站点管理 API：站点、页面布局、区块、内容、菜单、CSS、JS、发布与运维巡检。统一信封 {status,msg,data}；成功 status=200，业务失败 status=201。"
     },
     "servers": [
         {

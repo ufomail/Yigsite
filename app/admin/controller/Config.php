@@ -131,7 +131,7 @@ class Config extends Admin
         3 => ['ui', 'login_base', 'login_more'],      // 后台管理（layui）
         4 => [],                                      // 命令行应用：无应用级配置
         5 => ['schema', 'login_base', 'login_switch'], // Schema 驱动后台
-        7 => [],                                      // 站群前台：骨架型，无应用级配置
+        7 => [],                                      // 站点前台：骨架型，无应用级配置
     ];
 
     /**
@@ -463,7 +463,7 @@ class Config extends Admin
             3 => '后台管理（layui）',
             4 => '命令行应用',
             5 => '后台管理（Schema 驱动）',
-            7 => '站群前台',
+            7 => '站点前台',
         ];
         return $map[$appType] ?? ('未知(' . $appType . ')');
     }

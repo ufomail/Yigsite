@@ -19,7 +19,7 @@ return [
         : 'hplus',
 
     // 站点基础信息（供 sys 视图/登录页渲染，缺失仅显示为空，不报错）
-    'site_title' => '站群管理后台',
+    'site_title' => '站点管理后台',
     'site_logo'  => '/admin/img/logo.png',
     'background' => '/static/admin/page/login/images/denglu.jpg',
 

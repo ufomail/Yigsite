@@ -717,7 +717,7 @@ class BlockGallery extends Base
                 'items' => [
                     ['date' => '2018', 'title' => '成立', 'desc' => '三人团队，从建站外包起步。'],
                     ['date' => '2021', 'title' => '产品化', 'desc' => '沉淀出站点域与区块体系。'],
-                    ['date' => '2026', 'title' => '站群上线', 'desc' => '一套后台管理 N 个站点。'],
+                    ['date' => '2026', 'title' => '站点上线', 'desc' => '一套后台管理 N 个站点。'],
                 ],
             ],
 
@@ -798,7 +798,7 @@ class BlockGallery extends Base
                 'items' => [
                     ['text' => '展会营销'],
                     ['text' => '订货系统'],
-                    ['text' => '官网站群'],
+                    ['text' => '官网站点'],
                     ['text' => '内容运营'],
                 ],
             ],

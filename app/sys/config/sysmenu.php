@@ -46,7 +46,7 @@ return [
             ['name' => '移除',   'action_name' => 'remove',      'type' => 4,  'parent_action' => 'list', 'sortid' => 80],
             ['name' => '清理',   'action_name' => 'purge',       'type' => 14, 'parent_action' => 'list', 'sortid' => 90],
         ],
-        // 站群前台（骨架型）：**无默认动作集**。
+        // 站点前台（骨架型）：**无默认动作集**。
         // 必须显式给空数组 —— 缺键会命中 `$allTemplates[$appType] ?? $allTemplates[1]`，
         // 静默按 admin 建 26 条默认动作。
         7 => [],

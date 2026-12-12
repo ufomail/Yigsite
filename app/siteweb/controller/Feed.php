@@ -282,7 +282,7 @@ class Feed extends Base
      * RSS 取数（2026-12-12）：新闻（type=2）优先，空则回退案例（type=1）。
      *
      * 为什么兜底：空 `<channel>` 对聚合器与 AI 抓取是"停更"负信号，
-     * 而本站群有多个站点只发案例（type=1）、不发新闻（type=2）。
+     * 而本站点有多个站点只发案例（type=1）、不发新闻（type=2）。
      *
      * @return array<int,array<string,mixed>>
      */
@@ -409,7 +409,7 @@ class Feed extends Base
 
         // 分类页（只收录启用分类，且该分类下确实有已发布内容）
         // 2026-12-13：空分类页与空频道页同性质——200 但无内容，提交只会稀释站点质量。
-        // 注：这里判断的是「内容直接挂在分类上」；当前站群的分类都是单层，
+        // 注：这里判断的是「内容直接挂在分类上」；当前站点的分类都是单层，
         // 若将来出现父子分类，父分类需改用后代分类集合判断（Page::categoryDescendantIds）。
         $usedCatIds = array_map('intval', SiteContent::where('site_id', $this->site->id)
             ->where('status', 1)

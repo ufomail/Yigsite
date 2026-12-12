@@ -25,7 +25,7 @@ class SiteService extends BaseSiteService
      *  1) `cd_site_domain` 里该站 `is_primary=1` 的绑定域名 → `//域名/`（协议相对，http/https 都能用；
      *     前台按 Host 解析站点，见 app/siteweb 的 SiteResolver）；
      *  2) 无绑定域名时退到 `cd_site.domain`（主域名字段）；
-     *  3) 再退到**开发态单入口**：`/{站群前台目录}/?site={code}`（仅 app()->isDebug() 生效，
+     *  3) 再退到**开发态单入口**：`/{站点前台目录}/?site={code}`（仅 app()->isDebug() 生效，
      *     因为 `?site=` 切换只在 debug 下被 siteweb 认；生产环境返回空串，按钮自动不显示，
      *     避免把人带到错误站点）。
      *
@@ -52,7 +52,7 @@ class SiteService extends BaseSiteService
      * 算某个站点的前台访问地址（口径见 indexList 注释）
      *
      * 优先级（**实测校正 2026-12-01**）：
-     *  1) **调试态优先单入口** `/{站群前台目录}/?site={code}` —— 本机 `expo.local / erporder.local`
+     *  1) **调试态优先单入口** `/{站点前台目录}/?site={code}` —— 本机 `expo.local / erporder.local`
      *     并没有写进 hosts（实测 `Resolve-DnsName expo.local` = DNS name does not exist），
      *     若优先返回 `//expo.local/`，用户点"访问网站"只会看到浏览器 DNS 报错；
      *  2) 生产态（非 debug）用**绑定的主域名** → 站点 `domain` 字段，协议相对 `//域名/`；
@@ -90,7 +90,7 @@ class SiteService extends BaseSiteService
     }
 
     /**
-     * 站群前台应用的目录名（cd_application.app_type=7）
+     * 站点前台应用的目录名（cd_application.app_type=7）
      *
      * 不写死 `siteweb`：应用目录可改，按类型现查（请求内静态缓存，列表 20 行只查一次）。
      */

@@ -10,7 +10,7 @@
  *
  *   · `app/sys/config/sysblock.php` —— **页面组合**（SPA 多端）的区块与布局注册表，
  *     类型是 action-view / metric / chart / text / iframe，落在 `cd_page_block`；
- *   · 本文件 —— **官网站群**的区块参数契约，类型是 hero / feature-grid / …（30 种），
+ *   · 本文件 —— **官网站点**的区块参数契约，类型是 hero / feature-grid / …（30 种），
  *     落在 `cd_site_block`。两者是不同链路，类型名不重叠、不得互相引用。
  *
  * ## 字段类型（`type`）白名单

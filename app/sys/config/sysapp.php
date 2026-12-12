@@ -40,7 +40,7 @@
  *                     语言字典 `cd_language` 由两条链路共用。
  *                   ⚠ 2026-09-19 第二批：本字段替掉了 `ViewGenerator::uiLangEnabled()` 里
  *                   `$appTypeId === 3` 的硬编码——新增应用类型只需在此声明。
- *   skeleton_only   该应用类型是否**只产应用骨架、不参与业务代码生成**（2026-12-01 新增，当前仅 7=站群前台）。
+ *   skeleton_only   该应用类型是否**只产应用骨架、不参与业务代码生成**（2026-12-01 新增，当前仅 7=站点前台）。
  *                   true  = `application build` 复制 `template/{key}/` 骨架即全部产物；
  *                           `gen business` / `gen controller|service|validate` 对该类型显式拒绝并说明原因
  *                           （站点前台是「骨架 + site_* 数据驱动」，没有 per-menu 的 CRUD）。
@@ -207,17 +207,17 @@ return [
      */
     /**
      * ============================================================================
-     * app_type=7：站群前台（2026-12-01 新增，编号跳过 6）
+     * app_type=7：站点前台（2026-12-01 新增，编号跳过 6）
      * ============================================================================
      *
      * ## 是什么
      *
-     * 面向**公开访问的站群前台**：一个应用承载 N 个站点（`site` 记录，按 `site_domain` 解析域名），
+     * 面向**公开访问的站点前台**：一个应用承载 N 个站点（`site` 记录，按 `site_domain` 解析域名），
      * 渲染页面/栏目/内容/RSS/sitemap。**无登录、无菜单、无动作、无角色权限树**。
      *
      * ## 与 1~5 的根本差异：骨架型，不参与业务生成
      *
-     * 其余五类都是「按菜单生成业务代码」（列表/表单/接口/命令）。站群前台的页面由
+     * 其余五类都是「按菜单生成业务代码」（列表/表单/接口/命令）。站点前台的页面由
      * `site_page` / `site_block` 数据驱动，没有 per-menu 的 CRUD ⇒ 本类型声明 `skeleton_only=true`：
      *   · `application build` 复制 `template/sites/` 骨架（控制器/路由/中间件/视图）即全部产物；
      *   · `gen business` / `gen controller|service|validate` 对该类型**显式拒绝**并提示原因。
@@ -238,7 +238,7 @@ return [
      */
     7 => [
         'key'                 => 'sites',
-        'label'               => '站群前台',
+        'label'               => '站点前台',
         'action_segment'      => 7,
         'menu_segment'        => 7,
         'view_segment'        => null,
@@ -250,7 +250,7 @@ return [
             'site', 'site_domain', 'site_page', 'site_block', 'site_block_placement', 'site_content',
             'site_content_category', 'site_menu', 'site_form_entry', 'site_css', 'site_js',
         ],
-        'note'                => '站群前台：一个应用承载 N 个站点（site 记录，按 site_domain 解析）；'
+        'note'                => '站点前台：一个应用承载 N 个站点（site 记录，按 site_domain 解析）；'
             . '公开渲染页面/栏目/内容/RSS/sitemap，无登录、无菜单、无动作，不参与 gen business（骨架型）。'
             . '依赖 11 张 site_* 表（唯一表源 docs/meta/site-db.php），建应用时会检查，缺失即拒绝。'
             . '编号 6 永久空缺，不复用。',

@@ -30,7 +30,7 @@ class Index extends Admin
 		// 有偏好行（哪怕清单为空）= 已定制 → 按用户自选与顺序渲染（见 quickEntries 注释）
 		$quickPref = $this->quickPrefRow();
 		$appDir    = $this->dashboardAppDir();
-		// 站群运营报表（2026-12-11）：线索来源转化 + 按站健康分（后者带 5 分钟文件缓存）
+		// 站点运营报表（2026-12-11）：线索来源转化 + 按站健康分（后者带 5 分钟文件缓存）
 		$lead     = \data\service\SiteOpsReport::leadSources(30);
 		$health   = \data\service\SiteOpsReport::siteHealth();
 		$this->view->assign([
@@ -52,7 +52,7 @@ class Index extends Admin
 				: $this->quickMenus(),
 			// 是否已定制：视图据此显示「已定制」提示与空态文案
 			'quickCustom' => $quickPref !== null,
-			// 站群运营报表（2026-12-11）：线索来源转化 + 按站健康分（后者带 5 分钟文件缓存）
+			// 站点运营报表（2026-12-11）：线索来源转化 + 按站健康分（后者带 5 分钟文件缓存）
 			'leadRows'    => $lead['rows'],
 			'leadTotal'   => $lead['total'],
 			'leadSince'   => $lead['since'],
