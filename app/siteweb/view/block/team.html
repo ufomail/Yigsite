@@ -1,0 +1,25 @@
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='核心团队'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-grid site-grid--{$props['columns']|default='4'}">
+            {volist name="props.items" id="item"}
+            <article class="site-card site-member">
+                {if condition="!empty($item['avatar'])"}
+                <div class="site-member__avatar"><img loading="lazy" decoding="async" src="{$item['avatar']}" alt="{$item['name']|default=''}"></div>
+                {/if}
+                <h3 class="site-card__title">{$item['name']|default=''}</h3>
+                <p class="site-member__role">{$item['role']|default=''}</p>
+                {if condition="!empty($item['desc'])"}
+                <p class="site-card__desc">{$item['desc']}</p>
+                {/if}
+            </article>
+            {/volist}
+        </div>
+    </div>
+</section>

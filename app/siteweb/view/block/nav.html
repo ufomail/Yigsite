@@ -1,0 +1,80 @@
+{/* 导航（2026-12-02）：菜单项带「当前页」标记（active/current），CTA 地址走 cta_url 参数。
+   二级菜单在桌面悬停展开，子项多时面板内滚动（见 tokens.css `.site-nav__sub`）。 */}
+<div class="site-container">
+    <nav class="site-nav">
+        <a class="site-nav__brand" href="{$base}/{$site_query}">
+            {if condition="!empty($site['logo']) and (!isset($props['show_logo']) or $props['show_logo'] neq '0')"}
+            <img loading="lazy" decoding="async" class="site-nav__logo" src="{$site['logo']}" alt="{$site['name']}">
+            {else /}
+            {$site['name']}
+            {/if}
+        </a>
+
+        {if condition="!empty($menus)"}
+        <ul class="site-nav__links">
+            {volist name="menus" id="m"}
+            <li class="{if condition="!empty($m['children'])"}has-sub{/if}{if condition="!empty($m['current'])"} is-current{/if}">
+                <a class="{if condition="!empty($m['active'])"}is-active{/if}"{if condition="!empty($m['active'])"} aria-current="page"{/if} href="{$m['url']}" target="{$m['target']}">{$m['title']}</a>
+                {if condition="!empty($m['children'])"}
+                <ul class="site-nav__sub">
+                    {volist name="m.children" id="c"}
+                    <li><a class="{if condition="!empty($c['active'])"}is-active{/if}"{if condition="!empty($c['active'])"} aria-current="page"{/if} href="{$c['url']}" target="{$c['target']}">{$c['title']}</a></li>
+                    {/volist}
+                </ul>
+                {/if}
+            </li>
+            {/volist}
+        </ul>
+        {else /}
+        <ul class="site-nav__links">
+            {volist name="pages" id="p"}
+            <li>
+                <a class="{if condition="!empty($page) and $page['slug'] eq $p['slug']"}is-active{/if}"
+                   href="{if condition="$p['is_home'] eq 1"}{$base}/{$site_query}{else /}{$base}/p/{$p['slug']}{$site_query}{/if}">{$p['title']}</a>
+            </li>
+            {/volist}
+            <li><a href="{$base}/cases{$site_query}">案例</a></li>
+            <li><a href="{$base}/news{$site_query}">新闻</a></li>
+        </ul>
+        {/if}
+
+        <div class="site-nav__actions">
+            {if condition="!empty($translate) and $translate['position'] eq 'nav'"}
+            <div id="translate" class="site-nav__lang" aria-label="语言切换"></div>
+            {/if}
+            {if condition="!isset($props['show_search']) or $props['show_search'] neq '0'"}
+            <form class="site-nav__search" action="{$base}/search{$site_query}" method="get" role="search">
+                {if condition="!empty($site_query)"}
+                <input type="hidden" name="site" value="{$site['code']}">
+                {/if}
+                <input type="search" name="q" placeholder="搜索" aria-label="站内搜索" maxlength="50">
+            </form>
+            {/if}
+            <a class="site-btn site-btn--primary site-btn--sm" href="{if condition="!empty($props['cta_url'])"}{$props['cta_url']}{else /}{$base}/p/contact{$site_query}{/if}">{$props['cta_text']|default='预约演示'}</a>
+        </div>
+
+        <details class="site-nav__mobile">
+            <summary aria-label="打开菜单">☰</summary>
+            <div class="site-nav__mobile-panel">
+                {if condition="!empty($menus)"}
+                {volist name="menus" id="m"}
+                <a class="{if condition="!empty($m['active'])"}is-active{/if}" href="{$m['url']}" target="{$m['target']}">{$m['title']}</a>
+                {volist name="m.children" id="c"}
+                <a class="site-nav__sub-link{if condition="!empty($c['active'])"} is-active{/if}" href="{$c['url']}" target="{$c['target']}">↳ {$c['title']}</a>
+                {/volist}
+                {/volist}
+                {else /}
+                {volist name="pages" id="p"}
+                <a href="{if condition="$p['is_home'] eq 1"}{$base}/{$site_query}{else /}{$base}/p/{$p['slug']}{$site_query}{/if}">{$p['title']}</a>
+                {/volist}
+                <a href="{$base}/cases{$site_query}">案例</a>
+                <a href="{$base}/news{$site_query}">新闻</a>
+                {/if}
+                {if condition="!isset($props['show_search']) or $props['show_search'] neq '0'"}
+                <a href="{$base}/search{$site_query}">搜索</a>
+                {/if}
+                <a class="site-btn site-btn--primary" href="{if condition="!empty($props['cta_url'])"}{$props['cta_url']}{else /}{$base}/p/contact{$site_query}{/if}">{$props['cta_text']|default='预约演示'}</a>
+            </div>
+        </details>
+    </nav>
+</div>

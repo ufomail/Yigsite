@@ -1,0 +1,36 @@
+{/* 案例列表（2026-12-01 契约对齐）：补眉标/副标题输出；limit/category 由控制器消费，模板不读属正常。 */}
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='客户案例'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-grid site-grid--{$props['columns']|default='3'}">
+            {volist name="items" id="item"}
+            <article class="site-card">
+                {if condition="!empty($item['cover'])"}
+                <div class="site-card__media">{:site_picture($item['cover'] ?? '', $item['title'] ?? '')}</div>
+                {/if}
+                <h3 class="site-card__title"><a href="{$base}/c/{$item['slug']}{$site_query}">{$item['title']}</a></h3>
+                {if condition="!empty($item['rating'])"}
+                <div class="site-rating" aria-label="评分 {$item['rating']} 分">
+                    {for start="1" end="6"}
+                    <span class="site-rating__star{if condition="$i elt $item['rating']"} is-on{/if}">★</span>
+                    {/for}
+                </div>
+                {/if}
+                {if condition="!empty($item['result'])"}
+                <div class="site-card__result">{$item['result']}</div>
+                {/if}
+                <p class="site-card__desc">{$item['summary']|default=''}</p>
+            </article>
+            {/volist}
+        </div>
+        {if condition="empty($items)"}
+        <p class="site-section__subtitle">暂无内容</p>
+        {/if}
+    </div>
+</section>

@@ -1,0 +1,107 @@
+<div id="page-wrapper" class="gray-bg dashbard-1">
+	<div class="row border-bottom gt-topbar" style="position:relative">
+			<!-- 顶栏：左操作区 + 多标签 tab 条 + 右工具区。
+		     三块宽度互不重叠：tab 条由 style.css 在 nav 内裁切滚动（2026-09-11 修复重叠），
+		     左侧操作区宽度由 nav 的 padding-left 让出（contabs.js 量测写入 CSS 变量，
+		     故首个 tab 不再需要写死 margin-left:80px）。 -->
+		<nav class="navbar navbar-static-top page-tab J_menuTabs" role="navigation">
+			<ul class="nav navbar-top-links pull-left" style="position:absolute; left:0; top:0; z-index:2;">
+				<li style="padding:0">
+					<a class="navbar-minimalize" title="关闭左侧导航"><i class="fa fa-bars"></i></a>
+				</li>
+				<li style="padding:0; margin-right:2px">
+					<a class="roll-nav roll-left J_tabLeft hidden-xs" title="向左滚动标签"><i class="fa fa-backward"></i></a>
+				</li>
+				<li style="padding:0; margin-right:2px">
+					<a class="roll-nav roll-right J_tabRight hidden-xs" title="向右滚动标签"><i class="fa fa-forward"></i></a>
+				</li>
+			</ul>
+			<ul  class="nav navbar-top-links pull-left page-tabs-content hidden-xs">
+				<li class="active J_menuTab" data-id="{:url('admin/Index/main')}">
+					<a class="top-menu">后台首页 <i class="fa fa-times-circle"></i></a>
+				</li>
+			</ul>
+		</nav>
+		<ul class="nav navbar-top-links navbar-right">
+				<li class="dropdown hidden-xs" onclick="fullScreen()">
+					<a class="count-info" href="#" title="全屏">
+						<i class="glyphicon glyphicon-fullscreen"></i>
+					</a>
+				</li>
+				<li class="dropdown hidden-xs" id="cache">
+					<a class="count-info" href="#" title="清除缓存">
+						<i class="glyphicon glyphicon-trash"></i>
+					</a>
+				</li>
+				<script>
+				/* 顶栏「清除缓存」原为仅有图标、无任何点击绑定的死按钮（2026-09-09 浏览器测试发现）。
+				   Index 皮肤页的 jQuery/layer 均位于 body 尾部，此脚本须在 DOMContentLoaded 后再绑定；
+				   直连 Base/clearData，与「同步数据库」一致的确认式运维操作。 */
+				(function () {
+					var cacheUrl = "{:url('admin/Base/clearData')}";
+					function bindCache() {
+						var a = document.querySelector('#cache a.count-info');
+						if (!a) return;
+						a.addEventListener('click', function (e) {
+							e.preventDefault();
+							layer.confirm('确认清除运行缓存吗？清除后需重新登录。', {
+								title: '清除缓存'
+							}, function (index) {
+								layer.close(index);
+								var xhr = new XMLHttpRequest();
+								xhr.open('POST', cacheUrl);
+								xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+								// CSRF（2026-10-31）：原生 XHR 不走 $.ajaxSetup，缺这一行在 csrf_enable 开启后 403
+								var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+								if (csrfMeta && csrfMeta.content) { xhr.setRequestHeader('X-CSRF-Token', csrfMeta.content); }
+								xhr.onreadystatechange = function () {
+									var data = {};
+									if (xhr.readyState === 4) {
+										try { data = JSON.parse(xhr.responseText); } catch (e) {}
+										if (xhr.status === 200 && data.status === '00') {
+											layer.msg(data.msg || '清除成功');
+											/* runtime 被清空后 session 文件亦删除，须回登录页重新登录 */
+											setTimeout(function () { window.top.location.reload(); }, 800);
+										} else {
+											layer.msg(data.msg || '清除失败');
+										}
+									}
+								};
+								xhr.send();
+							});
+						});
+					}
+					if (document.readyState === 'loading') {
+						document.addEventListener('DOMContentLoaded', bindCache);
+					} else {
+						bindCache();
+					}
+				})();
+				</script>
+				<li class="dropdown">
+					<div data-toggle="dropdown" data-hover="dropdown" class="user-name-area" style="cursor:pointer;">
+					<img src="{:app_cfg(null,'ui_site_logo') ?: config('base.site_logo')}" width="28" height="28" style="border-radius:50%; margin-right:5px;">
+						{:session('admin.username')} <span class="caret"></span>
+					</div>
+					<ul class="dropdown-menu animated fadeInRight m-t-xs" style="margin-top:10px;">
+						<!-- 手机端（≤768px）顶部多标签条 hidden-xs 隐藏，用户从这里也能回到首页（2026-10-20） -->
+						<li><a href="{:url('admin/Index/main')}" class="J_menuItem"><i class="fa fa-home"></i> 后台首页</a></li>
+						<li><a href="{:url('admin/Base/password')}" class="J_menuItem"><i class="fa fa-lock"></i> 修改密码</a></li>
+						<li><a href="{:url('admin/Login/out')}"><i class="fa fa-sign-out"></i> 安全退出</a></li>
+					</ul>
+				</li>
+				<li class="dropdown">
+					<a class="right-sidebar-toggle" aria-expanded="false">
+						<i class="fa fa-tasks"></i>
+					</a>
+				</li>
+			</ul>
+	</div>
+	
+	<div class="row J_mainContent" id="content-main">
+		<iframe class="J_iframe" name="iframe0" width="100%" height="100%" src="{:url('admin/Index/main')}" frameborder="0" data-id="{:url('admin/Index/main')}" seamless></iframe>
+	</div>
+	<div class="footer gray-bg">
+		<div class="pull-right">{:config('base.copyright')}</div>
+	</div>
+</div>

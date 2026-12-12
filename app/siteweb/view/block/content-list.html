@@ -1,0 +1,40 @@
+{/* 通用内容列表（2026-12-01）：任意内容类型的卡片列表，类型由区块参数的 type 决定（选项见 sitecontent.php）。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='最新内容'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+
+        <div class="site-grid site-grid--{$props['columns']|default='3'}">
+            {volist name="items" id="item"}
+            <article class="site-card">
+                {if condition="!empty($item['cover'])"}
+                <div class="site-card__media">
+                    <a href="{$base}/c/{$item['slug']}{$site_query}">
+                        {:site_picture($item['cover'] ?? '', $item['title'] ?? '')}
+                    </a>
+                </div>
+                {/if}
+                <h3 class="site-card__title">
+                    <a href="{$base}/c/{$item['slug']}{$site_query}">{$item['title']}</a>
+                </h3>
+                {if condition="!empty($item['category_name'])"}
+                <span class="site-tag">{$item['category_name']}</span>
+                {/if}
+                <p class="site-card__desc">{$item['summary']|default=''}</p>
+                <div class="site-card__meta">
+                    <span>{:site_date($item['publish_at'] ?: $item['create_time'])}</span>
+                </div>
+            </article>
+            {/volist}
+        </div>
+
+        {if condition="empty($items)"}
+        <p class="site-section__subtitle">暂无内容</p>
+        {/if}
+    </div>
+</section>

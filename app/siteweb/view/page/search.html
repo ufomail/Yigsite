@@ -1,0 +1,68 @@
+{/* 站内搜索（2026-12-02）：结果页，GET 表单无 JS 可用；无关键词显示引导，有关键词无结果显示换词提示。模板注释必须单行且不得含花括号。 */}
+<section class="site-page-hero site-page-hero--search">
+    <div class="site-container">
+        <nav class="site-breadcrumb">
+            <a href="{$base}/{$site_query}">首页</a>
+            <span>/</span>搜索
+        </nav>
+        <h1>{$page_title|default='站内搜索'}</h1>
+        <form class="site-search" action="{$base}/search{$site_query}" method="get" role="search">
+            {if condition="!empty($site_query)"}
+            <input type="hidden" name="site" value="{$site['code']}">
+            {/if}
+            <input type="search" name="q" value="{:htmlspecialchars((string)$keyword)}" placeholder="搜索案例、新闻、产品与服务…" maxlength="50" aria-label="搜索关键词">
+            <button type="submit">搜索</button>
+        </form>
+        <p class="site-search__hint">{$page_subtitle|default=''}</p>
+    </div>
+</section>
+
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($items)"}
+        <div class="site-search__list">
+            {volist name="items" id="item"}
+            <article class="site-search__item">
+                <span class="site-tag">{$item['type_label']}</span>
+                <h2 class="site-search__title"><a href="{$item['url']}">{$item['title']}</a></h2>
+                {if condition="!empty($item['summary'])"}
+                <p class="site-search__desc">{$item['summary']}</p>
+                {/if}
+                <div class="site-search__meta">
+                    <span>{$item['date']}</span>
+                    <a href="{$item['url']}">查看详情 →</a>
+                </div>
+            </article>
+            {/volist}
+        </div>
+        {else /}
+        <div class="site-search__empty">
+            {if condition="!empty($keyword)"}
+            <p>没有找到与「{:htmlspecialchars((string)$keyword)}」匹配的内容。</p>
+            <p class="site-search__sub">换个关键词试试，或直接浏览：</p>
+            {else /}
+            <p>输入关键词，搜索站内的案例、新闻、产品与服务。</p>
+            {/if}
+            <div class="site-search__links">
+                <a href="{$base}/cases{$site_query}">成功案例</a>
+                <a href="{$base}/news{$site_query}">新闻动态</a>
+                <a href="{$base}/products{$site_query}">产品中心</a>
+            </div>
+        </div>
+        {/if}
+
+        {if condition="!empty($pager) and $pager['pages'] gt 1"}
+        <nav class="site-pager" aria-label="分页">
+            {if condition="$pager['prev'] neq ''"}
+            <a class="site-pager__btn" href="{$pager['prev']}">上一页</a>
+            {/if}
+            {volist name="pager.items" id="p"}
+            <a class="site-pager__item{if condition="$p['active']"} is-active{/if}" href="{$p['url']}">{$p['page']}</a>
+            {/volist}
+            {if condition="$pager['next'] neq ''"}
+            <a class="site-pager__btn" href="{$pager['next']}">下一页</a>
+            {/if}
+        </nav>
+        {/if}
+    </div>
+</section>

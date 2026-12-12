@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：宝蓝金辉（royal）
+   设计参考：高端金融 / 尊贵感
+   用法：cd_site.theme_code = 'royal'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #1a3a6b;
+    --color-brand-strong: #102647;
+    --color-brand-soft: #eaeff7;
+    --color-text: #0d1725;
+    --color-text-muted: #57637a;
+    --color-bg: #ffffff;
+    --color-bg-soft: #f5f7fa;
+    --color-border: #dde3ec;
+    --color-footer-bg: #081120;
+    --color-footer-text: #c2cad8;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #1a3a6b;
+    --color-btn-bg-strong: #102647;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #1a3a6b;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

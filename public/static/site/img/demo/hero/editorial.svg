@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="hero editorial 首屏示意图">
+
+  <defs>
+    <linearGradient id="h-g" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(135 .5 .5)">
+      <stop offset="0" stop-color="#8a3324"/>
+      <stop offset="0.55" stop-color="#b76e79"/>
+      <stop offset="1" stop-color="#d9b78f"/>
+    </linearGradient>
+    <radialGradient id="h-r" cx="0.72" cy="0.18" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="h-veil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1613" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#1b1613" stop-opacity="0.62"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#h-g)"/>
+  <rect width="1600" height="900" fill="url(#h-r)"/>
+<g stroke="#ffffff" stroke-width="1" opacity="0.06"><line x1="64" y1="0" x2="64" y2="900"/><line x1="128" y1="0" x2="128" y2="900"/><line x1="192" y1="0" x2="192" y2="900"/><line x1="256" y1="0" x2="256" y2="900"/><line x1="320" y1="0" x2="320" y2="900"/><line x1="384" y1="0" x2="384" y2="900"/><line x1="448" y1="0" x2="448" y2="900"/><line x1="512" y1="0" x2="512" y2="900"/><line x1="576" y1="0" x2="576" y2="900"/><line x1="640" y1="0" x2="640" y2="900"/><line x1="704" y1="0" x2="704" y2="900"/><line x1="768" y1="0" x2="768" y2="900"/><line x1="832" y1="0" x2="832" y2="900"/><line x1="896" y1="0" x2="896" y2="900"/><line x1="960" y1="0" x2="960" y2="900"/><line x1="1024" y1="0" x2="1024" y2="900"/><line x1="1088" y1="0" x2="1088" y2="900"/><line x1="1152" y1="0" x2="1152" y2="900"/><line x1="1216" y1="0" x2="1216" y2="900"/><line x1="1280" y1="0" x2="1280" y2="900"/><line x1="1344" y1="0" x2="1344" y2="900"/><line x1="1408" y1="0" x2="1408" y2="900"/><line x1="1472" y1="0" x2="1472" y2="900"/><line x1="1536" y1="0" x2="1536" y2="900"/><line x1="0" y1="64" x2="1600" y2="64"/><line x1="0" y1="128" x2="1600" y2="128"/><line x1="0" y1="192" x2="1600" y2="192"/><line x1="0" y1="256" x2="1600" y2="256"/><line x1="0" y1="320" x2="1600" y2="320"/><line x1="0" y1="384" x2="1600" y2="384"/><line x1="0" y1="448" x2="1600" y2="448"/><line x1="0" y1="512" x2="1600" y2="512"/><line x1="0" y1="576" x2="1600" y2="576"/><line x1="0" y1="640" x2="1600" y2="640"/><line x1="0" y1="704" x2="1600" y2="704"/><line x1="0" y1="768" x2="1600" y2="768"/><line x1="0" y1="832" x2="1600" y2="832"/><line x1="0" y1="896" x2="1600" y2="896"/></g>
+<circle cx="1029" cy="547" r="236" fill="#fff" opacity="0.074"/>
+<circle cx="1344" cy="419" r="215" fill="#fff" opacity="0.071"/>
+<circle cx="268" cy="864" r="292" fill="#fff" opacity="0.069"/>
+<circle cx="472" cy="221" r="374" fill="#fff" opacity="0.063"/>
+<circle cx="1076" cy="258" r="171" fill="#fff" opacity="0.079"/>
+<rect x="1326" y="178" width="299" height="188" rx="18" fill="#fff" opacity="0.10" stroke="#fff" stroke-opacity="0.28"/>
+<rect x="1061" y="418" width="313" height="219" rx="18" fill="#fff" opacity="0.10" stroke="#fff" stroke-opacity="0.28"/>
+<rect x="1183" y="562" width="321" height="99" rx="18" fill="#fff" opacity="0.10" stroke="#fff" stroke-opacity="0.28"/>
+  <rect width="1600" height="900" fill="url(#h-veil)"/>
+</svg>

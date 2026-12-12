@@ -1,0 +1,209 @@
+{extend name="common/_container"}
+{block name="title"}表单线索{/block}
+{block name="content"}
+<!-- 详情只读视图（show 场景）· LayUI 卡片 + 折叠面板（2026-09-10）
+     分组折叠结构由生成器 ViewGenerator::buildShowShell 输出；
+     未分组记录由生成器退化为平铺（无折叠壳），本骨架同样适用。 -->
+<div class="layui-card gtsys-view-card">
+    <div class="layui-card-header">
+        <i class="fa fa-file-text-o"></i>&nbsp;表单线索 · 详情
+    </div>
+    <div class="layui-card-body">
+        <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+        
+        <div class="form-horizontal">
+            <div class="layui-collapse" lay-accordion="">
+    <div class="layui-colla-item">
+        <h2 class="layui-colla-title">其它信息</h2>
+        <div class="layui-colla-content layui-show">
+            <div class="row">
+                <div class="col-sm-12">
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">站点：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WNG0XYPE8Y4WBYXX4AS2" table="site_form_entry" field="site_id" sql="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC" connect="" value="$info.site_id" /}
+                    </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">表单来源：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.form_key|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">姓名：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.name|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">联系电话：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.phone|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">邮箱：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.email|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">留言：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.content|default=''|nl2br}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">处理状态：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WNG0XYPE8Y4WBYXX4AS2" table="site_form_entry" field="status" sql="" connect="" value="$info.status" /}
+                    </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">提交时间：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{if condition="$info.create_time"}{if condition="is_numeric($info.create_time) && $info.create_time != 0"}{$info.create_time|default=''|date='Y-m-d H:i:s'}{else}{$info.create_time|default=''}{/if}{/if}</p>
+    </div>
+</div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-colla-item">
+        <h2 class="layui-colla-title">来源信息</h2>
+        <div class="layui-colla-content">
+            <div class="row">
+                <div class="col-sm-12">
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">来源页面：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.source_url|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">来源站点：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.referrer|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">UTM 来源：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.utm_source|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">UTM 媒介：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.utm_medium|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">UTM 活动：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.utm_campaign|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">来源 IP：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.ip|default=''}</p>
+    </div>
+</div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-colla-item">
+        <h2 class="layui-colla-title">跟进信息</h2>
+        <div class="layui-colla-content">
+            <div class="row">
+                <div class="col-sm-12">
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">跟进记录：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.follow_remark|default=''|nl2br}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">跟进人：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WNG0XYPE8Y4WBYXX4AS2" table="site_form_entry" field="owner_id" sql="SELECT user_id AS id, user AS name FROM cd_user WHERE status = 1 AND delete_time IS NULL ORDER BY user ASC" connect="" value="$info.owner_id" /}
+                    </p>
+    </div>
+</div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div>
+        <div class="hr-line-dashed"></div>
+        <div class="row btn-group-m-t">
+            <div class="col-sm-9 col-sm-offset-1">
+                <!-- 打印（2026-09-22 新增）：浏览器侧打印当前详情，零配置、零依赖（不依赖 cd_print_template
+                     那套"列表/选中行"服务端打印）；样式由下方 @media print 收口 -->
+                <button type="button" class="btn btn-primary" onclick="window.print()">
+                    <i class="fa fa-print"></i>&nbsp;打印
+                </button>
+                <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                    <i class="fa fa-close"></i>&nbsp;关闭
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    /* 详情卡片内字段行微调：与既有 form-group 栅格共存，避免行距过挤/长值撑破 */
+    .gtsys-view-card .form-group { margin-bottom: 0; padding: 5px 0; }
+    .gtsys-view-card .form-control-static { word-break: break-word; }
+    .gtsys-view-card .layui-colla-content { padding: 6px 15px 10px; }
+    /* 详情打印样式（2026-09-22）：打印件只保留卡片正文 ——
+       ① 隐藏浮动工具条/底部按钮区/ThinkPHP 调试面板（后者仅 APP_DEBUG=true 时存在）；
+       ② **强制展开 LayUI 折叠面板**：折叠态用 .layui-show 控制 display，打印时若不同步展开，
+          打印出来的详情会整组丢字段（静默缺内容，比样式难看严重得多）。 */
+    @media print {
+        #gtsysTopTools, .btn-group-m-t, #think_page_trace, #think_page_trace_open { display: none !important; }
+        .layui-colla-content { display: block !important; }
+        .gtsys-view-card { box-shadow: none; border: 0; }
+        .gtsys-view-card .layui-colla-title { page-break-after: avoid; }
+        .gtsys-view-card .form-group { page-break-inside: avoid; }
+    }
+</style>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script>
+    // 详情折叠面板交互：layui.element 模块初始化（卡片/折叠样式随 layui.css 全局引入）
+    layui.use(['element'], function () {
+        layui.element.render('collapse');
+    });
+</script>
+{/block}

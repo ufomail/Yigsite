@@ -1,0 +1,79 @@
+<nav class="navbar-default navbar-static-side gt-side" role="navigation">
+    <div class="nav-close"><i class="fa fa-times-circle"></i>
+    </div>
+    <div class="sidebar-collapse">
+        <ul class="nav" id="side-menu">
+            <li class="nav-header">
+                <div class="dropdown profile-element">
+                    <span><img alt="image" src="{:app_cfg(null,'ui_site_logo') ?: config('base.site_logo')}" width="180"/></span>
+                    <a data-toggle="dropdown" class="dropdown-toggle" href="#">
+                        <span class="clear">
+                       <span class="block m-t-xs" style="text-indent:15px;"><strong class="font-bold">{:session('admin.username')} </strong></span>
+                       
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu animated fadeInRight m-t-xs">
+                        <li><a href="{:url('admin/login/out')}?id={:session('admin.userid')}">安全退出</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="logo-element">admin
+                </div>
+            </li>
+            
+            {volist name='menus' id='pmenu'}
+                {empty name='pmenu.sub'}				    
+					{if condition ="session('admin.is_super') || in_array($pmenu.node,session('admin.nodes')) "}
+					<li>
+						<a class="J_menuItem" href="{$pmenu.url}" name="tabMenuItem"{if condition="$pmenu.openMode eq 'dialog'"} data-open-mode="dialog" data-dialog-width="{$pmenu.dialogWidth}" data-dialog-height="{$pmenu.dialogHeight}"{/if}>
+							<i class="{$pmenu.icon}"></i>
+							<span class="nav-label">{$pmenu.title}</span>
+						</a>
+					</li>
+					{/if}					
+                {else}
+				<!-- 纯容器父级（无自身节点）只作分组：子级已由 getSubMenu 按权限过滤，此处放行渲染 -->
+				{if condition ="empty($pmenu.node) || session('admin.is_super') || in_array($pmenu.node,session('admin.nodes')) "}
+				<li>
+					<a href="#">
+						<i class="fa {$pmenu.icon}"></i>
+						<span class="nav-label">{$pmenu.title}</span>
+						<span class="fa arrow"></span>
+					</a>
+					<ul class="nav nav-second-level">
+						{volist name='pmenu.sub' id='menu'}
+							{empty name='menu.sub'}
+								{if condition ="session('admin.is_super') || in_array($menu.node,session('admin.nodes')) "}
+								 <li>
+									<a class="J_menuItem" href="{$menu.url}" name="tabMenuItem"{if condition="$menu.openMode eq 'dialog'"} data-open-mode="dialog" data-dialog-width="{$menu.dialogWidth}" data-dialog-height="{$menu.dialogHeight}"{/if}>
+										<i class="{$menu.icon} nav-icon"></i>
+										<span class="nav-label">{$menu.title}</span>
+									</a>
+								 </li>
+								{/if}
+							{else/}
+								{if condition ="empty($menu.node) || session('admin.is_super') || in_array($menu.node,session('admin.nodes')) "}
+								<li>
+									<a href="#"><i class="{$menu.icon} nav-icon"></i><span class="nav-label">{$menu.title}</span><span class="fa arrow"></span>
+									</a>
+									<ul class="nav nav-third-level" style="padding-left:20px;">
+										{volist name='menu.sub' id='thirdmenu'}
+											{if condition ="session('admin.is_super') || in_array($thirdmenu.node,session('admin.nodes')) "}
+											<li><a class="J_menuItem" href="{$thirdmenu.url}"{if condition="$thirdmenu.openMode eq 'dialog'"} data-open-mode="dialog" data-dialog-width="{$thirdmenu.dialogWidth}" data-dialog-height="{$thirdmenu.dialogHeight}"{/if}><i class="{$thirdmenu.icon} nav-icon"></i><span class="nav-label">{$thirdmenu.title}</span></a></li>
+											{/if}
+										{/volist}
+										
+									</ul>
+								</li>
+								{/if}
+							{/empty}
+						{/volist}
+					</ul>
+                </li>
+				{/if}
+				{/empty}
+            {/volist}
+
+        </ul>
+    </div>
+</nav>

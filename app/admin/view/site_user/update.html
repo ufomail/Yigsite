@@ -1,0 +1,123 @@
+{extend name="common/_container"}
+{block name="title"}站点授权{/block}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <div class="form-horizontal layui-form" id="SiteUserInfoForm" data-gtsys-form data-url="SiteUser/update">
+            <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+            
+            <div class="row">
+                <div class="col-sm-12">
+                    <input type="hidden" id="id" name="id"
+       value="{$info.id|default=''}" data-field="id">
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>账号：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="user_id" name="user_id" data-field="user_id"
+                lay-ignore data-rule='{"notEmpty":{"message":"账号不能为空"}}'                >
+            <option value="">请选择</option>
+                        {sql connect="" query="SELECT user_id AS id,user AS name FROM cd_user WHERE delete_time IS NULL ORDER BY user ASC"}
+            <option value="{$sql.id}" {if condition="$info.user_id eq $sql.id"}selected{/if}>{$sql.name}</option>
+            {/sql}
+                    </select>
+        <span class="text-muted gtsys-field-note">授权给哪个账号：取 cd_user.user_id（ULID），不是姓名</span>    </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>站点：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="site_id" name="site_id" data-field="site_id"
+                lay-ignore data-rule='{"notEmpty":{"message":"站点不能为空"}}'                >
+            <option value="">请选择</option>
+                        {sql connect="" query="SELECT id,name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC,id ASC"}
+            <option value="{$sql.id}" {if condition="$info.site_id eq $sql.id"}selected{/if}>{$sql.name}</option>
+            {/sql}
+                    </select>
+        <span class="text-muted gtsys-field-note">被授权的站点：只列未删除站点</span>    </div>
+</div>
+    
+    <div class="form-group">
+        <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>权限档：</label>
+        <div class="col-xs-12 col-sm-9">
+                                    <input type="radio" name="level" value="1"
+                               title="只读" data-field="level" data-rule='{"notEmpty":{"message":"权限档不能为空"}}'                               {if condition="$info.level eq '1'"}checked{/if}
+                               >
+                                        <input type="radio" name="level" value="2"
+                               title="可写"                               {if condition="$info.level eq '2'"}checked{/if}
+                               >
+                                        <input type="radio" name="level" value="3"
+                               title="管理"                               {if condition="$info.level eq '3'"}checked{/if}
+                               >
+                            <span class="text-muted gtsys-field-note">只读=仅 GET；可写=内容域增删改；管理=再含发布/域名/删站/主题文件</span>        </div>
+    </div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">备注：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="remark"
+               name="remark" value="{$info.remark|default=''}"
+               placeholder="请输入备注" data-field="remark"
+               data-rule='{"stringLength":{"max":255,"message":"「备注」最多 255 个字"}}'               >
+            </div>
+</div>
+
+
+                </div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="row btn-group-m-t">
+                <div class="col-sm-9 col-sm-offset-1">
+                    <button type="button" class="btn btn-primary" data-gtsys-submit data-form-id="SiteUserInfoForm">
+                        <i class="fa fa-check"></i>&nbsp;确认提交
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js?v=1796206035"></script>
+<script>
+    layui.use(['form'], function () {
+        var form = layui.form;
+        $(function () {
+            // layui 重新渲染开关/单选/多选等原生 form 控件
+            form.render();
+            // form.render() 对 lay-ignore 的 select 会强制 show()，撤销字段增强模板（如 chosen）
+            // 对原生 select 的隐藏；此处执行字段模板注册的渲染后钩子统一恢复
+            (window.__gtsysAfterFormRender || []).forEach(function (fn) { fn(); });
+            // 批量修改/选中操作弹窗：URL 携带 ids 时注入隐藏域（data-field=ids），
+            // 提交时经 gtsys.collectFormData 自动包含，后端 batchUpdate 按 ids 批量定位记录
+            var m = location.search.match(/[?&]ids=([^&]+)/);
+            if (m && !$('#SiteUserInfoForm [name="ids"]').length) {
+                // 解码容错（2026-09-15）：原先此处直接 decodeURIComponent(m[1])，畸形百分号序列
+                // （如 ?ids=%E4）会抛 URIError 并中断整个 $(function(){}) —— 其后的上传/编辑器初始化、
+                // gtsys.initForm、gtsys.initSubmit 全部不执行，表现为"弹窗控件不渲染、点确认提交毫无
+                // 反应"（浏览器实测：validator 未初始化 + 提交按钮无 click 绑定）。解码失败回退原始串。
+                // 注：form / tabform / masterform 三处表单骨架必须保持同源实现（契约测试锁定）。
+                var idsVal = m[1];
+                try {
+                    idsVal = decodeURIComponent(idsVal);
+                } catch (e) {
+                    idsVal = m[1];
+                }
+                // 隐藏域用 DOM 构造而非字符串拼接：值含引号时不会截断属性/注入标签
+                $('#SiteUserInfoForm').append(
+                    $('<input type="hidden">').attr({ name: 'ids', 'data-field': 'ids' }).val(idsVal));
+            }
+            // 上传字段初始化：ViewGenerator 按字段输出 uploader() 调用（无上传字段时为空串，零开销）
+            
+            gtsys.initForm($('#SiteUserInfoForm'));
+            gtsys.initSubmit($('[data-gtsys-submit]'));
+        });
+    });
+</script>
+{/block}

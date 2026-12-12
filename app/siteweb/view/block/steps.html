@@ -1,0 +1,20 @@
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='合作流程'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <ol class="site-steps">
+            {volist name="props.items" id="item"}
+            <li class="site-step">
+                <span class="site-step__no">{if condition="!empty($item['step'])"}{$item['step']}{else /}{$key + 1}{/if}</span>
+                <h3 class="site-step__title">{$item['title']|default=''}</h3>
+                <p class="site-step__desc">{$item['desc']|default=''}</p>
+            </li>
+            {/volist}
+        </ol>
+    </div>
+</section>

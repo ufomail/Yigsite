@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{$seo_title|default=''}</title>
+    <meta name="keywords" content="{$seo_keywords|default=''}">
+    <meta name="description" content="{$seo_description|default=''}">
+    {include file="layout/css" /}
+    {include file="layout/meta" /}
+    {if condition="!empty($jsonld)"}
+    <script type="application/ld+json">{$jsonld|raw}</script>
+    {/if}
+</head>
+<body class="site-body site-theme-{$site['theme_code']|default='default'} site-body--landing {$theme_classes|default=''}">
+<main class="site-main">
+    {$region_main|raw}
+</main>
+<script src="/static/site/js/site.js" defer></script>
+<script src="{$js_url}" defer></script>
+{include file="layout/translate" /}
+</body>
+</html>

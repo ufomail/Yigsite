@@ -1,0 +1,1154 @@
+/**
+ * gtsys 表单分区标题条样式（2026-09-30）
+ *
+ * 背景：长表单按 `cd_field.tab_menu_name` 聚组后，每个分区只输出「一条浅虚线 + 小号加粗 h5」
+ *   （`hr-line-dashed` + `h5`，见 `app/sys/template/gen/{admin,layadmin}/view/fragment/form_section_title.php`），
+ *   用户在「全类型字段演示」编辑页反馈——**分组分区不明显**，滚动时看不出区块边界
+ *   （全类型演示单页 8 个分区、40+ 字段，虚线太弱、标题太小）。
+ *
+ * 方案：分区标题改成「浅底 + 左侧主色竖条 + 加粗标题」的标题条（与 H+ 主题色 #1ab394 协调），
+ *   分区之间靠标题条上间距拉开层次；不再画虚线（有标题时）。
+ *
+ * 类名契约（生成器与两套引擎同源，勿随意改名）：
+ *   gtsys-form-section        —— 分区标题外层容器（admin = .form-group；layadmin = .layui-form-item）
+ *   gtsys-form-section-title  —— 标题条本体
+ *   gtsys-form-section-note   —— 分区说明（type52 divider 的 `cd_field.note`，可选）
+ *   产生方：
+ *     · app/sys/template/gen/admin/view/fragment/form_section_title.php      （字段分组标题，admin 段）
+ *     · app/sys/template/gen/layadmin/view/fragment/form_section_title.php    （同左，layui 段）
+ *     · app/sys/template/gen/{admin,layadmin}/view/field/divider.php          （type52 分割线字段）
+ *   引入方：**每个应用的 `_container`（3 个产物 + 2 份蓝图）**，按 mtime 取版本号。
+ *   只改一处（片段或容器）＝「类名对了但没样式」或「样式没被引用」，两边都要动。
+ *
+ * 为什么独立文件而不并进 style.css：style.css 是 H+ 主题文件，历史上曾被整文件替换而丢过块
+ *   （先例 public/admin/css/gtsys-cell.css 的文件头记录了同一决定）。admin 与 layadmin 共用一份，
+ *   layadmin 段无独立前端资源目录，按 mtime 从 `__PUBLIC__/admin/css/` 引（同 gtsys-cell.css / gtsys-chart.css）。
+ *
+ * 存量页面：改片段只影响**新生成**的产物，已生成的视图须 `php gtsys gen view <menu_id> --force`
+ *   重生成才会带新结构（老产物没有 .gtsys-form-section 类，样式加了也不生效、不会出错）。
+ */
+
+/* 分区标题容器：上间距拉开区块层次（原结构只有 h5 自带 margin，区块之间没有留白） */
+.gtsys-form-section {
+    margin: 20px 0 10px;
+}
+
+/* 标题条本体：左侧主色竖条 + 加粗深色标题（2026-10-19 由「浅绿底长条」改为此形态）
+   为什么再改：浅绿长条满宽 35px 高、底色连续，在长表单里三条并排时像三条色带，
+   且它的左边缘（容器边）与字段标签（col-sm-2 右对齐）、控件（col-sm-9）、按钮（offset-1）
+   各自成轴 —— 一屏五条左边界。改成"细竖线 + 20px 高的小标题"后：① 占位从 35px 降到 22px；
+   ② 文字左边缘与字段标签/控件对齐，全页只留一条内容轴；③ 不再有整条底色与字段抢注意力。 */
+.gtsys-form-section .gtsys-form-section-title {
+    margin: 0 0 12px;
+    padding: 1px 0 1px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 20px;
+    color: #2f4050;
+    background-color: transparent;
+    border-left: 3px solid #1ab394;
+    border-radius: 0;
+    letter-spacing: .2px;
+}
+
+/* 分区说明（type52 divider 的 note）：与标题条左内边距对齐，弱化配色 */
+.gtsys-form-section .gtsys-form-section-note {
+    margin: 0 0 8px;
+    padding-left: 16px;
+    font-size: 12px;
+}
+
+/* singleform 骨架（批量修改等紧凑表单）：外层不带 form-group 栅格，压缩上下留白 */
+.gtsys-form-section.gtsys-form-section-bare {
+    margin: 10px 0 6px;
+}
+
+/* ============================================================================
+ * 表单校验失败汇总（2026-11-12，采用方案 I1：字段错误行内 + 顶部汇总）
+ *
+ * 结构由 gtsys-form.js::formSummary 在 initForm 时插入（无需重生成视图）：
+ *   <div class="gtsys-form-alert"><strong>有 N 处需要修改</strong><ul><li><a>…</a></li></ul></div>
+ * 只在整体校验失败时显示；点击条目滚动到字段并聚焦。
+ * ========================================================================= */
+.gtsys-form-alert {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-left: 3px solid #ed5565;
+    background: #fdf3f4;
+    border-radius: 2px;
+    font-size: 13px;
+    color: #a94442;
+}
+.gtsys-form-alert strong {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+.gtsys-form-alert ul {
+    margin: 0;
+    padding-left: 18px;
+}
+.gtsys-form-alert li {
+    line-height: 1.9;
+}
+.gtsys-form-alert a {
+    color: #a94442;
+    text-decoration: underline;
+}
+.gtsys-form-alert .gtsys-form-alert-more {
+    list-style: none;
+    color: #9aa7b2;
+    font-size: 12px;
+}
+
+/* 描边按钮的禁用态（2026-11-12，G7/G2）：H+ 的 .btn-danger[disabled] 会把描边按钮
+   刷成实心粉底，而文字仍是粉红 → 视觉上是一块“空白色块”。这里统一回退为透明底 + 描边。 */
+.btn.btn-outline[disabled],
+.btn.btn-outline.disabled {
+    background: transparent;
+    border-color: currentColor;
+    opacity: .55;
+}
+
+/* 单图/单文件上传：输入框 + 从图库选择 + 图片上传 连成一个输入框组（2026-09-30）
+ *
+ * 背景：admin 段 type10/14 的表单控件真实结构是（产物见
+ *   app/<app>/view/<控制器>/<表单>.html，模板见
+ *   app/sys/template/gen/admin/view/field/{image,file}.php）：
+ *     <div class="input-group">
+ *       <input class="form-control">                                  （回显 URL/路径）
+ *       <button class="btn btn-default" onclick="gtsys.pickUpload(…)">从图库选择</button>
+ *       <span id="{field}_upload" class="webuploader-container">
+ *         <div class="webuploader-pick">图片上传</div>                （WebUploader 运行期生成，非 .btn）
+ *       </span>
+ *     </div>
+ *   三者虽同在一片 .input-group 内，但 .webuploader-pick 自带
+ *   background:#00b7ee / padding:10px 15px / border-radius:3px（见 plugins/webuploader/webuploader.css），
+ *   且不是 .btn → 未被 Bootstrap 的 input-group-btn 连体规则接管，视觉上是「外挂的蓝块」。
+ *
+ * 方案：把 .webuploader-pick 皮肤改成与 .btn.btn-default 同款并无缝拼接 ——
+ *   三段同高（34px）、边框相接、圆角只留在组两端。
+ *
+ * 作用域（为什么不误伤）：
+ *   · `.input-group-btn` 内的 .webuploader-pick 只出现在**单图/单文件上传**控件；
+ *     多图/多文件的上传按钮不在 .input-group 内，搜索栏/弹窗字段则无 WebUploader。
+ *   · 「从图库选择」按钮用 `button[onclick*="pickUpload"]` 精确命中 —— 全站仅上传控件
+ *     的该按钮带 gtsys.pickUpload(...) 内联 onclick（不用 :has()，兼容性更稳）。
+ *
+ * 纯样式改动，不动模板/产物 → 全站即时生效，**无需** `php gtsys gen view --force`。
+ * admin 与 layadmin 共用本文件，但 layadmin 段无 .input-group/.webuploader-pick，规则自然不命中。
+ * ========================================================================= */
+.input-group-btn .webuploader-container {
+    display: inline-block;
+    font-size: 14px;
+    vertical-align: middle;
+}
+.input-group-btn .webuploader-pick {
+    display: inline-block;
+    vertical-align: middle;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.42857143;
+    height: 34px;              /* 与 .form-control / .btn 默认同高，保证三段对齐 */
+    box-sizing: border-box;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-left: 0;           /* 与左邻（输入框或「从图库选择」）共用一条边 */
+    border-radius: 0 4px 4px 0; /* 圆角只留在组右端 */
+    cursor: pointer;
+    white-space: nowrap;
+}
+.input-group-btn .webuploader-pick-hover {
+    color: #333;
+    background-color: #e6e6e6;
+}
+/* 「从图库选择」按钮：去圆角，融入组内（仅上传控件有该按钮，见文首作用域说明） */
+.input-group-btn > button[onclick*="pickUpload"] {
+    border-radius: 0;
+}
+
+/* ============================================================================
+ * 搜索栏动作区（搜索 / 重置 / 更多）：右对齐、单行不换行（2026-09-30）
+ *
+ * 背景：admin 系搜索栏 `form#searchForm` 里，字段列与末尾「动作列」都是 Bootstrap 栅格列，
+ *   动作列固定 `col-md-2 col-sm-3`（≈17%/25% 宽），写在骨架
+ *   app/sys/template/gen/admin/view/skeleton/{index,select,card,tablist,select-aside,board}.php：
+ *   · 小窗放不下 3 个按钮 → 动作列**列内换行**；
+ *   · 大窗只占 1/6 宽、左对齐紧贴字段 → 像"多出来的一格"，不成一组操作区。
+ *   「更多/收起」按钮由 public/admin/js/gtsys-search-collapse.js 在字段 >6 时注入到该动作列内。
+ *
+ * 方案（纯 CSS）：`#searchForm` 变 flex + 允许换行；字段列仍按自身宽度换行；
+ *   动作列改为**自适应宽度 + margin-left:auto（右对齐）+ white-space:nowrap（单行）** ——
+ *   动作列窄到放不下时**整格**换到下一行并右对齐，而不是按钮在格内换行。
+ *
+ * 作用域：`#searchForm` 仅 admin 系骨架使用（layadmin 用 `#gtSearchForm`）→ layadmin 不受影响；
+ *   不减少按钮、不改语义与提交参数。纯样式，**无需** gen view 重生成（改后刷新即生效）。
+ *   约定：动作列恒为 form 的**最后一个栅格列**（6 个 admin 骨架均如此，collapse 只在其内部追加按钮）。
+ * ========================================================================= */
+#searchForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+/* flex 下 Bootstrap 列的 float 失效；显式归零，避免残留干扰 */
+#searchForm > [class*="col-"] {
+    float: none;
+}
+/* 动作列（约定为最后一个栅格列）：自适应宽度、靠右、单行 */
+#searchForm > [class*="col-"]:last-child {
+    flex: 0 0 auto;
+    width: auto;
+    margin-left: auto;
+    white-space: nowrap;
+}
+/* ============================================================================
+ * 说明条与下方内容的间距（2026-11-24，用户批注「这里太高了」）
+ *
+ * 现象：列表页顶部的说明条（`cd_action.note` → `.alert.alert-info.gtsys-action-note`）
+ *   与它下面的搜索栏之间空出 20px —— 正好是 Bootstrap `.alert { margin-bottom: 20px }`，
+ *   而搜索栏自己的下边距只有 10px。一屏顶部两条白缝，比页面里任何一档间距都松。
+ * 口径：说明条下边距收到 10px，与搜索栏下边距、卡片间距同档（实测间距 20 → 10）。
+ * 作用域：只认 `.gtsys-action-note`（生成器下发的说明条类名），普通 `alert` 不动。
+ * 纯样式：刷新即生效，无需 gen view 重生成。
+ * ========================================================================== */
+.gtsys-action-note {
+    margin-bottom: 10px;
+}
+
+/* ============================================================================
+ * masterform 主表区「紧凑表单」.gtsys-form-compact（2026-10-19 两轮）
+ *
+ * 背景：masterform 把"主表参数"与"子表清单"放在同一张弹窗里。实测 900×820 弹窗下，
+ *   常规表单排版（一行一字段 + 每字段一行说明）让 8 个字段 + 3 个分区标题占到 980px：
+ *   子表网格起点 y=1012、确认提交按钮 y=1267 —— 打开"修改"看不到任何一行子表，
+ *   也看不到提交按钮，要滚 475px。常规排版是给"单表单页"设计的，套在主子表单上就不对了。
+ *
+ * 方案（纯 CSS 编排 + 一小段 JS 打标，**不动 45 个字段模板**）：
+ *   · **两列 + 标签左置同行**（第二轮，2026-10-19 用户口径"字段名放输入框左边"）：
+ *     `.form-group` 是 flex item（半宽），内部再 flex —— label 固定 100px 右对齐、控件吃剩余宽度。
+ *     与第一轮「三列 + 标签上置」相比：控件反而更宽（314px vs 276px）、整页刚好一屏（820px），
+ *     字段名与控件各成一条竖线（全页两条轴）。三列 + 左置试过：控件只剩 168px，
+ *     "腾讯新闻"这种四字选项就贴边，不可用 —— 故 900px 档固定两列。
+ *   · 宽屏（≥1200px）自动升三列：此时两列会让控件宽到 672px（单行文本填不满显得空），
+ *     三列下控件约 400px 正好；含文本域的字段占 2/3 宽。
+ *   · 说明收进气泡：`.help-block` 默认隐藏；有说明的字段由 JS 打 `gtsys-has-help`，
+ *     label 后出现问号图标，**hover label** 弹出深色气泡（宽度跟随字段，不会顶出弹窗）；
+ *   · 分区标题 `.gtsys-form-section` 天然整宽。
+ *
+ * 作用域：只认 `.gtsys-form-compact` —— 仅 admin 段 masterform 骨架输出该类
+ *   （form / tabform / singleform / masterview 以及所有 layadmin 页面零变化）。
+ * 生效方式：本文件样式改动**刷新即生效**（骨架/area.php 的改动才需要 gen view 重生成）。
+ * ========================================================================= */
+.gtsys-form-compact {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0 16px;                     /* 列间距 16px：3 列共 2 个间隙，故下方 calc 里减 32px */
+}
+
+/* 单个字段：半宽 + 内部 flex（标签左置、控件吃剩余宽度）
+   position: relative 是给字段说明气泡做定位基准（left/right 双 0 ⇒ 气泡与字段同宽） */
+.gtsys-form-compact > .form-group:not(.gtsys-form-section) {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    flex: 0 0 calc((100% - 16px) / 2);
+    max-width: calc((100% - 16px) / 2);
+    margin-bottom: 14px;
+    padding: 0;
+}
+/* 分区标题：整行，且不要 form-group 的底部间距（.gtsys-form-section 自带 margin） */
+.gtsys-form-compact > .form-group.gtsys-form-section {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-bottom: 0;
+}
+/* 含文本域的字段（JS 打标）：两列下与普通字段同宽（正好与前一字段并排，"启用状态 + 备注"占一行）；
+   三列（≥1200px）下才是 2/3 宽 —— 见文末媒体查询 */
+.gtsys-form-compact > .form-group.gtsys-field-wide {
+    flex: 0 0 calc((100% - 16px) / 2);
+    max-width: calc((100% - 16px) / 2);
+}
+/* 整行字段（文本域/富文本/上传）：两列下占满一行（2026-11-12，S2） */
+.gtsys-form-compact > .form-group.gtsys-field-full {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+
+/* 提交栏：吸在弹窗底部（滚到子表任意位置都能直接提交，不必再滚到底） */
+.gtsys-form-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin: 10px -20px -20px;
+    padding: 12px 20px;
+    background: #fff;
+    border-top: 1px solid #e7eaec;
+    box-shadow: 0 -2px 8px rgba(24, 42, 58, .05);
+}
+
+/* 标签与控件列：取消 bootstrap 栅格的 float / 宽度 / 对齐，改成「标签左 · 控件右」同行 */
+.gtsys-form-compact > .form-group > label,
+.gtsys-form-compact > .form-group > div[class*="col-"] {
+    float: none;
+    padding: 0;
+}
+.gtsys-form-compact > .form-group > label {
+    flex: 0 0 100px;                 /* 100px = "* 最大翻页数：" 的实测宽度（91px）+ 余量 */
+    max-width: 100px;
+    margin: 0 10px 0 0;
+    padding-top: 8px;                /* (控件 34px - 行高 18px) / 2，让标签与框内文字齐平 */
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    color: #66737f;
+    text-align: right;
+}
+.gtsys-form-compact > .form-group > div[class*="col-"] {
+    flex: 1 1 auto;
+    display: block;
+    width: auto;
+    max-width: none;
+    min-width: 0;                    /* flex 子项默认 min-width:auto 会把长文本撑破 */
+}
+.gtsys-form-compact > .form-group > label .gtsys-required {
+    margin-right: 3px;
+}
+/* 控件高度与 H+ 的 .form-control 保持一致，避免比标签高出半格 */
+.gtsys-form-compact > .form-group > div[class*="col-"] > .form-control {
+    height: 34px;
+}
+.gtsys-form-compact > .form-group > div[class*="col-"] > textarea.form-control {
+    height: auto;
+    min-height: 76px;
+}
+
+/* 字段说明 → hover 气泡：默认隐藏，问号图标作为"这里有说明"的提示。
+   ⚠ 必须排除 `.with-errors`：bootstrapValidator 的校验错误提示也是 .help-block 族，
+   一起藏掉会让"必填没填"这类报错**静默消失**（表单只表现为点提交没反应）。
+   2026-11-24：说明块现在有两种载体 —— 现代字段模板输出 `.gtsys-field-note`（淡色行内文字），
+   老视图/手写页仍是 `.help-block`。两者都要收进气泡，否则新模板的表单"说明照旧平铺、问号没人打"。 */
+.gtsys-form-compact > .form-group > div[class*="col-"] > .help-block:not(.with-errors):not([data-bv-validator]),
+.gtsys-form-compact > .form-group > div[class*="col-"] > .gtsys-field-note {
+    display: none;
+}
+/* 校验错误必须照常显示（2026-11-12）：bootstrapValidator 0.5.x 的错误块是普通 .help-block
+   （不带 .with-errors），上面的"隐藏说明"规则会把它一起藏掉 → 字段级错误静默消失。
+   出错的 form-group 带 .has-error，这里显式放回。 */
+.gtsys-form-compact > .form-group.has-error > div[class*="col-"] > .help-block {
+    display: block;
+}
+.gtsys-form-compact > .form-group.gtsys-has-help > label::after {
+    content: '\f059';                /* FontAwesome question-circle：font-awesome.css 已全局引入 */
+    margin-left: 5px;
+    font-family: FontAwesome;
+    font-weight: normal;
+    color: #b3bec7;
+}
+.gtsys-form-compact > .form-group.gtsys-has-help > label:hover::after,
+.gtsys-form-compact > .form-group.gtsys-has-help:focus-within > label::after {
+    color: #1ab394;
+}
+/* 气泡：宽度跟随字段（left/right 双 0），因此在最右列也不会顶出弹窗；
+   top: 100% 让气泡落在字段下方 —— 标签左置后，help-block 的静态位置在控件内部，
+   不给 top 会被放在控件中间 */
+.gtsys-form-compact > .form-group.gtsys-has-help > label:hover + div[class*="col-"] > .help-block:not(.with-errors):not([data-bv-validator]),
+.gtsys-form-compact > .form-group.gtsys-has-help > label:hover + div[class*="col-"] > .gtsys-field-note,
+.gtsys-form-compact > .form-group.gtsys-has-help:focus-within > div[class*="col-"] > .gtsys-field-note {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 30;
+    max-width: 420px;                /* 单列时气泡会宽到 566px，像一条横幅；压到 420 更像提示 */
+    margin: 4px 0 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.65;
+    /* 说明块常带 `.text-muted`，而本文件后面有一条
+       `.gtsys-form-compact .gtsys-field-note, .gtsys-form-compact .text-muted { color:#5b636b !important }`
+       （为对比度统一加深）—— 不加 !important 就会变成"深灰字压深灰底"，气泡等于看不清 */
+    color: #fff !important;
+    background: #2f4050;
+    border-radius: 3px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .2);
+}
+/* 触屏设备没有 hover：说明不能藏 —— 直接平铺在字段下方（问号仍在，只是不需要靠它取说明） */
+@media (hover: none) {
+    .gtsys-form-compact > .form-group > div[class*="col-"] > .gtsys-field-note {
+        display: block;
+        margin-top: 4px;
+        color: #5b636b !important;
+    }
+}
+
+/* 宽屏（≥1200px）自动升三列：两列时控件会宽到 672px，单行文本填不满反而显空；
+   此时含文本域的字段给 2/3 宽（正好与前一个 1/3 字段并排） */
+@media (min-width: 1200px) {
+    .gtsys-form-compact > .form-group:not(.gtsys-form-section) {
+        flex: 0 0 calc((100% - 32px) / 3);
+        max-width: calc((100% - 32px) / 3);
+    }
+    .gtsys-form-compact > .form-group.gtsys-field-wide {
+        flex: 0 0 calc((100% - 16px) * 2 / 3);
+        max-width: calc((100% - 16px) * 2 / 3);
+    }
+    /* 整行字段在 3 列下仍是整行（2026-11-24）：上一段的
+       `.form-group:not(.gtsys-form-section)` 与 `.gtsys-field-full` 特异性相同，且定义更靠后，
+       会把 full 的 100% 覆盖回 1/3 —— 上传字段又被塞进窄列，按钮挤成一团。显式写回。 */
+    .gtsys-form-compact > .form-group.gtsys-field-full {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* ============================================================================
+ * 上传/图片字段「行内对齐」（2026-11-24）
+ *
+ * 现象（/admin/Ops.File/update 的「图片路径」行，真机量测）：输入框 246×34、
+ *   上传按钮比输入框低 6px、imageviewer 注入的「查看」按钮低 15px 且只有 31px 高，
+ *   整行高 46px（其它字段行 34px），按钮还溢出压到右侧字段。
+ *
+ * 根因：`.input-group` 是 bootstrap3 的 table 布局，行高/列宽由单元格内容决定。
+ *   这一行挤了三种来源：① 输入框（table-cell）；② WebUploader 的 pick 容器
+ *   （运行时插入，撑到 46px）；③ 「查看」按钮（运行时 append，成了第 3 个匿名
+ *   单元格 —— 宽度分不到、高度按自身 31px 走）。table 布局下改 width/height 压不住。
+ *
+ * 改法：紧凑表单里的 `.input-group` 换成 flex —— 输入框吃剩余宽度，按钮组按内容
+ *   宽度排、统一 34px 高，与 `.form-control` 同基线。只作用于 `.gtsys-form-compact`
+ *   （生成型表单 7~16 字段自动加），非紧凑表单与其它页面零变化。
+ * ========================================================================== */
+.gtsys-form-compact .input-group {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+.gtsys-form-compact .input-group > .form-control {
+    flex: 1 1 0%;
+    width: auto;
+    min-width: 0;
+}
+/* `.input-group-btn` 在 table 布局下是 width:1% 的窄单元格，flex 下要放开 */
+.gtsys-form-compact .input-group > .input-group-btn {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    width: auto;
+    height: 34px;
+    white-space: normal;
+}
+.gtsys-form-compact .input-group > .input-group-btn > * { flex: 0 0 auto; }
+/* 直接挂在 .input-group 上的按钮（「查看」旧注入形态）与按钮组内按钮统一 34px */
+.gtsys-form-compact .input-group > .btn,
+.gtsys-form-compact .input-group .input-group-btn > .btn {
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 6px 12px;
+}
+.gtsys-form-compact .input-group > .btn { margin-left: 8px; }
+.gtsys-form-compact .input-group .input-group-btn > * + * { margin-left: 8px; }
+/* WebUploader 的 pick 容器默认被行高撑开，压回 34px 与输入框同高 */
+.gtsys-form-compact .input-group .webuploader-container { height: 34px; }
+.gtsys-form-compact .input-group .webuploader-pick { height: 34px; line-height: 22px; }
+
+/* 上传/图片字段的控件宽度上限（2026-11-24 晚，用户反馈「图片路径太长」）
+ *
+ * 现象：上传字段是整行（`.gtsys-field-full`），1600 视口下输入框被拉到 1263px ——
+ *   而一条 OSS 路径 82 字符只占约 530px，右边空出 700px，一眼看过去就是"一条长龙"。
+ * 口径：只给「整行 + 内含 input-group」的字段（上传/弹窗选值）设 960px 上限：
+ *   输入框约 810px（够放长路径），右侧按钮组仍紧邻；行内左沿与其它字段一致。
+ *   文本域等无 input-group 的整行字段不受影响（它们本来就吃满宽度）。
+ * 兼容：960 在 900 宽弹窗里几乎等于整行（870），窄屏不会被压。 */
+.gtsys-form-compact > .form-group.gtsys-field-full .input-group {
+    max-width: 960px;
+}
+
+/* 紧凑表单页的提交栏：与字段控件左沿对齐（2026-11-24，impeccable polish）
+ *
+ * 现象：骨架输出 `<div class="col-sm-9 col-sm-offset-1">`（为常规 2 列标签留的 8.33% 偏移），
+ *   但紧凑表单的标签只有 100px —— 提交按钮落在 x=173，比控件左沿（x=110）右移 63px，
+ *   整页的按钮轴与字段轴对不上（DESIGN.md「控件左沿全页对齐」）。
+ * 口径：仅当表单里真的启用了紧凑栅格（`.gtsys-form-compact`，7~16 字段）时，把提交栏
+ *   的偏移归零、左内边距按实测轴距写死（提交栏 col 起点 30 + 80 = 控件左沿 110），
+ *   按钮左沿 = 控件左沿。1600 / 900 两个常用视口实测都是 110。
+ * 兼容：`:has()` 不支持时整条失效，回退骨架原样（不会更糟）。普通表单不受影响。 */
+.form-horizontal:has(> .row > .col-sm-12.gtsys-form-compact) > .row.btn-group-m-t:not(.gtsys-form-footer) > [class*="col-"] {
+    margin-left: 0;
+    padding-left: 80px;
+}
+
+/* 普通文本框 + 「查看」按钮（没有 .input-group）：
+   `input.form-control` 是 display:block + width:100%，按钮必然掉到下一行独占一行。
+   gtsys-imageviewer.js 给控件列打 `.gtsys-field-inline`，这里改成 flex 排一行。
+   说明/校验消息（.gtsys-field-note / .help-block）拉满一行，不参与按钮那行的宽度分配。
+   ⚠ 紧凑表单里 `div[class*="col-"]` 的 display:block 特异性是 (0,3,0)，本规则必须写到 (0,3,1)
+   才能在紧凑表单内生效（实测：只写 `div.gtsys-field-inline` 时不起作用，按钮仍独占一行）。 */
+div.gtsys-field-inline,
+.gtsys-form-compact > .form-group > div.gtsys-field-inline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 8px;
+}
+div.gtsys-field-inline > .form-control,
+.gtsys-form-compact > .form-group > div.gtsys-field-inline > .form-control {
+    flex: 1 1 0%;
+    width: auto;
+    min-width: 0;
+}
+div.gtsys-field-inline > .btn,
+.gtsys-form-compact > .form-group > div.gtsys-field-inline > .btn {
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 6px 12px;
+}
+div.gtsys-field-inline > .gtsys-field-note,
+div.gtsys-field-inline > .help-block,
+.gtsys-form-compact > .form-group > div.gtsys-field-inline > .gtsys-field-note,
+.gtsys-form-compact > .form-group > div.gtsys-field-inline > .help-block {
+    flex: 1 1 100%;
+    width: 100%;
+}
+
+/* 窄屏回退：≤767px 一列。注意别把断点定在 991px —— layer 弹窗里 iframe 视口宽度就等于
+   弹窗宽度，900px 宽的"修改"弹窗会被误判成窄屏（实测踩过） */
+@media (max-width: 767px) {
+    .gtsys-form-compact > .form-group:not(.gtsys-form-section) {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    /* 一列时标签宽度不能缩 —— 缩到 84px 后"* 最大翻页数："会折成两行把字段撑高（实测） */
+    .gtsys-form-compact > .form-group > label {
+        flex: 0 0 100px;
+        max-width: 100px;
+    }
+}
+
+/* ============================================================================
+ * 弹窗底部操作栏吸底（2026-11-13，S2/S3 验收项：900px 弹窗下提交/关闭始终可见）
+ *
+ * 现状：长表单（全类型演示 40+ 字段）与长详情要滚到底才能看到「确认提交 / 关闭」；
+ * 吸底后滚到任意位置操作栏都贴住弹窗底部，字段再长也不用找按钮。
+ *
+ * 作用域只用生成器固定类：表单/详情骨架的 `.row.btn-group-m-t`（提交/关闭行）。
+ * 短表单内容不足一屏时，sticky 元素仍在原位置，不会凭空出现空白条。
+ * ========================================================================= */
+.form-horizontal > .row.btn-group-m-t,
+.gtsys-view-card .row.btn-group-m-t {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    margin-bottom: 0;
+    padding: 10px 15px;
+    background: #fff;
+    border-top: 1px solid #e7eaec;
+    box-shadow: 0 -2px 6px rgba(47, 64, 80, .04);
+}
+/* 吸底条已带左内边距：抵消行列的负外边距，避免左右各露出 15px 白边 */
+.form-horizontal > .row.btn-group-m-t { margin-left: 0; margin-right: 0; }
+
+/* ============================================================================
+ * 详情分组折叠（S3，2026-11-13）
+ *
+ * 详情页（.gtsys-view-card）的分组标题可点击折叠；表单页不启用（避免藏必填项）。
+ * 折叠加在字段行上的 gtsys-section-collapsed-body 负责隐藏，打印时强制展开。
+ * ========================================================================= */
+.gtsys-view-card .gtsys-form-section-title { cursor: pointer; user-select: none; }
+.gtsys-view-card .gtsys-form-section-title:hover { color: #1ab394; }
+.gtsys-view-card .gtsys-form-section-title .gtsys-section-caret {
+    margin-right: 6px; color: #1ab394; font-size: 12px; transition: transform .15s;
+}
+.gtsys-view-card .gtsys-form-section.gtsys-section-collapsed .gtsys-form-section-title { color: #8a94a6; }
+.gtsys-section-collapsed-body { display: none !important; }
+@media print {
+    /* 打印不缺字段：折叠组在纸质件里一律展开（masterview 的打印按钮走 window.print） */
+    .gtsys-section-collapsed-body { display: block !important; }
+    .gtsys-view-card .gtsys-form-section-title .gtsys-section-caret { display: none; }
+}
+
+/* ============================================================================
+ * 详情页规范布局（S3，2026-11-13）
+ *
+ * 规范：先给身份，再给细节 —— 身份头 → 分组 01..N（可折叠）→ 长文本整行 → 打印/关闭。
+ * 结构由 gtsys-form.js 的 initViewDetail() 在运行期补齐（不改存量产物）：
+ *   .gtsys-view-identity  身份头（头像首字 / 主标题 / 编号 / 状态 chip），滚动吸顶
+ *   .col-sm-12 两列键值网格；超长值加 .gtsys-field-long 整行
+ *   .gtsys-section-idx / .gtsys-section-count  分组编号与字段计数
+ * ========================================================================= */
+.gtsys-view-identity {
+    display: flex; align-items: center; gap: 12px;
+    padding: 2px 0 14px; margin-bottom: 8px;
+    border-bottom: 1px dashed #e7eaec;
+    position: sticky; top: 0; z-index: 7; background: #fff;
+}
+.gtsys-view-avatar {
+    flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #e8f7f3; color: #1ab394; font-size: 16px; font-weight: 600;
+}
+.gtsys-view-name { font-size: 16px; font-weight: 600; color: #2f4050; line-height: 1.3; }
+.gtsys-view-meta { margin-top: 2px; font-family: Consolas, Monaco, monospace; font-size: 11px; color: #8a94a6; }
+.gtsys-view-status {
+    margin-left: auto; padding: 2px 10px; border-radius: 10px; font-size: 12px; white-space: nowrap;
+}
+.gtsys-view-status.is-on    { background: #e8f7f3; color: #1ab994; }
+.gtsys-view-status.is-off   { background: #f1f2f4; color: #8a94a6; }
+/* 详情页头徽标：与正文 .badge 同色（2026-11-18 第 51 轮）——is-other 原来是蓝色，
+   与正文灰色徽章同页并存，同一状态两种读法。统一为中性灰：
+   列表用彩色表达状态（扫描效率），详情用中性表达（阅读为主），页内自洽。 */
+.gtsys-view-status.is-other { background: #d1dade; color: #5e5e5e; }
+
+/* 两列键值：标签在上、值在下（长值不把两列撑破）
+   详情骨架层级不止一种：masterview 是 `.form-horizontal > .row > .col-sm-12`，
+   view 包在 layui 折叠容器里（`.layui-collapse > … > .row > .col-sm-12`）。
+   用 `:has(> .form-group)` 精确命中“直接装字段的那一层”，不会误伤分组的标题列。 */
+.gtsys-view-card .form-horizontal .col-sm-12:has(> .form-group) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 26px; align-content: start;
+}
+.gtsys-view-card .form-horizontal .col-sm-12:has(> .form-group) > .form-group {
+    display: flex; flex-direction: column; min-width: 0;
+    margin: 0 0 12px; padding: 0;
+}
+.gtsys-view-card .form-horizontal .col-sm-12:has(> .form-group) > .form-group > label {
+    width: auto; max-width: none; padding: 0; margin: 0;
+    text-align: left; font-size: 12px; font-weight: 400; color: #8a94a6; line-height: 1.5;
+}
+.gtsys-view-card .form-horizontal .col-sm-12:has(> .form-group) > .form-group > div {
+    width: 100%; max-width: none; padding: 0;
+}
+.gtsys-view-card .form-horizontal .form-control-static {
+    padding: 1px 0 0; font-size: 13px; color: #2f4050; line-height: 1.6; word-break: break-word;
+}
+.gtsys-view-card .form-horizontal .col-sm-12:has(> .form-group) > .form-group.gtsys-field-long { grid-column: 1 / -1; }
+.gtsys-view-card .form-horizontal .col-sm-12:has(> .form-group) > .gtsys-form-section {
+    grid-column: 1 / -1; margin: 4px 0 8px;
+}
+@media (max-width: 767px) {
+    .gtsys-view-card .form-horizontal .col-sm-12:has(> .form-group) { grid-template-columns: 1fr; }
+}
+
+/* 分组编号 / 计数（与 caret、收起态共存） */
+.gtsys-view-card .gtsys-form-section-title { display: flex; align-items: center; }
+.gtsys-section-idx {
+    min-width: 22px; margin-right: 6px;
+    font-family: Consolas, Monaco, monospace; font-size: 11px; color: #1ab394;
+}
+.gtsys-section-count { margin-left: 8px; font-size: 11px; font-weight: 400; color: #8a94a6; }
+
+/* 详情底部动作：规范要求右对齐（打印 / 关闭）；表单页仍保持原来的左偏移布局 */
+.gtsys-view-card .btn-group-m-t > [class*="col-"] {
+    float: none; width: 100%; max-width: none; margin: 0; padding: 0; text-align: right;
+}
+@media print {
+    /* 身份头只在屏幕上吸顶；打印时回到文档流，避免遮住第一组字段 */
+    .gtsys-view-identity { position: static; }
+}
+
+
+
+
+/* 主子表单提交栏摘要（2026-11-17）：明细 N 行 · 合计 ¥X */
+.gtsys-form-summary { margin-left: 14px; font-size: 13px; color: #55606a; }
+.gtsys-form-summary.is-empty { color: #c0392b; }
+/* 明细校验失败时的定位高亮（2026-11-17） */
+.gtsys-subgrid-flash { outline: 2px solid #e74c3c; outline-offset: 2px; }
+
+/* 可读性（2026-11-17 设计评审 P2）：检测器报的对比度不足统一加深。
+   只覆盖表单弹窗内的控件，不动主题全局色；主按钮 #1ab394 → #117a65（白字 5.3:1）。 */
+.gtsys-form-compact .form-control::placeholder { color: #5b636b; opacity: 1; }
+.gtsys-form-compact .gtsys-field-note,
+.gtsys-form-compact .text-muted { color: #5b636b !important; }
+.gtsys-form-footer .btn-primary { background-color: #117a65; border-color: #117a65; }
+/* 「选择」按钮降为描边（2026-11-17 评审）：全页只保留「确认提交」一处实心主 CTA，
+   否则车辆/每行明细/提交三个绿实心互相稀释，主操作不唯一 */
+.gtsys-form-compact .input-group-btn .btn-primary {
+    background-color: #fff; border-color: #117a65; color: #117a65;
+}
+/* 禁用单选的可读性：LayUI 的类名是 `layui-radio-disbaled`（框架自身拼写错误）+ `layui-disabled`，
+   灰色 #d2d2d2 来自 layui.css 作用在父元素上的 `.layui-disabled{color:#d2d2d2!important}`，
+   子元素继承；这里在子元素上显式声明，压过继承。 */
+.gtsys-form-compact .layui-form-radio.layui-disabled > div,
+.gtsys-form-compact .layui-form-switch em { color: #5b636b; }
+
+/* 只读单选组（如工单状态）：只显示当前值，做成徽章（2026-11-17 评审）——
+   6 个禁用圆点占首屏 130px 且不可操作，用户只需要知道"现在到哪一步了" */
+.gtsys-form-compact .layui-form-radio.layui-disabled { display: none; }
+.gtsys-form-compact .layui-form-radio.layui-disabled.layui-form-radioed {
+    display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 10px;
+    background: #eef6f4; font-weight: 600;
+}
+.gtsys-form-compact .layui-form-radio.layui-disabled > i { display: none; }
+
+
+/* ============================================================================
+ * 单列表单控件宽度上限（2026-11-18 第 3 轮真机评审 B10）
+ *
+ * 现象：员工/墓区/服务项目 这类"字段少、单列排布"的表单，在 1600 宽下输入框会被
+ *      Bootstrap 的 col-sm-9 拉到 1160px —— 一行只填一个字也占满整屏。
+ * 口径：只对"字段内容列的直接子级控件"设上限，多列表单/嵌套结构/子表网格不受影响。
+ * ========================================================================== */
+.col-sm-9 > .form-control:not(select),
+.col-sm-9 > .input-group,
+.col-sm-6 > .form-control:not(select) {
+    max-width: 560px;
+}
+.col-sm-9 > textarea.form-control {
+    max-width: 560px;
+}
+/* ============================================================================
+ * 字段说明独占一行（第 4 轮评审 R4 / V3）
+ *
+ * 现象：单选组末项的说明（如墓位状态"由安葬与续费服务推进，不手改"）与最后一个
+ *      选项挤在同一行，900px 弹窗里被折成"…服务推 / 进，不手改"两截。
+ * 口径：说明一律另起一行、缩进与控件左边界对齐，所有字段类型统一。
+ * ========================================================================== */
+.form-group .gtsys-field-note {
+    display: block;
+    margin-top: 4px;
+    line-height: 1.5;
+}
+/* 单选/多选组：选项之间留出呼吸，避免标签与说明贴在一起 */
+.form-group .gtsys-radio-group,
+.form-group [data-sortable="checkbox"] { line-height: 1.9; }
+/* ============================================================================
+ * R24/R25（第 24、25 轮评审）
+ *
+ * R24：安葬登记添加弹窗里，吸底提交栏会压住「应收金额/实收金额」，且明细「添加行」
+ *      被推到可视区外 —— 表单高度对"带子表的单据"估得偏低。这里给表单主体留出
+ *      提交栏高度，并把带子表的单据高度调到上限。
+ * R25：祭扫「服务项目」多选框 2×2 排布、宽度不一、文字折行，看起来像禁用控件。
+ *      统一为等宽、不换行、选中态可见。
+ * ========================================================================== */
+.gtsys-form-compact { padding-bottom: 4px; }
+.gtsys-form-compact .gtsys-form-footer + * { margin-bottom: 0; }
+/* 吸底栏之上始终留出安全距离，主按钮不会被字段盖住 */
+.gtsys-form-footer { scroll-margin-bottom: 8px; }
+.gtsys-form-compact .checkbox-inline,
+.gtsys-form-compact .radio-inline {
+    white-space: nowrap;
+    margin: 0 14px 6px 0;
+    min-width: 84px;
+}
+.gtsys-form-compact .checkbox-inline input,
+.gtsys-form-compact .radio-inline input { margin-right: 4px; }
+/* R25（第 25 轮评审）：多选/单选组（`data-sortable` 容器 + .gtsys-sort-item）
+ * 现象：祭扫「服务项目」4 个选项排成 2×2、每格宽度 84/90 不一、"清洁服务""鲜花供品"
+ *      文字折成两行，看起来像禁用按钮。
+ * 口径：等宽、不折行、行内自动流，选中态用主色描边表达。 */
+[data-sortable="checkbox"],
+[data-sortable="radio"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+[data-sortable="checkbox"] .gtsys-sort-item,
+[data-sortable="radio"] .gtsys-sort-item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 96px;
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid #dfe4ea;
+    border-radius: 4px;
+    white-space: nowrap;
+    line-height: 1.6;
+    cursor: pointer;
+}
+[data-sortable="checkbox"] .gtsys-sort-item input,
+[data-sortable="radio"] .gtsys-sort-item input { margin: 0 6px 0 0; }
+[data-sortable="checkbox"] .gtsys-sort-item:hover,
+[data-sortable="radio"] .gtsys-sort-item:hover { border-color: #1ab394; }
+/* ============================================================================
+ * R26/R27（第 26、27 轮评审）：列表在大屏上的"被拉伸感"与下方大片空白
+ *
+ * 先说清结论：**列宽按内容分配做不到** —— bootstrap-table 内部按"容器宽 / 列数比例"
+ * 分配，`table-layout: fixed` 也不改变（实测 th 仍是 40/160/89/… 的等比结果）。
+ * 要根治只能换表格组件或改它的 fitColumns，属骨架级改造（会扩散到所有应用所有列表），
+ * 不在评审轮次里做。当时做了两件事：① 列表体限宽 1440 并居中；② 列表体给最小高度。
+ * 2026-11-19 抽检后：① 已取消（限宽改为靠左后，1920 屏右侧空出 ~320，与首页不一致），
+ * 只保留 ②。列宽比例由 gtsys-table.js 的 colgroup 控制。
+ * ========================================================================== */
+@media (min-width: 1360px) {
+    /* 大屏内边距 10px（2026-11-19 15:12 用户再收一档）：上一版 20 仍显宽，收到 10。
+       2026-11-24 起这条口径已由下方「内容区边距 10px」统一覆盖（≥768px 全宽生效），
+       故此处不再重复声明 padding，避免两处口径打架。 */
+    .bootstrap-table { margin-left: 0 !important; margin-right: 0 !important; }
+    /* 2026-11-19 抽检修复：取消列表卡片 1320px 限宽。
+       原口径（第 46/57 轮）：卡片与表体/工具栏一起收 1320 并靠左对齐搜索栏的 60 基准；
+       实际观感：1920 屏内容区 1640，卡片只占左侧 1320，右侧空出 ~320 ——
+       与首页/表单/详情页的通栏宽度对不上，真机抽检判为样式回归。
+       改为：卡片宽度交回内容区（左右各 20 内边距），列宽比例仍由 gtsys-table.js 的
+       colgroup 控制；内容装不下时由 `.fixed-table-body` 横向滚动兜住。 */
+}
+/* ============================================================================
+ * 内容区边距 15px（2026-11-24，用户三轮批注把它从 20 → 10 → 15 定下来）
+ *
+ * 都落在同一个元素上 —— `.wrapper-content` 的 H+ 默认 20px：
+ *   ① 应用管理「添加」表单弹窗 → 用户要求收到 10px；
+ *   ② 数据查询「校验」弹窗（`Sqlquery/check`，手写页，没有 `.form-horizontal`）→ 同样是 10px，
+ *      上一版只命中表单骨架，这类手写页仍漏在 20px，故选择器去掉骨架限定、全站统一；
+ *   ③ 收到 10px 后用户看校验页：「太靠边了，加 5px 或 10px」→ 取加 5（15px）。
+ * 为什么 15：它等于 Bootstrap 自己的栅格 gutter（列内边距 15），也是 H+ 的默认容器内边距，
+ *   在「10 太贴边、20 太松」之间唯一有出处的一档。**顺带把横向溢出治好了**：Bootstrap 首层
+ *   `.row` 的 -15px 负边距正好被 15px 内边距抵消，整块不再顶出 5px（此前 10px 口径下，
+ *   大屏列表页带着一条 5px 横向滚动条：实测 scrollWidth 1605 / clientWidth 1600）。
+ *   实测 15px 下校验页 / 列表页 800·1200·1688 / 首页 1200 的 `overflowX` 全为 0，
+ *   且把 `overflow-x` 临时改回 `visible` 仍是 0 —— 所以这里**不再需要** `overflow-x: clip`
+ *   （少一层裁剪，弹窗边缘的下拉/浮层不会被裁）。
+ * 为什么弹窗里特别明显：1440 / 1920 大屏下这条边距早已被 ≥1360 的旧规则收到 10px，
+ *   但 layer 弹窗的 iframe 视口只有 900~1100（= 弹窗宽），走不到那条媒体查询 ——
+ *   同一屏里「列表一套、弹窗另一套」。现在 ≥768px 全宽统一，不再有双口径。
+ * 只限 ≥768px：≤767px 归 gtsys-mobile.css 的 `padding: 10px 15px 24px`（左右必须 ≥15 兜住
+ *   `.row` 负边距，否则 390px 下出现横向细滚动条）。
+ * 纯样式：刷新即生效，无需 `php gtsys gen view --force` 重生成。
+ * ========================================================================== */
+@media (min-width: 768px) {
+    .wrapper-content {
+        padding: 15px;
+    }
+}
+.bootstrap-table .fixed-table-body { min-height: 180px; }
+/* 2026-11-19 抽检（骨灰寄存）：带合计行的列表只有 2 行数据时，180px 最小高把合计行
+   推到下方，数据与合计之间出现一大片空白（合计行"沉底"）。有合计行时不撑高。 */
+.fixed-table-container:has(.fixed-table-footer) .fixed-table-body {
+    min-height: auto;
+}
+/* ============================================================================
+ * 宽表操作列钉右（2026-11-19 检查员回归；2026-11-20 改为"滚动后才钉"）
+ *
+ * 现象：队列任务 17 列、表格 2473px > 容器 1870，横向滚动时「操作」列滑出可视区，
+ *      用户必须先滚到最右才能点「修改/删除」（R2 无效入口的观感）。
+ * 口径：最后一列 sticky 在右侧，滚动时始终可见；无横向滚动时 right:0 不改变位置。
+ * 背景必须不透明，否则滚动时下层内容会透出来。
+ *
+ * 2026-11-20 修正：常驻钉右会在**初始视图**遮住右侧 2~5 列（1024px 实测表格管理
+ *   「生成数据库表」只剩一个"生"字露出，看起来像列丢了）。改为只在发生横向滚动后
+ *   由 gtsys-table.js 给表格加 `.gtsys-op-sticky` 才吸附：初始完整展示列，
+ *   滚动时操作列浮起，滚到最右时它正好回到原位、不遮内容。
+ * ========================================================================== */
+.fixed-table-body table.gtsys-op-sticky > thead > tr > th:last-child,
+.fixed-table-body table.gtsys-op-sticky > tbody > tr > td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background: #fff;
+    box-shadow: -6px 0 6px -4px rgba(24, 42, 58, .12);
+}
+.fixed-table-body table.gtsys-op-sticky > tbody > tr:hover > td:last-child {
+    background: #f5f7fa;
+}
+/* ============================================================================
+ * 长文本单元格兜底（2026-11-19 抽检：Interop.Log）
+ *
+ * 现象：接口日志的「请求地址」是无空格长 URL，table-layout:fixed 下不换行，
+ *      文本直接溢出到「状态码」列，两列数字被 URL 尾部盖住（读数事故）。
+ * 口径：数据格允许任意断行（overflow-wrap:anywhere），内容完整、不截断、不重叠；
+ *      不采用 ellipsis 截断，避免第二条"值被裁掉"的读数问题。
+ * ========================================================================== */
+.fixed-table-body tbody td {
+    overflow-wrap: anywhere;
+}
+/* ============================================================================
+ * 表头区与数据区分层（2026-11-19 用户反馈"表头少了实线分隔"）
+ *
+ * 实测表头本来就有 1px #DDD 底线与列间竖线，但表头无底色、线色与行间线(#e7eaec)
+ * 几乎同色，视觉上表头和数据粘成一片。这里给表头浅底 + 底线加深一档。
+ * ========================================================================== */
+.bootstrap-table .fixed-table-body thead th {
+    background: #f7f9fb;
+    /* H+ 的 `.table > thead > tr > th` 与 bootstrap-table 的容器规则把底线压成 #DDD，
+       本项目的视觉层规则统一用 !important 收口（同 .wrapper-content 内边距、chosen 隐藏的先例） */
+    border-bottom: 1px solid #d6dde5 !important;
+}
+/* 钉右的表头列与其它表头同底色（否则滚动时一列白、其余浅灰） */
+.fixed-table-body table > thead > tr > th:last-child {
+    background: #f7f9fb;
+}
+/* R27 补充：内容区浅灰底 + 白色卡片分层。
+ * 现象：整页纯白，列表只有 6 行时下方 400px 空白像"没加载完"。
+ * 口径：主内容区给中性浅灰底，表格/表单本身保持白卡片 —— 空的那部分读作"页面背景"而不是"缺内容"。 */
+body { background: #f3f6f8; }
+.wrapper-content { background: transparent; min-height: calc(100vh - 130px); }
+.ibox { background: #fff; }
+/* R27 补充二：列表容器做成白色卡片（与浅灰页面分层），空的那块读作页面背景。 */
+.bootstrap-table {
+    background: #fff;
+    border: 1px solid #e6e9ef;
+    border-radius: 6px;
+    padding: 4px 4px 0;
+    box-shadow: 0 1px 4px rgba(24, 42, 58, .04);
+}
+.bootstrap-table .fixed-table-container { border: 0; }
+/* ============================================================================
+ * 列表工具条上下留白收一档（2026-11-24，用户批注「margin-top 还是 padding-top 的高度过大」）
+ *
+ * 出处：不是我们的样式，是 bootstrap-table 自带的
+ *   `.fixed-table-toolbar .bs-bars, .fixed-table-toolbar .columns, .fixed-table-toolbar .search
+ *    { margin-top: 10px; margin-bottom: 10px; line-height: 34px }`
+ *   —— 叠上本文件的 `.bootstrap-table { padding: 4px 4px 0 }`，工具条（添加/修改/生成代码/更多
+ *   + 右侧刷新/列/全屏）上方 15px、下方 10px 空气，整条 54px 高，比表头行(40px)还松；
+ *   而左右只有卡片自己的 4px，上下左右不成比例，看起来就是"这一行被顶下来了"。
+ * 口径：上下各 4px，与卡片内边距同一档 —— 工具条 42px、上方 9px、下方 4px，左右上下基本等距。
+ * 作用域：`.bootstrap-table` 内的工具条，全站列表页统一（admin / layadmin 共用本文件）。
+ * 纯样式：刷新即生效，无需 gen view 重生成。
+ * ========================================================================== */
+.bootstrap-table .fixed-table-toolbar .bs-bars,
+.bootstrap-table .fixed-table-toolbar .columns,
+.bootstrap-table .fixed-table-toolbar .search {
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+/* ============================================================================
+ * 详情页空值占位（2026-11-18 第 45 轮，复评 P2）
+ *
+ * 现象：详情页空字段是纯空白，看起来像"加载失败"。列表侧已统一为 `—`。
+ * 口径：用 CSS 的 `:empty` 伪类补占位，**不改模板**——上一轮在 TP 模板里做同样的
+ *      事情（`elseif` + `substr`）两次都把详情页编译成 500，CSS 方案零风险。
+ * 注意：`.form-control-static` 里若只有空白文本不算 `:empty`，这里同时兜住两者。
+ * ========================================================================== */
+.gtsys-view-card .form-control-static:empty::after {
+    content: '—';
+    color: #98a2b3;
+}
+/* ============================================================================
+ * 列表页左基准统一（2026-11-18 第 50 轮复评 P1-3）
+ *
+ * 现象：筛选栏 25 / 白卡片 60 / 工具栏 65 / 表体 101 —— 四种左基准，
+ *      「添加」按钮与复选框列对不上，搜索框比卡片左移。
+ * 口径：筛选栏与卡片同左；2026-11-19 把大屏内边距从 60 收到 20 后，搜索栏再归零会
+ *      让控件与卡片边框完全同沿、看起来"没有一点 padding"。
+ * 2026-11-19 二次修正（petfuneral/Storage 实测）：普通模式（非 gtsys-filter-card）的
+ *      form 在 `.row`（margin -15）内、左沿只有 5（比卡片 20 左突 15px），且无白底/内衬，
+ *      所以"看起来没有 padding"。这里把它做成与列表卡片同宽的白色卡片：
+ *      左沿对齐 20、内衬 10/14、圆角 6，控件左沿落在 35（与卡片内表格内容 33 对齐）。
+ *      卡片模式（gtsys-filter-card）由 JS 注入同样规格的样式，这里用 :not() 排除，避免叠加。
+ * ========================================================================== */
+#searchForm:not(.gtsys-filter-card) {
+    background: #fff;
+    border: 1px solid #e6e9ef;
+    border-radius: 6px;
+    /* 普通栅格：列自带 15px 内边距，表单左右不再叠加，控件落 35 */
+    padding: 10px 0;
+    /* 抵消 `.row` 的 -15px，使搜索栏与列表卡片左右同沿 */
+    margin: 0 15px 10px;
+}
+/* 父级 row 已被 JS 归零（gtsys-filter-row，列内边距也是 0）：由表单补 14 */
+.row.gtsys-filter-row > #searchForm {
+    padding-left: 14px;
+    padding-right: 14px;
+    margin-left: 0;
+    margin-right: 0;
+}
+/* form 直接挂在 wrapper 下（无栅格列）：同样补 14 */
+.wrapper-content > #searchForm {
+    padding-left: 14px;
+    padding-right: 14px;
+    margin-left: 0;
+    margin-right: 0;
+}
+@media (max-width: 767px) {
+    #searchForm { padding-left: 12px; padding-right: 12px; }
+}
+/* ============================================================================
+ * 列表 label 允许换行（2026-11-18 第 56 轮复评 P1-3）
+ *
+ * 现象：安葬单列表「墓位」列显示 `E2E234523-T（已安葬）`，被裁成 `E2E234523-T（已…`
+ *      并与邻列粘连——肉眼可见的读数事故。
+ * 根因：该字段的 SQL 为了"下拉带状态"输出 `编号（状态）`，文本比纯编号长一倍，
+ *      而列宽仍按 bigint 的默认估算；label 又是 `white-space: nowrap`。
+ * 口径：单元格内的 label 允许换行（行高会涨一点，但值不再被截断）；
+ *      表格总宽不变，不影响已收窄的列宽策略。
+ * ========================================================================== */
+.fixed-table-body td .label {
+    white-space: normal;
+    word-break: break-all;
+    line-height: 1.5;
+}
+/* ============================================================================
+ * chosen 的原生 select 必须隐藏（2026-11-18 第 56 轮复评 P1-2 修复的修复）
+ *
+ * 现象：安葬新增页「墓位/逝者/家属管理人/经办人」各渲染出**两个可见下拉框**（上下叠 ~34px）。
+ * 根因：生成器给外键 select 带了**内联** `style="display:inline-block"`，优先级高于
+ *      chosen 自己加的 CSS 类，于是原生 select 与 chosen 壳同时可见。
+ *      上一轮在 JS 里 `$s.css('display','none')` 也被这个内联样式压过（实测无效）。
+ * 口径：用 `!important` 的类选择器——CSS 里 !important 高于内联普通声明。
+ * ========================================================================== */
+select.chosen-select {
+    display: none !important;
+}
+/* ============================================================================
+ * 窄屏（≤1365px）关键字输入框保底宽度（2026-11-18 第 58 轮复评 P2-11）
+ *
+ * 现象：1024 视口下「关键字」输入框只剩 70px，占位符「编号/排号/逝者」被截断，
+ *      用户看不出该填什么。
+ * 口径：搜索区里的关键字框（`#kw`）给 140px 下限，栅格压缩时它不再被挤没；
+ *      栅格会因此换行，比"填不进去"好。
+ * ========================================================================== */
+@media (max-width: 1365px) {
+    #searchForm #kw,
+    #searchForm input[id$="-kw"],
+    #searchForm input[data-search-field] {
+        min-width: 140px;
+    }
+}
+/* 「未选行」按钮的视觉态（2026-11-19 终评 R2）：仍是置灰，但可点击并给提示。 */
+.gtsys-need-selection {
+    opacity: .55;
+    cursor: not-allowed;
+}
+/* 窄屏过滤下拉保底宽度（2026-11-19 第 61 轮，修上一轮引入的回归）
+ *
+ * 上一轮给 `#kw` 加了 140px 下限，但同排的 `.col-md-2 > select` 没有——栅格挤压时
+ * 两个过滤下拉只剩 45px，连「全部」两个字都看不见（终评实测）。
+ * 口径：与关键字框同档保底，宁可让搜索区换行。 */
+@media (max-width: 1365px) {
+    #searchForm select.form-control,
+    #searchForm .form-control.chosen-select {
+        min-width: 120px;
+    }
+}
+/* ============================================================================
+ * 带整宽子表的表单页：内容区左右补到 20px（2026-11-24，用户批注「这里加个 padding=10px 会不会更好」）
+ *
+ * 现状：表单页统一 10px（见本文件上方「弹窗表单页内容边距 10px」段）。单列表单 10px 是紧凑、不急；
+ *   但主从表单（masterform：主表字段 + 明细子表同页）里子表是**整宽表格** —— 10px 时表格外框
+ *   几乎贴着弹窗边框，读起来像被裁掉，同一页里还会出现「左边 10px、右边 27px」的观感差。
+ * 口径：只给"带子表网格"的表单页左右各补回 10px（合计 20px），与 H+ 弹窗默认同档；
+ *   上下不动 —— 弹窗高 900，纵向空间留给子表与提交栏，加竖向留白只会多滚一屏。
+ * 作用域：`[data-subgrid]` 容器（骨架级 masterform 与字段级 subgrid 模板都带），单列表单不含
+ *   → 仍保持 10px，不推翻上一轮「弹窗 10px」的结论。
+ * 纯样式：刷新即生效，无需 `php gtsys gen view --force` 重生成。
+ * ========================================================================== */
+@media (min-width: 768px) {
+    .wrapper-content:has([data-subgrid]) {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}
+/* ============================================================================
+ * 弹窗 iframe 内：页面底色改白（2026-11-24，用户反馈「白色背景和页面的灰色背景引起的问题」）
+ *
+ * 现象：`.wrapper-content` 有内边距，body 是 #f3f6f8 —— 在弹窗里就变成「白卡片外面套一圈灰」，
+ *   灰边和白卡片自己的留白叠在一起，被读成「外面 10px + 内面 10px」两层内边距（其实只有一层）。
+ * 口径：页面跑在 layer iframe 里时（`_container.html` 在 head 按 window.name 打的 `gt-in-dialog`），
+ *   body 一律白底 —— 灰底夹层消失，剩下的就是白底上的正常留白，和原生对话框一致。
+ *   普通标签页没有这个类，灰底 + 白卡片的分层语言保持不变。
+ * 纯样式 + 一行 head 脚本（无 gen 产物变化）：刷新即生效。
+ * ========================================================================== */
+html.gt-in-dialog body { background: #fff; }
+
+/* CSS 管理：样式代码编辑区加高并等宽（2026-11-30） */
+#SiteCssInfoForm #content {
+    min-height: 320px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    tab-size: 2;
+}
+
+/* CSS 片段/主题样式编辑：高亮预览 + 原生 textarea 叠加（2026-11-30） */
+.gtsys-css-toolbar {
+    margin-bottom: 6px;
+}
+
+.gtsys-css-stage {
+    position: relative;
+    min-height: 320px;
+}
+
+.gtsys-css-highlight {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background: #fbfbfb;
+    color: #333;
+    overflow: auto;
+    white-space: pre;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    tab-size: 2;
+    pointer-events: none;
+}
+
+.gtsys-css-highlight code {
+    font: inherit;
+    color: inherit;
+    background: none;
+    padding: 0;
+}
+
+.gtsys-css-editor textarea.gtsys-css-input,
+.gtsys-css-stage textarea.gtsys-css-input {
+    position: relative;
+    z-index: 1;
+    min-height: 320px;
+    background: transparent;
+    color: transparent;
+    caret-color: #333;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 2;
+    resize: vertical;
+}
+
+.gtsys-css-stage textarea.gtsys-css-input::placeholder {
+    color: #aaa;
+}
+
+.gtsys-css-stage textarea.gtsys-css-input::selection {
+    background: rgba(0, 123, 255, .2);
+}
+
+.gtsys-css-highlight .tok-comment { color: #8a8a8a; font-style: italic; }
+.gtsys-css-highlight .tok-string  { color: #a31515; }
+.gtsys-css-highlight .tok-at      { color: #7a3e9d; font-weight: 600; }
+.gtsys-css-highlight .tok-prop    { color: #0451a5; }
+.gtsys-css-highlight .tok-num     { color: #098658; }
+
+.gtsys-css-preview-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 19999;
+    background: rgba(0, 0, 0, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gtsys-css-preview-box {
+    width: min(900px, 92vw);
+    height: min(720px, 88vh);
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.gtsys-css-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid #eee;
+    font-weight: 600;
+}
+
+.gtsys-css-preview-frame {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: #fff;
+}

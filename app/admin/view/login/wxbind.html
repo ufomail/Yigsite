@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>绑定微信</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="__PUBLIC__/admin/js/plugins/layui/css/layui.css" media="all">
+    <script src="__PUBLIC__/admin/js/jquery.min.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/layer/layer.min.js"></script>
+</head>
+<body style="background:#f7f8fa;padding:24px;">
+<div class="layui-card" style="max-width:520px;margin:0 auto;">
+    <div class="layui-card-header">微信绑定</div>
+    <div class="layui-card-body">
+        {if !$wxEnabled}
+        <p style="color:#e6a23c;">{if $wxConfigured}微信登录未启用，请联系管理员。{else}未配置微信凭证（wx_credential_code 或 wx_appid+wx_secret）。{/if}</p>
+        {else}
+        <div id="wx-bound" style="display:{if $wxBound}block{else}none{/if};">
+            <p>已绑定微信（绑定时间：{$wxBindTime}）。</p>
+            <div class="layui-form-item">
+                <input type="password" id="unbind-password" placeholder="输入当前登录密码以解绑" class="layui-input">
+            </div>
+            <button type="button" class="layui-btn layui-btn-danger" id="wx-unbind-btn">解除绑定</button>
+        </div>
+        <div id="wx-unbound" style="display:{if $wxBound}none{else}block{/if};">
+            <p>尚未绑定微信。绑定后可在登录页用微信扫码登录。</p>
+            <button type="button" class="layui-btn layui-btn-normal" id="wx-bind-btn">生成绑定二维码</button>
+            <div id="wx-qr-box" style="display:none;text-align:center;padding:12px 0;">
+                <img id="wx-qr-img" src="" alt="绑定二维码" style="width:200px;height:200px;">
+                <p id="wx-qr-tip" style="color:#888;">请用微信扫一扫，扫码后在电脑上输入密码确认</p>
+            </div>
+            <div id="wx-confirm-box" style="display:none;">
+                <div class="layui-form-item">
+                    <input type="password" id="bind-password" placeholder="扫码成功后输入当前登录密码确认" class="layui-input">
+                </div>
+                <button type="button" class="layui-btn" id="wx-confirm-btn">确认绑定</button>
+            </div>
+        </div>
+        {/if}
+        <p style="margin-top:16px;"><a href="{:url('admin/Index/index')}">返回后台</a></p>
+    </div>
+</div>
+<script>
+(function () {
+    var QR_URL = "{:url('admin/Login/qrTicket')}";
+    var STATUS_URL = "{:url('admin/Login/qrStatus')}";
+    var CONFIRM_URL = "{:url('admin/Login/wxBindConfirm')}";
+    var UNBIND_URL = "{:url('admin/Login/wxUnbind')}";
+    var ticket = '';
+    var timer = null;
+
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+    var bindBtn = document.getElementById('wx-bind-btn');
+    if (!bindBtn) { return; }
+    var box = document.getElementById('wx-qr-box');
+    var img = document.getElementById('wx-qr-img');
+    var tip = document.getElementById('wx-qr-tip');
+    var confirmBox = document.getElementById('wx-confirm-box');
+    var confirmBtn = document.getElementById('wx-confirm-btn');
+
+    // 失败复位：请求失败/网络异常/票据失效时隐藏二维码与确认区并停止轮询
+    function reset() {
+        stop();
+        box.style.display = 'none';
+        confirmBox.style.display = 'none';
+    }
+
+    function fail() {
+        reset();
+        layer.msg('网络异常，请稍后重试');
+    }
+
+    bindBtn.onclick = function () {
+        bindBtn.disabled = true;
+        stop();
+        box.style.display = 'none';
+        confirmBox.style.display = 'none';
+        $.getJSON(QR_URL, {mode: 'bind'}, function (r) {
+            bindBtn.disabled = false;
+            if (r.status !== '00') {
+                reset();
+                layer.msg(r.msg);
+                return;
+            }
+            ticket = r.data.ticket;
+            img.src = r.data.qr;
+            box.style.display = 'block';
+            confirmBox.style.display = 'none';
+            tip.textContent = '请用微信扫一扫，扫码后在电脑上输入密码确认';
+            timer = setInterval(function () {
+                $.getJSON(STATUS_URL, {ticket: ticket}, function (s) {
+                    if (s.status !== '00') { return; }
+                    if (s.data.state === 'confirmed') {
+                        stop();
+                        tip.textContent = '已获取微信身份，请输入密码完成绑定';
+                        confirmBox.style.display = 'block';
+                    } else if (s.data.state === 'expired') {
+                        reset();
+                        layer.msg('二维码已失效，请重新生成');
+                    }
+                }).fail(fail);
+            }, 2000);
+        }).fail(function () {
+            bindBtn.disabled = false;
+            fail();
+        });
+    };
+
+    confirmBtn.onclick = function () {
+        var pwd = document.getElementById('bind-password').value;
+        if (!pwd) { layer.msg('请输入密码'); return; }
+        confirmBtn.disabled = true;
+        $.post(CONFIRM_URL, {ticket: ticket, password: pwd}, function (r) {
+            confirmBtn.disabled = false;
+            if (r.status === '00') { layer.msg('绑定成功', {icon: 1}, function () { location.reload(); }); }
+            else { layer.msg(r.msg); }
+        }, 'json').fail(function () {
+            confirmBtn.disabled = false;
+            layer.msg('网络异常，请稍后重试');
+        });
+    };
+
+    var unbindBtn = document.getElementById('wx-unbind-btn');
+    if (unbindBtn) {
+        unbindBtn.onclick = function () {
+            var pwd = document.getElementById('unbind-password').value;
+            if (!pwd) { layer.msg('请输入密码'); return; }
+            unbindBtn.disabled = true;
+            $.post(UNBIND_URL, {password: pwd}, function (r) {
+                unbindBtn.disabled = false;
+                if (r.status === '00') { layer.msg('已解绑', {icon: 1}, function () { location.reload(); }); }
+                else { layer.msg(r.msg); }
+            }, 'json').fail(function () {
+                unbindBtn.disabled = false;
+                layer.msg('网络异常，请稍后重试');
+            });
+        };
+    }
+})();
+</script>
+</body>
+</html>

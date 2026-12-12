@@ -1,0 +1,8 @@
+{/* 静态资源带 mtime 版本号（2026-12-01）：生产给 /static 配了长缓存，换文件必须换 URL */}
+<link rel="stylesheet" href="{:site_asset('/static/site/css/tokens.css')}">
+{/* 区块动效（2026-12-08）：config.motion 绑定区块，见 app/sys/config/sysblockmotion.php */}
+<link rel="stylesheet" href="{:site_asset('/static/site/css/motion.css')}">
+{if condition="!empty($theme_css_url)"}
+<link rel="stylesheet" href="{$theme_css_url}">
+{/if}
+<link rel="stylesheet" href="{$css_url}">

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <!-- CSRF token（2026-11-01）：登录页用 $ax 提交，$ax 在 beforeSend 里读这个 meta 注入
+         X-CSRF-Token；缺它时「已登录状态下再登录（切换账号）」会被守卫判成写请求回 403。 -->
+    <meta name="csrf-token" content="{:csrf_token()}">
+    <title>管理员登陆 - 后台管理</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <!-- CSS -->
+    <link rel="stylesheet" href="__PUBLIC__/admin/js/plugins/layui/css/layui.css?ver=170803"  media="all">
+    <!-- 登录页底座（2026-12-12）：hplus 输出 layuiAdmin 的 admin.css + login.css（保持现状）；
+         yig 输出空（LPPL 商业件不随开源分发，布局由 yig-login.css 自足）。单一事实源 base\AdminSkin。 -->
+    <?php echo \base\AdminSkin::loginBaseCssTags(); ?>
+    <!-- 皮肤（2026-12-12 开源版「艺个站 Yigsite」）：hplus 无输出（保持现状）；
+         yig 注入品牌登录皮肤（去 H+ 背景照片 + 卡片/主按钮改靛蓝）。单一事实源 base\AdminSkin。 -->
+    <?php echo \base\AdminSkin::loginCssTags(); ?>
+	<script src="__PUBLIC__/admin/js/jquery.min.js?v=2.1.4"></script>
+<script src="__PUBLIC__/admin/js/plugins/layer/layer.min.js"></script>
+<script src="__PUBLIC__/admin/js/common/ajax-object.js"></script>
+<script src="__PUBLIC__/admin/js/common/Feng.js"></script>
+</head>
+<body>
+{if $loginBg}
+<!-- 登录背景图（应用级 config ui_login_bg，2026-12-02）：留空时整段不输出，沿用 login.css 默认背景 -->
+<script>
+(function () {
+    var bg = {$loginBgJson|raw};
+    // yig 皮肤：背景由 yig-login.css 的品牌渐变负责，不再请求 H+ 示例图（denglu.jpg）
+    if (<?= \base\AdminSkin::isYig() ? 'true' : 'false' ?>) { return; }
+    if (!bg) { return; }
+    var s = document.body.style;
+    s.backgroundImage = "url('" + String(bg).replace(/'/g, '%27') + "')";
+    s.backgroundSize = 'cover';
+    s.backgroundPosition = 'center center';
+    s.backgroundRepeat = 'no-repeat';
+    s.backgroundAttachment = 'fixed';
+})();
+</script>
+{/if}
+
+    <div class="layadmin-user-login layadmin-user-display-show" id="LAY-user-login" style="display: none;">
+
+        <div class="layadmin-user-login-main">
+            <div class="layadmin-user-login-box layadmin-user-login-header">
+                <h2>{:app_cfg(null,'ui_login_title') ?: (app_cfg(null,'ui_site_title') ?: config('base.site_title'))}</h2>
+            </div>
+                <div class="layadmin-user-login-box layadmin-user-login-body layui-form">
+                    <div class="layui-form-item">
+                        <label class="layadmin-user-login-icon layui-icon layui-icon-username" for="LAY-user-login-username"></label>
+                        <input type="text" name="username" id="username" lay-verify="required" placeholder="用户名" class="layui-input">
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
+                        <input type="password" name="password" id="password" lay-verify="required" placeholder="密码" class="layui-input">
+                    </div>
+                     {if $captchaEnabled}
+                     <div class="layui-form-item">
+                        <div class="layui-row">
+                            <div class="layui-col-xs7">
+                                <label class="layadmin-user-login-icon layui-icon layui-icon-vercode" for="LAY-user-login-vercode"></label>
+                                <input type="text" name="verity" id="verify" placeholder="验证码" class="layui-input">
+                            </div>
+                            <div class="layui-col-xs5">
+                                <div style="margin-left: 10px;">
+                                    <img id="img" class="verifyImg layadmin-user-login-codeimg" id="LAY-user-get-vercode" onclick="this.src=this.src+'?c='+Math.random();" src="{:url('admin/Login/verify')}" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                     {/if}
+
+                    <div class="layui-form-item">
+                        <button class="layui-btn layui-btn-fluid layui-bg-blue" onclick="login()" id="login">登陆</button>
+                    </div>
+                    {if $wxEnabled}
+                    <div class="layui-form-item">
+                        <button type="button" class="layui-btn layui-btn-fluid layui-btn-primary" id="wx-login-btn">微信扫码登录</button>
+                    </div>
+                    <div id="wx-qr-box" style="display:none;text-align:center;padding:6px 0 10px;">
+                        <img id="wx-qr-img" src="" alt="微信登录二维码" style="width:200px;height:200px;">
+                        <p id="wx-qr-tip" style="color:#888;margin:6px 0 0;">请用微信扫一扫，在手机上确认登录</p>
+                        <button type="button" class="layui-btn layui-btn-fluid layui-btn-normal" id="wx-confirm-btn" style="display:none;margin-top:8px;">确认登录</button>
+                    </div>
+                    {/if}
+                
+
+            </div>
+        </div>
+
+    </div>
+	
+<script>
+var LOGIN_URL = "{:url('admin/Login/index')}";
+var VERIFY_URL = "{:url('admin/Login/verify')}";
+// 验证码开关（由 Login 控制器注入）：false 时前端跳过验证码必填校验
+var CAPTCHA_ENABLED = {if $captchaEnabled}true{else}false{/if};
+</script>
+{if $wxEnabled}
+<script>
+(function () {
+    var QR_URL = "{:url('admin/Login/qrTicket')}";
+    var STATUS_URL = "{:url('admin/Login/qrStatus')}";
+    var GRANT_URL = "{:url('admin/Login/wxGrant')}";
+    var btn = document.getElementById('wx-login-btn');
+    if (!btn) { return; }
+    var box = document.getElementById('wx-qr-box');
+    var img = document.getElementById('wx-qr-img');
+    var tip = document.getElementById('wx-qr-tip');
+    var confirmBtn = document.getElementById('wx-confirm-btn');
+    var timer = null;
+    var ticket = '';
+
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+    function fail() { tip.textContent = '网络异常，请稍后重试'; }
+
+    // PC 二次确认：扫码确认后必须由本人在电脑上点「确认登录」，防 QRLJacking 诱导扫码
+    function grant() {
+        $.getJSON(GRANT_URL, {ticket: ticket}, function (g) {
+            if (g.status === '00') { window.location.href = g.data.url; return; }
+            tip.textContent = g.msg;
+        }).fail(fail);
+    }
+
+    function poll() {
+        timer = setInterval(function () {
+            $.getJSON(STATUS_URL, {ticket: ticket}, function (r) {
+                if (r.status !== '00') { return; }
+                var st = r.data.state;
+                if (st === 'confirmed') {
+                    stop();
+                    tip.textContent = '微信已扫码，请确认是本人操作';
+                    confirmBtn.style.display = 'block';
+                }
+                else if (st === 'rejected') { stop(); tip.textContent = '该微信无法登录（未绑定或账号被禁用）'; }
+                else if (st === 'expired') { stop(); tip.textContent = '二维码已失效，请刷新页面重试'; }
+            }).fail(function () { stop(); fail(); });
+        }, 2000);
+    }
+
+    confirmBtn.onclick = grant;
+
+    btn.onclick = function () {
+        stop();
+        confirmBtn.style.display = 'none';
+        $.getJSON(QR_URL, function (r) {
+            if (r.status !== '00') {
+                box.style.display = 'none';
+                confirmBtn.style.display = 'none';
+                layer.msg(r.msg);
+                return;
+            }
+            ticket = r.data.ticket;
+            img.src = r.data.qr;
+            box.style.display = 'block';
+            tip.textContent = '请用微信扫一扫，在手机上确认登录';
+            poll();
+        }).fail(function () {
+            box.style.display = 'none';
+            confirmBtn.style.display = 'none';
+            layer.msg('网络异常，请稍后重试');
+        });
+    };
+})();
+</script>
+{/if}
+<script src="__PUBLIC__/admin/page/login/login.js"></script>
+</body>
+</html>

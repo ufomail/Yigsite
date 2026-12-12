@@ -1,0 +1,295 @@
+/**
+ * gtsys 可点击单元格样式（cd_field.cell_click=1，2026-09-16）
+ *
+ * 背景：列表里"可点单元格"此前只有鼠标手型一个提示（admin 侧靠 Bootstrap Table 的
+ *   cellStyle.css 内联 cursor:pointer，`cell-clickable` 类当时没有任何 CSS 规则），
+ *   静态看页面完全分不出哪一列可点；layadmin 侧此前更没有单元格点击能力。
+ *   本文件给可点单元格统一加「淡色底 + hover 加深 + 形态角标图标」。
+ *
+ * 类名契约（生成器与两套引擎同源，勿随意改名）：
+ *   cell-clickable          —— 可点单元格（底色 / hover / 手型 / 角标容器）
+ *   cell-click-dialog       —— 弹窗形态角标（layer iframe）
+ *   cell-click-blank        —— 外链形态角标（新标签打开）
+ *   cell-click-tab          —— 站内页签形态角标（父框架顶部选项卡）
+ *   cell-click-align-right  —— 内容右对齐的列（角标改左上角，见文件末尾；2026-09-29 追加）
+ *   gtsys-muitext           —— type4 文本域的截断容器（见文件末尾；2026-10-10 追加）
+ *   产生方：app/sys/builder/business/ViewColumnTrait.php（admin：data-columns 的 cellStyle.classes，
+ *           类加在 <td> 上）、public/layadmin/tui.js（layadmin：类加在
+ *           <td> 内层的内容容器 .layui-table-cell 上——两侧都只挂一次，避免 ::after 出双角标）。
+ *           注：`gtsys-muitext` 由前端 formatter 产出（public/admin/js/gtsys-format.js），
+ *           不是生成器产出的——它随 `formatter.muitext` 一起出现在两种引擎的单元格里。
+ *   语义契约见 docs/cd_field-cell-click-design.md。
+ *
+ * 角标实现：绝对定位在单元格右侧垂直居中，**不用行内流式 ::after**——layui 的单元格内容包在
+ *   块级 `.layui-table-cell` 里，行内 ::after 会被挤到下一行（实测形态）。
+ *
+ * 图标：FontAwesome 4.7（admin 与 layadmin 的 _container 均已引入 font-awesome）。
+ */
+/* ============================================================================
+ * 设计 token（2026-11-20「列表页一致性」批次）
+ *
+ * 为什么集中定义：改动前颜色/尺寸散在 bootstrap.min.css、style.css、各 gtsys-*.css
+ * 与生成器内联 style 里，"统一"只能逐页打补丁 —— 实测同一后台并存 39/47 两套行高、
+ * 白色与绿色两种「修改」按钮、白色与红色两种「更多」。这里只收口**列表页**用到的值，
+ * 表单段沿用既有样式。本文件已由 app/*\/view/common/_container.html 全站引入，
+ * 因此不新增文件、不必同步多副本。
+ * ========================================================================== */
+:root {
+    --gs-primary: #1ab394;
+    --gs-primary-weak: #e8f7f3;
+    --gs-danger: #ed5565;
+    --gs-text: #333;
+    --gs-text-muted: #8a94a6;
+    --gs-border: #e5e6e7;
+    --gs-row-h: 44px;
+    --gs-radius: 4px;
+}
+
+/* 列表行高收口：39（纯按钮行）/ 47（含 30px 行内输入框的行）→ 44。
+ * 行高由 td 决定，但行内控件会把行撑高，故同时把 .form-control.input-sm 压到 26px。
+ * ⚠ 只在桌面表格形态生效：≤767px 时 bootstrap-table 的 mobileResponsive 会把每行拆成
+ *   「标签/值」多行卡片，td 固定高度会让标签与值重叠（2026-11-20 实测踩到）。 */
+@media (min-width: 768px) {
+    table[data-gtsys-table] > tbody > tr > td {
+        height: var(--gs-row-h);
+        vertical-align: middle;
+    }
+
+    table[data-gtsys-table] > tbody > tr > td .form-control.input-sm {
+        height: 26px;
+        padding: 2px 6px;
+        font-size: 12px;
+    }
+}
+
+/* 行内数值输入（排序号等）右对齐：数字列人眼沿个位对齐才扫得快 */
+table[data-gtsys-table] > tbody > tr > td input.form-control.input-sm[type="text"] {
+    text-align: right;
+}
+
+/* 应用 / 数据源页签溢出治理（菜单管理实测 1678px > 容器 1580px，末尾应用名被切）：
+ * 可横滚 + 两端渐隐，滚动条隐藏；配合 gtsys-table.js 把当前页签滚入视口。
+ * ⚠ 选择器必须带 `.layui-tab` 前缀：layui.css 在 gtsys-cell.css **之后**引入
+ *   （_container.html:35），同特异性的 `.layui-tab-title{overflow:hidden}` 会把它盖掉，
+ *   实测单类写法 computed overflow-x 仍是 hidden。 */
+.layui-tab > .layui-tab-title {
+    /* !important 是必需的：layui 的 tab 模块在溢出时给 .layui-tab 挂 [overflow] 属性，
+       并以 `.layui-tab[overflow]>.layui-tab-title{overflow:hidden}`（特异性 0,3,0）把标题条裁死。
+       本仓 layui.css 在 gtsys-cell.css 之后引入，同特异性也只会输 —— 实测单类/双类写法
+       computed overflow-x 都还是 hidden，横向滚动条始终出不来。 */
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    white-space: nowrap;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}
+
+.layui-tab > .layui-tab-title::-webkit-scrollbar {
+    display: none;
+}
+
+/* 操作列吸附的**开关样式**在 gtsys-form.css（2026-11-19 已有一条"宽表操作列钉右"，
+ * 2026-11-20 改为按 `.gtsys-op-sticky` 滚动后生效）。这里不重复定义，避免两套规则打架。 */
+
+.cell-clickable {
+    position: relative;
+    background-color: #f2f8ff;
+    cursor: pointer;
+}
+
+.cell-clickable:hover {
+    background-color: #e2f0ff;
+}
+
+/* 形态角标（常态半透明、hover 点亮；三个形态类只改 content） */
+.cell-clickable::after {
+    content: "\f2d2"; /* fa-window-restore（弹窗，默认形态） */
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    margin-top: -7px;
+    font-family: FontAwesome;
+    font-size: 11px;
+    line-height: 14px;
+    font-style: normal;
+    color: #4a90d9;
+    opacity: 0.4;
+    pointer-events: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.cell-clickable:hover::after {
+    opacity: 1;
+}
+
+.cell-click-dialog::after {
+    content: "\f2d2"; /* fa-window-restore（弹窗；与上方默认形态同款，显式声明防默认值被改动） */
+}
+
+.cell-click-blank::after {
+    content: "\f08e"; /* fa-external-link（外链） */
+}
+
+.cell-click-tab::after {
+    content: "\f14c"; /* fa-external-link-square（站内页签） */
+}
+
+/**
+ * 内容右对齐的列：角标改挂左上角（2026-09-29 用户反馈 Usage.Fieldtype「使用次数」列）
+ *
+ * 背景：角标默认定位在**右侧垂直居中**（见上方 .cell-clickable::after），与"内容右对齐"的列
+ *   天然同侧——cd_field.align=right 的短列（如「使用次数」80px）里，数字紧贴右边缘，角标正好
+ *   压在上面，既看不清数字也看不清角标。此类列把角标移到左上角：与内容分居两侧，互不遮挡。
+ *
+ * 类由生成器按 `cd_field.align === 'right'` 追加（ViewColumnTrait::buildColumns →
+ *   cellStyle.classes，admin 侧落 <td>）；layadmin 侧由 public/layadmin/tui.js 的 gtCellMark()
+ *   按同一判定（列 align=right）追加同名类到 .layui-table-cell —— 与生成器同源同判定。
+ *
+ * 选择器用**双类**（.cell-clickable.cell-click-align-right，特异性 0,2,0）而非单类：单类与
+ *   `.cell-clickable::after` 同特异性，只能靠"写在后面"取胜，后续有人调整规则顺序就会静默失效。
+ */
+.cell-clickable.cell-click-align-right::after {
+    left: 6px;
+    right: auto;
+    top: 2px;
+    margin-top: 0;
+}
+
+/* ============================================================================
+ * 行内开关控件（`gtsys.formatter.switch` 输出的 .mui-switch）
+ *
+ * 背景（2026-10-10 D3，字段类型测试床 T08 真机实测发现）：
+ *   `cd_field.editable=1` 的开关按钮（type 8，`row_edit_tpl=switch`）在**列表行内**由
+ *   `public/admin/js/gtsys-format.js` 的 `formatter.switch()` 输出
+ *   `<input class="mui-switch mui-switch-animbg …" type="checkbox">`，靠 `gtsys.toggleField()`
+ *   异步提交改值。但本仓**从未定义过 .mui-switch 的样式、也从未引入 mui 的 css**
+ *   （`grep -r mui-switch public/` 只命中那两个 js 文件）⇒ 控件退化成浏览器默认 checkbox。
+ *   真机实测（CDP 计算样式）：`appearance:auto` / `13×13px` / `position:static` / 背景透明
+ *   —— 功能可用（点击能落库）但"开关"这个视觉语义完全丢失，且勾选框是否被勾中很难辨认。
+ *
+ * 类名契约（**单一事实源 = gtsys-format.js，勿单边改名**）：
+ *   mui-switch           —— 控件本体（宽度/高度/圆角/背景过渡）
+ *   mui-switch-animbg    —— 滑块动效变体（本仓唯一在用的变体；须与本体同时命中才套动效）
+ *
+ * 为什么用「双类」选择器（.mui-switch.mui-switch-animbg）：与 .cell-clickable.cell-click-align-right
+ *   同款理由 —— 单类与其它规则同特异性时只能靠书写顺序取胜，后续调整规则顺序会静默失效。
+ *
+ * 影响面（2026-10-10 实测）：admin 系（sys/admin 两个应用段）**19 个字段 / 15 个菜单**；
+ *   layadmin 段不吃这套 —— 它的行内编辑走 layui 原生 `form.on('switch(updateext)')`
+ *   （见 public/layadmin/tui.js），皮肤由 layui 自己给。故本文件只服务 admin 系。
+ *
+ * 实现在**零依赖纯 CSS**（不用伪元素画滑块以外的元素、不引任何 mui 资源）：
+ *   隐藏原生勾选框外观 → 本体画胶囊底槽 → ::after 画圆形滑块并随 :checked 位移。
+ * ========================================================================== */
+.mui-switch {
+    /* 原生勾选框外观清零：不重置的话 appearance:auto 会盖掉下面的自绘样式 */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    display: inline-block;
+    position: relative;
+    vertical-align: middle;
+    box-sizing: border-box;
+    width: 46px;
+    height: 22px;
+    border: none;
+    border-radius: 11px;
+    background-color: #d9dde3;
+    cursor: pointer;
+    margin: 0;
+    /* 键盘可达性：焦点态给一圈可见描边（原生外观清零后浏览器默认焦点环可能不可见） */
+    transition: background-color 0.25s ease;
+}
+
+.mui-switch:focus-visible {
+    outline: 2px solid #4a90d9;
+    outline-offset: 1px;
+}
+
+/* 滑块（圆形）：绝对定位在底槽内，勾选后右移 */
+.mui-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: left 0.25s ease;
+}
+
+/* 开态：底槽转主色、滑块右移。
+   ⚠ 位移量 = 宽 - 滑块宽 - 左右内边距×2 = 46 - 18 - 4 = 24px；改上面任一个尺寸都要同步改这里 */
+.mui-switch.mui-switch-animbg:checked {
+    background-color: #1ab394; /* 与 H+ 主题色一致（btn-primary / layui 默认绿同族） */
+}
+
+.mui-switch.mui-switch-animbg:checked::after {
+    left: 26px;
+}
+
+/* 禁用态（字段 readonly 时列表仍渲染控件，但 gtsys.toggleField 不应被触发） */
+.mui-switch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 窄列保护：开关列宽由 cd_field.width 推算（ViewColumnTrait 给承载 ± 组合控件的列设了 128px 下限，
+   开关列实测 80px）。80px 单元格减内边距后放得下 46px 胶囊；若某列更窄则在单元格内居中并允许收缩，
+   避免溢出到相邻列。 */
+td .mui-switch {
+    max-width: 100%;
+}
+
+/* ============================================================================
+ * type4 文本域（formatter.muitext）的**限行**（2026-10-10 修 L8）
+ *
+ * 背景：`formatter.muitext` 原为恒等函数 ⇒ 长文本全量塞进单元格、按列宽折行，
+ *   **把整行撑高**；而表格行高按最高格取齐 ⇒ 该行**每一格**都跟着变高。
+ *   实测（字段类型测试床 `f_textarea`，列宽 260px）：263 字 → 该行 **574px**（普通行 54px）。
+ *
+ * 处置：formatter 侧按 `formatMax`（默认 120 字）截断**并**包一层 `.gtsys-muitext`；
+ *   本规则再限制**可见行数**（即使 120 字在窄列里仍会折很多行）。全文在 `title` 上，悬停可见。
+ *
+ * 为什么用 `-webkit-line-clamp`：它是目前各主流内核都支持的"多行省略"方案
+ *   （Blink/WebKit 原生，Firefox 亦已支持）；必须配 `display:-webkit-box`。
+ *   不支持的极老内核退化为"按字截断 + 省略号"，仍比全量渲染好。
+ * 为什么加 `word-break: break-word`：中文长串无空格时避免横向溢出撑破列宽。
+ * 只作用于该 span（不碰 <td>），故不影响其它列的排版与行高计算基准。
+ * ============================================================================ */
+.gtsys-muitext {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    white-space: normal;
+    vertical-align: top;
+}
+
+/* ============================================================================
+ * 「媒体库」列表的缩略图放大（2026-12-02）
+ *
+ * 媒体库（`Media/index`）是"看图"场景：通用 `formatter.image` 给的 60×40 缩略图
+ * 在这里等于让人看色块。本规则**只作用于 #MediaTable**（该 id 全站唯一），
+ * 不影响其它列表的行高与列宽。
+ * 放在公共 CSS 而不是页内 <style>：视图是生成产物，改视图会被 `gen business --force`
+ * 覆盖（上一版曾用 `<!--@gen:protected-->` 保护整页，导致动作确认文案无法随生成更新）。
+ * ============================================================================ */
+#MediaTable tbody td img {
+    max-width: 96px !important;
+    max-height: 72px !important;
+    height: auto !important;
+    border-radius: 3px;
+}
+
+#MediaTable tbody td {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+

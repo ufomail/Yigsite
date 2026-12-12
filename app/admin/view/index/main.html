@@ -1,0 +1,975 @@
+{extend name='common/_container'}
+{block name="title"}{:app_cfg(null,'ui_site_title') ?: config('base.site_title')}{/block}
+{block name="content"}
+<!-- =============================================================
+ 工作台首页（2026-11-24 重做，V2 版式）
+ 回答三个问题，自上而下：
+   ① 现在是什么状态 —— 页头：问候 + 日期时钟 + 四个关键指标（账号/启用/角色/今日操作）
+   ② 我常去哪里 —— 快捷入口：默认取每个模块的叶子菜单（分组轮转，最多 12 个），可定制
+   ③ 发生了什么 —— 最近动态（业务动作流水） + 需要关注 + 近 7 日操作量
+ 页脚「系统信息」折叠：PHP / ThinkPHP / 数据库等排障信息不再占黄金右栏。
+ 数据来源：Index::main() 注入 $env / $kpis / $alerts / $trend / $recent / $quick 等变量；
+          控制器缺数时各区自己降级（空态 / “—”），不把未知画成 0。
+ 快捷跳转：带 .js-dash-open 的元素经 dashOpenTab() 在父框架顶部选项卡中打开
+          （URL 与左侧菜单一致，可去重与联动高亮）。
+ 快捷入口定制：面板右上「定制」→ layer 弹窗勾选菜单 / 排序 / 加外链；
+          偏好存 cd_user_quick_pref（user_id + app_id），未定制时走控制器默认口径。
+ 样式：本页专属，dash- 前缀，不污染全局；只依赖 Bootstrap 3 与 Font Awesome 4。
+ ============================================================= -->
+<style>
+    /* ---------- 设计令牌（本页作用域） ---------- */
+    .gtsys-dash {
+        --dash-ink: #1f2a3a;          /* 主文字 */
+        --dash-ink-2: #2b3547;        /* 次级文字 */
+        --dash-muted: #5b6675;        /* 标签/说明（白底对比 ≈5.4:1） */
+        --dash-faint: #6b7789;        /* 时间戳/辅助（白底对比 ≈4.5:1，不再用更浅的灰） */
+        --dash-line: #e8ecf2;         /* 面板描边 */
+        --dash-line-soft: #f1f4f8;    /* 行分隔 */
+        --dash-surface: #ffffff;
+        --dash-surface-2: #fbfcfe;    /* 入口块底 */
+        --dash-accent: var(--gt-top3, #2e6db4);
+        --dash-warn: #b87119;
+        --dash-danger: #b3403a;
+        --dash-ok: #177a52;
+        font-size: 14px;
+        color: var(--dash-ink);
+        /* 顶部 40px 是容器的浮动工具区（刷新/新窗口），让开它，避免压住页头右上角 */
+        padding-top: 20px;
+    }
+    .gtsys-dash .text-sub { color: var(--dash-muted); }
+    .gtsys-dash .js-dash-open { cursor: pointer; }
+
+    /* ---------- ① 页头：问候 + 关键指标 ---------- */
+    /* 2026-11-24 加色：底色一抹品牌蓝，四个指标各给一个身份色
+       （蓝=账号 / 绿=启用 / 紫=角色 / 灰=活动量）。颜色只做辅助，标签文字仍在，
+       不靠颜色单独区分（色盲可达）；也不与「需要关注」的 warn/danger 状态色混用。 */
+    .dash-head {
+        display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+        background:
+            linear-gradient(112deg, rgba(46, 109, 180, .11) 0%, rgba(46, 109, 180, .035) 36%, rgba(255, 255, 255, 0) 64%),
+            var(--dash-surface);
+        border: 1px solid #dbe7f6; border-radius: 8px;
+        padding: 20px 24px; margin-bottom: 16px;
+    }
+    .dash-head-meta {
+        margin: 0 0 6px; font-size: 12px; color: var(--dash-faint);
+        letter-spacing: .02em; font-variant-numeric: tabular-nums;
+    }
+    .dash-head-title { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.3; color: #18222f; }
+    .dash-head-title em { font-style: normal; color: var(--dash-accent); }
+    /* 统计“部分未接”脚注（G5：取不到的指标显示 —，并说明原因，不把未知伪装成 0） */
+    .dash-stats-note { margin: 6px 0 0; font-size: 12px; color: var(--dash-muted); }
+    .dash-kpis { display: flex; margin: 0; padding: 0; list-style: none; flex: 0 0 auto; }
+    .dash-kpi { --kpi-c: #55637a; padding: 0 20px; border-left: 1px solid #e3ecf8; }
+    .dash-kpi:first-child { border-left: 0; padding-left: 4px; }
+    .dash-kpi:last-child { padding-right: 0; }
+    /* 指标身份色：只标识「属于哪一族指标」，与状态色（warn/danger/ok）分工不同 */
+    .dash-kpi--users { --kpi-c: #2e6db4; }
+    .dash-kpi--active { --kpi-c: #177a52; }
+    .dash-kpi--roles { --kpi-c: #6b4fa8; }
+    .dash-kpi--ops { --kpi-c: #55637a; }
+    .dash-kpi-label {
+        display: flex; align-items: center; gap: 6px;
+        font-size: 12px; color: var(--dash-muted); margin-bottom: 2px; white-space: nowrap;
+    }
+    .dash-kpi-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--kpi-c); }
+    .dash-kpi-value {
+        display: block; font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--kpi-c);
+        font-variant-numeric: tabular-nums; text-decoration: none;
+        border-bottom: 1px solid transparent; transition: color .15s, border-color .15s;
+    }
+    a.dash-kpi-value:hover, a.dash-kpi-value:focus { color: var(--kpi-c); border-bottom-color: var(--kpi-c); text-decoration: none; }
+    .dash-kpi-value:focus-visible { outline: 2px solid var(--kpi-c); outline-offset: 3px; }
+
+    /* ---------- 通用面板 ---------- */
+    .dash-panel {
+        background: var(--dash-surface); border: 1px solid var(--dash-line); border-radius: 8px;
+        overflow: hidden;
+    }
+    .dash-panel-head {
+        display: flex; align-items: center; gap: 8px;
+        height: 48px; padding: 0 20px; border-bottom: 1px solid var(--dash-line-soft);
+    }
+    .dash-panel-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--dash-ink); }
+    .dash-panel-title .fa { color: var(--dash-accent); margin-right: 6px; }
+    .dash-panel-count { font-size: 12px; color: var(--dash-faint); font-variant-numeric: tabular-nums; }
+    .dash-panel-act {
+        margin-left: auto; font-size: 12px; color: var(--dash-accent); text-decoration: none;
+        padding: 4px 0 4px 8px;
+    }
+    .dash-panel-act:hover, .dash-panel-act:focus { color: #1c4f85; text-decoration: underline; }
+    .dash-panel-act .fa { margin-right: 3px; color: inherit; }
+    .dash-panel-body { padding: 16px 20px; }
+    .dash-panel-body--tight { padding: 8px 20px 12px; }
+
+    /* ---------- ② 快捷入口网格 ---------- */
+    .dash-quick-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .dash-q {
+        display: flex; align-items: center; gap: 10px; min-width: 0;
+        height: 48px; padding: 0 12px; border: 1px solid var(--dash-line-soft); border-radius: 6px;
+        background: var(--dash-surface-2); color: var(--dash-ink-2); text-decoration: none;
+        transition: background-color .15s, border-color .15s, color .15s;
+    }
+    .dash-q i { flex: 0 0 16px; width: 16px; font-size: 15px; color: var(--dash-accent); text-align: center; }
+    .dash-q span { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dash-q:hover, .dash-q:focus { background: #f4f8fe; border-color: #c6d8ef; color: #17324f; text-decoration: none; }
+    .dash-q:focus-visible { outline: 2px solid var(--dash-accent); outline-offset: 1px; }
+    .dash-empty { margin: 0; font-size: 13px; color: var(--dash-muted); line-height: 1.7; }
+    .dash-empty .fa { color: var(--dash-faint); margin-right: 6px; }
+
+    /* ---------- ③ 两列主体 ---------- */
+    .dash-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .dash-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+
+    /* 最近动态：时间 + 动词 + 对象 + 操作人 */
+    .dash-feed { list-style: none; margin: 0; padding: 0; }
+    .dash-feed-row {
+        display: grid; grid-template-columns: 52px 68px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+        height: 40px; margin: 0 -20px; padding: 0 20px;
+        border-bottom: 1px solid var(--dash-line-soft); font-size: 13px;
+        transition: background-color .12s;
+    }
+    .dash-feed-row:last-child { border-bottom: 0; }
+    .dash-feed-row:hover { background: #f8fafd; }
+    .dash-feed-time { font-size: 12px; color: var(--dash-faint); font-variant-numeric: tabular-nums; }
+    .dash-verb { font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .dash-verb-in { color: var(--dash-ok); }
+    .dash-verb-chg { color: #1f5fa8; }
+    .dash-verb-out { color: var(--dash-danger); }
+    .dash-verb-sys { color: var(--dash-muted); }
+    .dash-feed-target { color: #26303d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+    a.dash-feed-target:hover, a.dash-feed-target:focus { color: var(--dash-accent); text-decoration: underline; }
+    .dash-feed-user { max-width: 140px; font-size: 12px; color: var(--dash-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 需要关注 */
+    .dash-alerts { list-style: none; margin: 0; padding: 0; }
+    .dash-alert {
+        display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 0 10px;
+        padding: 10px 0; border-bottom: 1px solid var(--dash-line-soft);
+    }
+    .dash-alert:first-child { padding-top: 0; }
+    .dash-alert:last-child { border-bottom: 0; padding-bottom: 0; }
+    .dash-alert-dot { width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: #a9b3c2; }
+    .dash-alert-warn .dash-alert-dot { background: var(--dash-warn); }
+    .dash-alert-danger .dash-alert-dot { background: var(--dash-danger); }
+    .dash-alert-label { font-size: 13px; color: #26303d; line-height: 1.5; }
+    .dash-alert-label a { color: inherit; text-decoration: none; border-bottom: 1px dashed #c9d3e0; }
+    .dash-alert-label a:hover { color: var(--dash-accent); border-bottom-color: var(--dash-accent); }
+    .dash-alert-value {
+        grid-column: 3; grid-row: 1; font-size: 16px; font-weight: 600; color: var(--dash-ink);
+        font-variant-numeric: tabular-nums; line-height: 1.5;
+    }
+    .dash-alert-value em { font-style: normal; font-size: 12px; font-weight: 400; color: var(--dash-faint); margin-left: 2px; }
+    .dash-alert-note { grid-column: 2; font-size: 12px; color: var(--dash-faint); line-height: 1.5; margin-top: 2px; }
+    .dash-attn-ok { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--dash-ok); }
+    .dash-attn-ok .fa { font-size: 15px; }
+
+    /* 近 7 日操作量 */
+    .dash-trend { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .dash-trend-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+    .dash-trend-val { height: 16px; font-size: 12px; line-height: 1; color: var(--dash-faint); font-variant-numeric: tabular-nums; }
+    .dash-trend-col--today .dash-trend-val { color: var(--dash-accent); font-weight: 600; }
+    .dash-trend-track { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 56px; }
+    .dash-trend-bar {
+        width: 100%; max-width: 26px; min-height: 2px; border-radius: 2px 2px 0 0; background: #d3ddeb;
+        transform-origin: bottom; animation: dash-bar-in .32s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .dash-trend-col--today .dash-trend-bar { background: var(--dash-accent); }
+    .dash-trend-col--zero .dash-trend-bar { background: #dfe6ef; }
+    .dash-trend-day { font-size: 12px; color: var(--dash-faint); line-height: 1; }
+    .dash-trend-col--today .dash-trend-day { color: var(--dash-accent); font-weight: 600; }
+    .dash-trend-foot { margin: 12px 0 0; font-size: 12px; color: var(--dash-muted); }
+    .dash-trend-foot b { color: var(--dash-ink-2); font-variant-numeric: tabular-nums; }
+    @keyframes dash-bar-in { from { transform: scaleY(.02); } to { transform: scaleY(1); } }
+    @media (prefers-reduced-motion: reduce) {
+        .dash-trend-bar { animation: none; }
+        .dash-q, a.dash-kpi-value, .dash-panel-act { transition: none; }
+    }
+
+    /* ---------- ④ 页脚：系统信息（默认折叠） ---------- */
+    .dash-sys {
+        margin-top: 16px; background: var(--dash-surface); border: 1px solid var(--dash-line);
+        border-radius: 8px; overflow: hidden;
+    }
+    .dash-sys-sum {
+        display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px;
+        font-size: 12px; color: var(--dash-muted); cursor: pointer; list-style: none; user-select: none;
+    }
+    .dash-sys-sum::-webkit-details-marker { display: none; }
+    .dash-sys-sum:hover { background: #fafbfd; }
+    .dash-sys-sum:focus-visible { outline: 2px solid var(--dash-accent); outline-offset: -2px; }
+    .dash-sys-sum > .fa-server { color: var(--dash-faint); }
+    .dash-sys-title { font-size: 13px; font-weight: 600; color: var(--dash-ink-2); }
+    .dash-sys-brief { color: var(--dash-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dash-sys-caret { margin-left: auto; color: var(--dash-faint); transition: transform .15s; }
+    .dash-sys[open] .dash-sys-caret { transform: rotate(180deg); }
+    .dash-sys-list {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+        margin: 0; padding: 4px 20px 16px; border-top: 1px solid var(--dash-line-soft);
+    }
+    .dash-sys-list > div { padding: 12px 16px 0 0; min-width: 0; }
+    .dash-sys-list dt { font-weight: 400; font-size: 12px; color: var(--dash-faint); margin-bottom: 2px; }
+    .dash-sys-list dd { margin: 0; font-size: 13px; color: var(--dash-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---------- 快捷入口定制弹窗（layer 复制本页 DOM，样式类同页生效） ---------- */
+    /* layer.open(content) 会把这段 HTML 再插一份到弹层里，故一律只用 class 不用 id */
+    /* 分区口径（2026-11-24）：弹窗不是「两张长列表」，而是「左选 / 右排」两区；
+       每区是独立白卡（区头 → 工具条 → 列表 → 表单），区与区之间靠浅灰底与 14px 间距分开。
+       背景变量定义在 .qe-body 上：layer 把弹层挂到 body，拿不到页面容器的令牌。 */
+    .qe-body {
+        --qe-ink: #1e2733; --qe-body: #414d5c; --qe-muted: #626e7d;
+        --qe-line: #e2e7ee; --qe-line-soft: #eef1f6; --qe-surface: #f7f9fc;
+        --qe-accent: var(--gt-top3, #2e6db4); --qe-danger: #b03a2e;
+        display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
+        height: 505px; padding: 14px 16px 12px; background: #f4f6fa;
+        font-size: 13px; color: var(--qe-body);
+    }
+    .qe-wrap { display: flex; gap: 14px; flex: 1; min-height: 0; }
+    .qe-pane {
+        flex: 1; min-width: 0; display: flex; flex-direction: column;
+        background: #fff; border: 1px solid var(--qe-line); border-radius: 6px; overflow: hidden;
+    }
+    .qe-pane-head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+        padding: 10px 12px 9px; background: #fbfcfe; border-bottom: 1px solid var(--qe-line-soft);
+    }
+    .qe-pane-title { font-weight: 600; color: var(--qe-ink); }
+    .qe-pane-sub { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--qe-muted); }
+    .qe-count { flex: 0 0 auto; font-size: 12px; color: var(--qe-muted); font-variant-numeric: tabular-nums; }
+    /* 搜索是「工具条」，与列表同区但独立一行；不做成第三个分区 */
+    .qe-search { position: relative; margin: 8px 10px 6px; }
+    .qe-search .fa-search { position: absolute; left: 9px; top: 9px; font-size: 12px; color: var(--qe-muted); pointer-events: none; }
+    .qe-search-input {
+        width: 100%; height: 30px; box-sizing: border-box; padding: 4px 26px 4px 25px;
+        font-size: 12px; color: var(--qe-body); background: var(--qe-surface);
+        border: 1px solid var(--qe-line); border-radius: 4px; outline: none;
+    }
+    .qe-search-input:focus { border-color: var(--qe-accent); background: #fff; }
+    .qe-search-clear {
+        display: none; position: absolute; right: 5px; top: 4px; width: 22px; height: 22px;
+        line-height: 22px; text-align: center; color: var(--qe-muted); border-radius: 3px;
+    }
+    .qe-search-clear:hover { background: #eef1f6; color: var(--qe-ink); }
+    .qe-list { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #d5dce6 transparent; }
+    .qe-list::-webkit-scrollbar { width: 8px; }
+    .qe-list::-webkit-scrollbar-thumb { background: #d5dce6; border-radius: 4px; }
+    .qe-list::-webkit-scrollbar-track { background: transparent; }
+    .qe-catalog { padding: 0 8px 10px; }
+    .qe-selected { padding: 4px 10px 8px; }
+    /* 分区标题：浅底通栏 + 条数，作为「这里是另一组功能」的唯一视觉切分（不用加框） */
+    .qe-group {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+        margin: 8px -8px 3px; padding: 5px 12px 4px;
+        background: #f1f4f9; border-bottom: 1px solid var(--qe-line-soft);
+        color: var(--qe-ink); font-size: 12px; font-weight: 600;
+    }
+    .qe-catalog .qe-group:first-child { margin-top: 0; }
+    .qe-group-count { font-weight: 400; color: var(--qe-muted); font-variant-numeric: tabular-nums; }
+    .qe-item {
+        display: flex; align-items: center; gap: 7px; margin: 1px 0; padding: 5px 6px;
+        font-weight: 400; color: var(--qe-body); border-radius: 4px; cursor: pointer;
+    }
+    .qe-item:hover { background: var(--qe-surface); }
+    .qe-item input { margin: 0; accent-color: var(--qe-accent); }
+    .qe-item i { flex: 0 0 16px; text-align: center; color: var(--qe-accent); }
+    .qe-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* 右区：序号 + 图标 + 标题 + 行内操作；外链用 badge 区分，不把 URL 塞进标题 */
+    .qe-sel { display: flex; align-items: center; gap: 6px; padding: 6px 4px; border-bottom: 1px dashed var(--qe-line-soft); }
+    .qe-sel:last-child { border-bottom: none; }
+    .qe-sel-no { flex: 0 0 18px; text-align: right; font-size: 12px; color: var(--qe-muted); font-variant-numeric: tabular-nums; }
+    .qe-sel i { flex: 0 0 16px; text-align: center; color: var(--qe-accent); }
+    .qe-sel-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qe-badge {
+        flex: 0 0 auto; padding: 0 4px; line-height: 16px; border-radius: 2px;
+        background: var(--qe-surface); border: 1px solid var(--qe-line); color: var(--qe-muted); font-size: 12px;
+    }
+    .qe-sel a { flex: 0 0 20px; width: 20px; height: 20px; line-height: 20px; text-align: center;
+        color: var(--qe-muted); border-radius: 3px; }
+    .qe-sel a:hover { background: var(--qe-surface); color: var(--qe-accent); }
+    .qe-sel a.js-qe-del:hover { color: var(--qe-danger); }
+    /* 空态：区分「没权限 / 没搜到 / 还没选」三种，别用同一句灰字糊过去 */
+    .qe-empty { margin: 0; padding: 26px 8px; text-align: center; color: var(--qe-muted); font-size: 12px; line-height: 1.8; }
+    .qe-empty .fa { display: block; margin-bottom: 6px; font-size: 20px; color: #c3ccd8; }
+    /* 外链表单：右区底部的独立功能块，标题行说明用途与协议限制 */
+    .qe-link { padding: 9px 12px 10px; background: #fbfcfe; border-top: 1px solid var(--qe-line); }
+    .qe-link-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 12px; color: var(--qe-muted); }
+    .qe-link-head b { color: var(--qe-ink); font-weight: 600; }
+    .qe-tip { color: var(--qe-muted); line-height: 1.5; margin: 3px 0 0; font-size: 12px; }
+    /* 脚注：恢复默认是破坏性操作，单独一行、靠左、不与保存并排 */
+    .qe-foot { display: flex; align-items: center; gap: 10px; padding: 0 2px; font-size: 12px; color: var(--qe-muted); }
+    .qe-foot a { color: var(--qe-danger); }
+    .qe-foot a:hover { text-decoration: underline; }
+    .qe-foot-tip { margin-left: 6px; }
+
+    /* ---------- 窄屏回退（≥1200 六列 → 992 四列 → 768 三列 → 576 两列） ---------- */
+    @media (max-width: 1199px) {
+        .dash-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .dash-sys-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 991px) {
+        .dash-head { flex-direction: column; align-items: stretch; gap: 16px; padding: 16px 20px; }
+        /* 768~991：四个指标压成一行，每格等宽；575 以下才折两列 */
+        .dash-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+        .dash-kpi { padding: 0 16px; }
+        .dash-kpi:first-child { padding-left: 0; }
+        .dash-grid { grid-template-columns: minmax(0, 1fr); }
+        .dash-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .dash-sys-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 575px) {
+        .gtsys-dash { padding-top: 8px; }
+        .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 0; }
+        .dash-kpi:nth-child(odd) { border-left: 0; padding-left: 0; }
+        .dash-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dash-panel-head { padding: 0 16px; }
+        .dash-panel-body { padding: 12px 16px; }
+        .dash-feed-row { grid-template-columns: 44px 64px minmax(0, 1fr); gap: 8px; }
+        .dash-feed-user { display: none; }
+        .dash-sys-list { padding: 4px 16px 12px; }
+    }
+</style>
+
+<div class="gtsys-dash">
+    <!-- ========== ① 页头：问候 + 关键指标 ========== -->
+    <header class="dash-head">
+        <div>
+            <p class="dash-head-meta">
+                {$env.week} · {:date('Y-m-d')} · <span id="dashClock">--:--:--</span>
+            </p>
+            <h1 class="dash-head-title"><span id="dashGreet">你好</span>，<em>{:session('admin.username')}</em></h1>
+            {notempty name='statsNote'}
+            <p class="dash-stats-note">{$statsNote}</p>
+            {/notempty}
+        </div>
+        <ul class="dash-kpis">
+            {volist name='kpis' id='k'}
+            <li class="dash-kpi dash-kpi--{$k.tone}">
+                <span class="dash-kpi-label"><span class="dash-kpi-dot" aria-hidden="true"></span>{$k.label}</span>
+                {notempty name='k.url'}
+                <a class="dash-kpi-value js-dash-open" href="{$k.url}" data-href="{$k.url}" data-title="{$k.label}" title="{$k.hint}">{$k.value}</a>
+                {else /}
+                <span class="dash-kpi-value" title="{$k.hint}">{$k.value}</span>
+                {/notempty}
+            </li>
+            {/volist}
+        </ul>
+    </header>
+
+    <!-- ========== ② 快捷入口（默认取各模块叶子菜单，最多 12 个；可定制） ========== -->
+    <section class="dash-panel" style="margin-bottom:16px;">
+        <div class="dash-panel-head">
+            <h2 class="dash-panel-title"><i class="fa fa-th-large"></i>快捷入口</h2>
+            {if condition="$quickCustom"}
+            <span class="dash-panel-count">已按你的定制显示</span>
+            {/if}
+            <a href="javascript:;" class="dash-panel-act js-quick-edit"><i class="fa fa-sliders"></i>定制</a>
+        </div>
+        <div class="dash-panel-body">
+            {empty name="quick"}
+            <p class="dash-empty"><i class="fa fa-info-circle"></i>还没有快捷入口。点右上「定制」，从你有权限的菜单里挑常用页面，也可以添加外部链接。</p>
+            {/empty}
+            <div class="dash-quick-grid">
+                {volist name="quick" id="v"}
+                <a class="dash-q js-dash-open" href="{$v.url|htmlspecialchars}" data-href="{$v.url|htmlspecialchars}" data-title="{$v.title|htmlspecialchars}" title="{$v.title|htmlspecialchars}">
+                    <i class="{$v.icon|htmlspecialchars}"></i>
+                    <span>{$v.title|htmlspecialchars}</span>
+                </a>
+                {/volist}
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ③ 两列主体：最近动态 / 需要关注 + 近 7 日操作量 ========== -->
+    <div class="dash-grid">
+        <div class="dash-col">
+            <section class="dash-panel">
+                <div class="dash-panel-head">
+                    <h2 class="dash-panel-title"><i class="fa fa-history"></i>最新询盘</h2>
+                    {notempty name="recent"}
+                    <span class="dash-panel-count">最近 {$recent|count} 条询盘</span>
+                    {/notempty}
+                </div>
+                <div class="dash-panel-body dash-panel-body--tight">
+                    {empty name="recent"}
+                    <p class="dash-empty" style="padding:8px 0;"><i class="fa fa-inbox"></i>还没有询盘，前台表单提交后会出现在这里。</p>
+                    {/empty}
+                    <ol class="dash-feed">
+                        {volist name="recent" id="r"}
+                        <li class="dash-feed-row">
+                            <time class="dash-feed-time">{$r.stamp}</time>
+                            <span class="dash-verb dash-verb-{$r.tone}">{$r.verb}</span>
+                            {notempty name="r.url"}
+                            <a class="dash-feed-target js-dash-open" href="{$r.url}" data-href="{$r.url}" data-title="{$r.target}" title="打开「{$r.target}」">{$r.target}</a>
+                            {else /}
+                            <span class="dash-feed-target" title="{$r.target}">{$r.target}</span>
+                            {/notempty}
+                            <span class="dash-feed-user" title="{$r.user}">{$r.user}</span>
+                        </li>
+                        {/volist}
+                    </ol>
+                </div>
+            </section>
+        </div>
+
+        <div class="dash-col">
+            <section class="dash-panel">
+                <div class="dash-panel-head">
+                    <h2 class="dash-panel-title"><i class="fa fa-flag-o"></i>需要关注</h2>
+                </div>
+                <div class="dash-panel-body">
+                    {empty name="alerts"}
+                    <p class="dash-attn-ok"><i class="fa fa-check-circle"></i>没有需要你处理的事项。</p>
+                    {/empty}
+                    <ul class="dash-alerts">
+                        {volist name="alerts" id="a"}
+                        <li class="dash-alert dash-alert-{$a.tone}">
+                            <span class="dash-alert-dot"></span>
+                            <span class="dash-alert-label">
+                                {notempty name="a.url"}<a class="js-dash-open" href="{$a.url}" data-href="{$a.url}" data-title="{$a.label}">{$a.label}</a>{else /}{$a.label}{/notempty}
+                            </span>
+                            <span class="dash-alert-value">{$a.value}<em>{$a.unit}</em></span>
+                            <span class="dash-alert-note">{$a.note}</span>
+                        </li>
+                        {/volist}
+                    </ul>
+                </div>
+            </section>
+
+            <section class="dash-panel">
+                <div class="dash-panel-head">
+                    <h2 class="dash-panel-title"><i class="fa fa-bar-chart"></i>近 7 日询盘量</h2>
+                </div>
+                <div class="dash-panel-body">
+                    {if condition="array_sum(array_column($trend, 'count')) gt 0"}
+                    <div class="dash-trend" role="img" aria-label="近 7 日询盘量柱状图">
+                        {volist name="trend" id="t"}
+                        <div class="dash-trend-col{if condition="$t.today"} dash-trend-col--today{/if}{if condition="$t.count eq 0"} dash-trend-col--zero{/if}" title="{$t.date} · {$t.count} 条询盘">
+                            <span class="dash-trend-val">{if condition="$t.count gt 0"}{$t.count}{/if}</span>
+                            <span class="dash-trend-track"><i class="dash-trend-bar" style="height:{$t.pct}%;"></i></span>
+                            <span class="dash-trend-day">{$t.label}</span>
+                        </div>
+                        {/volist}
+                    </div>
+                    <p class="dash-trend-foot">7 日合计 <b>{:number_format(array_sum(array_column($trend, 'count')))}</b> 条 · 日均 <b>{:number_format(array_sum(array_column($trend, 'count')) / 7, 0)}</b> 条</p>
+                    {else /}
+                    <p class="dash-empty"><i class="fa fa-line-chart"></i>还没有询盘，有表单提交后这里会长出趋势。</p>
+                    {/if}
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ========== ③.5 站群运营报表：线索来源 + 站点健康（2026-12-11） ========== -->
+    <div class="dash-grid">
+        <div class="dash-col">
+            <section class="dash-panel">
+                <div class="dash-panel-head">
+                    <h2 class="dash-panel-title"><i class="fa fa-filter"></i>线索来源（近 30 天）</h2>
+                    <span class="dash-panel-count">{$leadSince} 起 · 共 {$leadTotal.total} 条</span>
+                </div>
+                <div class="dash-panel-body">
+                    {empty name="leadRows"}
+                    <p class="dash-empty"><i class="fa fa-inbox"></i>近 30 天还没有线索。</p>
+                    {/empty}
+                    <table class="table table-condensed" style="margin:0;font-size:13px;">
+                        <thead>
+                        <tr>
+                            <th>来源</th>
+                            <th class="text-right">线索</th>
+                            <th class="text-right">成交</th>
+                            <th class="text-right">成交率</th>
+                            <th class="text-right">待处理</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {volist name="leadRows" id="s"}
+                        <tr>
+                            <td title="{$s.source}">{:mb_substr($s['source'], 0, 18, 'UTF-8')}</td>
+                            <td class="text-right">{$s.total}</td>
+                            <td class="text-right">{$s.won}</td>
+                            <td class="text-right">{:round($s['rate'] * 100, 1)}%</td>
+                            <td class="text-right">{$s.pending}</td>
+                        </tr>
+                        {/volist}
+                        </tbody>
+                    </table>
+                    <p class="dash-trend-foot">整体成交率 <b>{:round($leadTotal['rate'] * 100, 1)}%</b>
+                        （成交 {$leadTotal.won} / 共 {$leadTotal.total}）；未填 UTM 的归入「未标记」。</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="dash-col">
+            <section class="dash-panel">
+                <div class="dash-panel-head">
+                    <h2 class="dash-panel-title"><i class="fa fa-heartbeat"></i>站点健康</h2>
+                    <span class="dash-panel-count">在产 {$healthSummary.total} · 均分 {$healthSummary.avg}</span>
+                </div>
+                <div class="dash-panel-body">
+                    <p class="dash-trend-foot" style="margin-top:0;">
+                        <span class="dash-verb dash-verb-ok">正常 {$healthSummary.ok}</span> ·
+                        <span class="dash-verb dash-verb-warn">需关注 {$healthSummary.warning}</span> ·
+                        <span class="dash-verb dash-verb-danger">异常 {$healthSummary.error}</span>
+                        {if condition="$healthSummary.excluded gt 0"} · 已排除部署 {$healthSummary.excluded} 个{/if}
+                    </p>
+                    {empty name="healthSites"}
+                    <p class="dash-empty"><i class="fa fa-check-circle"></i>没有在产站点。</p>
+                    {/empty}
+                    <ul class="dash-alerts">
+                        {volist name="healthSites" id="h"}
+                        <li class="dash-alert {if condition="$h.level eq 'error'"}dash-alert-danger{elseif condition="$h.level eq 'warning'"/}dash-alert-warn{else /}dash-alert-ok{/if}">
+                            <span class="dash-alert-dot"></span>
+                            <span class="dash-alert-label">
+                                <a class="js-dash-open" href="/admin/Site/index" data-href="/admin/Site/index" data-title="站点管理">{$h.name}</a>
+                            </span>
+                            <span class="dash-alert-value">{$h.score}<em>分</em></span>
+                            <span class="dash-alert-note">
+                                {if condition="$h.level eq 'error'"}异常{elseif condition="$h.level eq 'warning'"/}需关注{else /}正常{/if}
+                                · 错误 {$h.errors} / 警告 {$h.warnings}{if condition="!empty($h.top)"} · {:implode('、', $h['top'])}{/if}
+                            </span>
+                        </li>
+                        {/volist}
+                    </ul>
+                    <p class="dash-trend-foot">生成于 {$healthAt}（缓存 5 分钟，仅统计部署清单内的在产站点）。</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ========== ④ 系统信息（默认折叠：排障信息不该占黄金位置） ========== -->
+    <details class="dash-sys">
+        <summary class="dash-sys-sum">
+            <i class="fa fa-server"></i>
+            <span class="dash-sys-title">系统信息</span>
+            <span class="dash-sys-brief">PHP {$env.php_version} · ThinkPHP {$env.think_version} · {$env.db_type}</span>
+            <i class="fa fa-angle-down dash-sys-caret"></i>
+        </summary>
+        <dl class="dash-sys-list">
+            <div><dt>站点名称</dt><dd title="{$env.site_title}">{$env.site_title}</dd></div>
+            <div><dt>数据库连接</dt><dd title="{$env.db_type}（{$env.db_driver} · {$env.db_name}）">{$env.db_type}（{$env.db_driver} · {$env.db_name}）</dd></div>
+            <div><dt>PHP 版本</dt><dd>{$env.php_version}</dd></div>
+            <div><dt>ThinkPHP</dt><dd>{$env.think_version}</dd></div>
+            <div><dt>Web 服务器</dt><dd title="{$env.server}">{$env.server}</dd></div>
+            <div><dt>操作系统</dt><dd title="{$env.os}">{$env.os}</dd></div>
+            <div><dt>上传限制</dt><dd>{$env.upload_max}</dd></div>
+            <div><dt>当前时间</dt><dd>{$env.week} <span id="dashDate">--:--:--</span></dd></div>
+        </dl>
+    </details>
+
+    <!-- ========== 快捷入口定制弹窗模板（隐藏；点「定制」时取其 innerHTML 交给 layer） ========== -->
+    <div id="quickEditBox" style="display:none">
+        <div class="qe-body">
+            <div class="qe-wrap">
+                <!-- 左区：可选入口（服务端按菜单树给出 group，这里按 group 聚合成功能分区） -->
+                <section class="qe-pane">
+                    <div class="qe-pane-head">
+                        <div class="qe-pane-title">可选入口<span class="qe-pane-sub">本应用内有权限的菜单</span></div>
+                        <span class="qe-count qe-catalog-total">共 0 项</span>
+                    </div>
+                    <div class="qe-search">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="text" class="qe-search-input" placeholder="搜索菜单名称" autocomplete="off" aria-label="搜索菜单名称">
+                        <a href="javascript:;" class="qe-search-clear" title="清除搜索" aria-label="清除搜索"><i class="fa fa-times"></i></a>
+                    </div>
+                    <div class="qe-list qe-catalog"></div>
+                </section>
+                <!-- 右区：我的快捷入口 + 外链（顺序即显示顺序） -->
+                <section class="qe-pane">
+                    <div class="qe-pane-head">
+                        <div class="qe-pane-title">我的快捷入口<span class="qe-pane-sub">自上而下即显示顺序</span></div>
+                        <span class="qe-count qe-selected-count">0 / 30</span>
+                    </div>
+                    <div class="qe-list qe-selected"></div>
+                    <div class="qe-link">
+                        <div class="qe-link-head">
+                            <b><i class="fa fa-link" aria-hidden="true"></i> 外链入口</b>
+                            <span>仅支持 http / https</span>
+                        </div>
+                        <div class="row">
+                            <div class="col-xs-5">
+                                <input type="text" class="form-control input-sm qe-link-title" maxlength="20" placeholder="外链标题（≤20字）">
+                            </div>
+                            <div class="col-xs-4">
+                                <input type="text" class="form-control input-sm qe-link-url" placeholder="https://example.com">
+                            </div>
+                            <div class="col-xs-3">
+                                <select class="form-control input-sm qe-link-icon">
+                                    <option value="fa fa-link">链接</option>
+                                    <option value="fa fa-globe">网站</option>
+                                    <option value="fa fa-star">星标</option>
+                                    <option value="fa fa-bookmark">书签</option>
+                                    <option value="fa fa-database">数据</option>
+                                    <option value="fa fa-chart-bar">报表</option>
+                                    <option value="fa fa-file-text-o">文档</option>
+                                    <option value="fa fa-cog">设置</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-top:6px;">
+                            <div class="col-xs-5">
+                                <button type="button" class="btn btn-primary btn-sm js-qe-add-link"><i class="fa fa-plus" aria-hidden="true"></i> 添加外链</button>
+                            </div>
+                        </div>
+                        <p class="qe-tip">菜单入口只能从左侧勾选（按你的权限过滤）。</p>
+                    </div>
+                </section>
+            </div>
+            <!-- 脚注：破坏性操作放在正文里做文字入口，不跟「保存」并排当按钮（误点代价高） -->
+            <div class="qe-foot">
+                <span><a href="javascript:;" class="js-qe-reset">恢复默认快捷入口</a><span class="qe-foot-tip">清除自选与顺序，恢复为默认入口。</span></span>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+    // ---------- 工作台主题联动：强调色随父框架所选皮肤变化 ----------
+    // main 页是独立 iframe，父框架 body 上的 skin-N 类与 CSS 变量不会跨文档继承；
+    // 据此依据父框架切皮时写下的 localStorage['gtsys-skin'] 注入三态主题色
+    //（映射与 style.css 的 body / body.skin-1 / body.skin-3 三套变量一致），
+    // 并监听 storage / postMessage 实现切皮即时变色、无需刷新 iframe。
+    // 2026-11-24 起「--gt-top3」只承担一处语义：本页强调色（链接、图标、今日柱、问候名）。
+    (function () {
+        var SKINS = {
+            0: { top1: '#1e3a5f', top2: '#24518c', top3: '#2e6db4', shadow: 'rgba(30,58,95,.28)' },
+            1: { top1: '#155a94', top2: '#0e9aef', top3: '#0e9aef', shadow: 'rgba(21,90,148,.28)' },
+            3: { top1: '#3e2c42', top2: '#5a3f63', top3: '#7a4f8d', shadow: 'rgba(62,44,66,.28)' }
+        };
+        function readSkin() {
+            var no = 0;
+            try {
+                var v = localStorage.getItem('gtsys-skin');
+                if (v) { var n = parseInt(v, 10); if (SKINS[n]) { no = n; } }
+            } catch (e) { /* 隐私模式等忽略，保持默认皮肤 */ }
+            return no;
+        }
+        function applySkin(no) {
+            var s = SKINS[no] || SKINS[0];
+            // 注入到 body：style.css 在 body 上自有 --gt-top* 定义，body inline 覆盖文件规则，
+            // 各 .gtsys-dash 元素才继承到新值；注入 html 会被 body 自有定义挡住（级联不生效）
+            var r = document.body.style;
+            r.setProperty('--gt-top1', s.top1);
+            r.setProperty('--gt-top2', s.top2);
+            r.setProperty('--gt-top3', s.top3);
+            r.setProperty('--gt-hero-shadow', s.shadow);
+        }
+        // 初始注入；无存档即默认深蓝（与 CSS 变量默认值一致，var() 兜底同值零回归）
+        applySkin(readSkin());
+        // 父框架切皮写 localStorage 会在此同源 iframe 触发 storage 事件 → 即时变色
+        //（同页 iframe 该事件浏览器不保证派发，主通道是下方 message 广播，此处保留兜底）
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'gtsys-skin') { applySkin(readSkin()); }
+        });
+        // 父框架切皮时 postMessage 广播 → 即时变色（可靠通道，同源校验）
+        window.addEventListener('message', function (e) {
+            if (e.origin !== window.location.origin) { return; }
+            var d = e.data;
+            if (d && d.source === 'gtsys' && d.type === 'skin-change') { applySkin(d.skin); }
+        });
+    })();
+
+    // ---------- 问候语与实时时钟（每秒刷新；页头与「系统信息」共用一份时间源） ----------
+    (function () {
+        var greetEl = document.getElementById('dashGreet');
+        var clockEl = document.getElementById('dashClock');
+        var dateEl  = document.getElementById('dashDate');
+        function pad(n) { return n < 10 ? '0' + n : n; }
+        function tick() {
+            var d = new Date();
+            var h = d.getHours();
+            // 问候语按 5 点切凌晨：0~4 凌晨、5~10 早上、11~12 中午、13~17 下午、18~23 晚上
+            var g = h < 5 ? '凌晨好' : (h < 11 ? '早上好' : (h < 13 ? '中午好' : (h < 18 ? '下午好' : '晚上好')));
+            var t = pad(h) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+            if (greetEl) { greetEl.textContent = g; }
+            if (clockEl) { clockEl.textContent = t; }
+            if (dateEl) { dateEl.textContent = t; }
+        }
+        tick();
+        setInterval(tick, 1000);
+    })();
+
+    // 在父框架顶部选项卡中打开页面（与 contabs.js 的 J_menuItem 行为一致）：
+    // - 同一 URL 的选项卡已存在 → 激活它并切换对应内容区 iframe；
+    // - 不存在 → 新增选项卡与 iframe（URL 为完整链接，与左侧菜单 data-id 完全一致，可去重并联动高亮）；
+    // - 无多标签框架环境（独立打开欢迎页）时回退为整页跳转。
+    function dashOpenTab(el) {
+        var url = el.getAttribute('data-href');
+        if (!url) { return; }
+        var title = el.getAttribute('data-title') || '';
+        var win = (window.parent && window.parent !== window) ? window.parent : window;
+        var $tabs = win.jQuery ? win.jQuery('.J_menuTabs .page-tabs-content') : null;
+        var $main = $tabs && $tabs.length ? win.jQuery('.J_mainContent') : null;
+        if (!$tabs || !$tabs.length || !$main || !$main.length) {
+            window.location.href = url;
+            return;
+        }
+        var $ = win.jQuery;
+        var $exist = null;
+        $tabs.find('.J_menuTab').each(function () {
+            if ($(this).data('id') === url) { $exist = $(this); return false; }
+        });
+        if ($exist) {
+            $exist.addClass('active').siblings('.J_menuTab').removeClass('active');
+            $main.find('.J_iframe').each(function () {
+                if ($(this).data('id') === url) { $(this).show().siblings('.J_iframe').hide(); return false; }
+            });
+        } else {
+            $tabs.find('.J_menuTab').removeClass('active');
+            var $li = $('<li class="active J_menuTab"></li>').attr('data-id', url);
+            $('<a class="top-menu"></a>').text(title).append(' <i class="fa fa-times-circle"></i>').appendTo($li);
+            $tabs.append($li);
+            $main.find('iframe.J_iframe').hide();
+            $main.append('<iframe class="J_iframe" name="iframe' + new Date().getTime() + '" width="100%" height="100%" '
+                + 'src="' + url + '" frameborder="0" data-id="' + url + '" seamless></iframe>');
+        }
+        if (win.highLightMenuItem) { win.highLightMenuItem(url); }
+    }
+
+    // ---------- 快捷入口定制（每用户自选 + 排序 + 自填外链，2026-09-30） ----------
+    // 语义：候选来自服务端「当前用户有权限的菜单」（quickOptions 返回，已按会话权限过滤），
+    //       保存走 quickSave（服务端二次白名单：只接受候选内的 menu_id + http/https 外链），
+    //       保存后整页 reload —— 首页是 iframe 内容页，重载即刷新当前选项卡，无需动父框架。
+    var QUICK_API = {
+        options: "{:url('admin/Index/quickOptions')}",
+        save:    "{:url('admin/Index/quickSave')}",
+        reset:   "{:url('admin/Index/quickReset')}"
+    };
+    // 已选清单（有序）：[{type:'menu',menu_id:'01M…'} | {type:'link',title,url,icon}]
+    // keyword 只作用于左区「可选入口」的过滤，不参与保存
+    var quickState = { catalog: [], items: [], max: 30, keyword: '' };
+
+    // HTML 转义（标题/URL 均来自元数据或用户输入，一律转义后再拼接）
+    function quickEsc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    // 图标类名二次清洗（服务端已白名单化，此处防拼接异常）
+    function quickIcon(icon) {
+        return '<i class="' + String(icon || 'fa fa-link').replace(/[^\w\- ]/g, '') + '"></i>';
+    }
+    function quickCatalogMap() {
+        var map = {};
+        quickState.catalog.forEach(function (one) { map[String(one.menu_id)] = one; });
+        return map;
+    }
+    function quickHasMenu(mid) {
+        return quickState.items.some(function (it) { return it.type === 'menu' && String(it.menu_id) === String(mid); });
+    }
+    // 左区：候选菜单 —— 先按「功能分区」聚合再生效。
+    // 旧版直接按遍历顺序输出：顶层入口（group='')夹在容器分组之间，同名的「一级菜单」
+    // 会重复出现两次。现在同名分组只保留一个分区，位置取首次出现处，组内条目仍按服务端顺序。
+    function quickCatalogSections(ones) {
+        var list = [], map = {};
+        ones.forEach(function (one) {
+            var name = one.group || '一级菜单';
+            if (!map[name]) { map[name] = { name: name, items: [] }; list.push(map[name]); }
+            map[name].items.push(one);
+        });
+        return list;
+    }
+    function renderQuickCatalog($box) {
+        var kw = $.trim(quickState.keyword || '').toLowerCase();
+        var matched = quickState.catalog.filter(function (one) {
+            return !kw || String(one.title || '').toLowerCase().indexOf(kw) >= 0;
+        });
+        var html = '';
+        quickCatalogSections(matched).forEach(function (sec) {
+            html += '<div class="qe-group"><span>' + quickEsc(sec.name) + '</span>'
+                + '<span class="qe-group-count">' + sec.items.length + '</span></div>';
+            sec.items.forEach(function (one) {
+                html += '<label class="qe-item"><input type="checkbox" class="js-qe-menu" value="' + quickEsc(one.menu_id) + '"'
+                    + (quickHasMenu(one.menu_id) ? ' checked' : '') + '>' + quickIcon(one.icon)
+                    + '<span>' + quickEsc(one.title) + '</span></label>';
+            });
+        });
+        $box.find('.qe-catalog-total').text(kw
+            ? '匹配 ' + matched.length + ' / ' + quickState.catalog.length + ' 项'
+            : '共 ' + quickState.catalog.length + ' 项');
+        $box.find('.qe-search-clear').toggle(!!kw);
+        if (!html) {
+            html = '<p class="qe-empty"><i class="fa fa-' + (kw ? 'search' : 'folder-open-o') + '"></i>'
+                + (kw
+                    ? '没有匹配「' + quickEsc(quickState.keyword) + '」的入口<br><a href="javascript:;" class="js-qe-search-reset">清除搜索</a>'
+                    : '本应用暂无你有权限的菜单入口。')
+                + '</p>';
+        }
+        // 搜索/清空后回到顶部；renderQuickEditor 的增删改会在这之后恢复原滚动位置
+        $box.find('.qe-catalog').html(html).scrollTop(0);
+    }
+    // 右区：已选清单（顺序即显示顺序，行内提供上移/下移/移除）
+    // 外链用 badge 区分，标题列只留标题（URL 放 title 悬停提示），避免长地址挤掉入口名
+    function renderQuickSelected($box) {
+        var map = quickCatalogMap(), html = '';
+        quickState.items.forEach(function (it, i) {
+            var title, icon, badge = '';
+            if (it.type === 'link') {
+                title = it.title; icon = it.icon || 'fa fa-link'; badge = '<span class="qe-badge">外链</span>';
+            } else {
+                var one = map[String(it.menu_id)] || {};
+                title = one.title || '（已失效的菜单）'; icon = one.icon || 'fa fa-clone';
+            }
+            html += '<div class="qe-sel" data-i="' + i + '">'
+                + '<span class="qe-sel-no">' + (i + 1) + '</span>'
+                + quickIcon(icon) + badge
+                + '<span class="qe-sel-title" title="' + quickEsc(it.type === 'link' ? (it.url || title) : title) + '">' + quickEsc(title) + '</span>'
+                + '<a href="javascript:;" class="js-qe-up" title="上移" aria-label="上移"><i class="fa fa-arrow-up"></i></a>'
+                + '<a href="javascript:;" class="js-qe-down" title="下移" aria-label="下移"><i class="fa fa-arrow-down"></i></a>'
+                + '<a href="javascript:;" class="js-qe-del" title="移除" aria-label="移除"><i class="fa fa-times"></i></a>'
+                + '</div>';
+        });
+        $box.find('.qe-selected-count').text(quickState.items.length + ' / ' + quickState.max);
+        var list = $box.find('.qe-selected'), lastTop = list.scrollTop();
+        list.html(html || '<p class="qe-empty"><i class="fa fa-hand-pointer-o"></i>还没有入口<br>从左侧勾选菜单，或在下方添加外链。</p>').scrollTop(lastTop);
+    }
+    function renderQuickEditor($box) {
+        // 增删/换序会重绘左区；保留原滚动位置，避免调到第 30 项时左列表跳回顶部
+        var cat = $box.find('.qe-catalog'), catTop = cat.scrollTop();
+        renderQuickCatalog($box);
+        cat.scrollTop(catTop);
+        renderQuickSelected($box);
+    }
+    // 顺序调整：越界不动（首项不能上移、末项不能下移）
+    function quickMove($box, el, step) {
+        var i = parseInt($(el).closest('.qe-sel').attr('data-i'), 10);
+        var j = i + step;
+        if (isNaN(i) || j < 0 || j >= quickState.items.length) { return; }
+        var tmp = quickState.items[i];
+        quickState.items[i] = quickState.items[j];
+        quickState.items[j] = tmp;
+        renderQuickEditor($box);
+    }
+    // 弹层内事件绑定（委托到 layero，弹层关闭即随之销毁，无需手动解绑）
+    function bindQuickEditor($box) {
+        // 左区搜索：只过滤候选，不动已选；渲染时会把「匹配 x / 总数」与空态一起更新
+        $box.on('input', '.qe-search-input', function () {
+            quickState.keyword = String(this.value || '');
+            renderQuickCatalog($box);
+        });
+        $box.on('click', '.qe-search-clear', function () {
+            quickState.keyword = '';
+            $box.find('.qe-search-input').val('').trigger('focus');
+            renderQuickCatalog($box);
+            return false;
+        });
+        $box.on('click', '.js-qe-search-reset', function () {
+            quickState.keyword = '';
+            $box.find('.qe-search-input').val('').trigger('focus');
+            renderQuickCatalog($box);
+            return false;
+        });
+        // 恢复默认：正文脚注里的文字入口（破坏性操作不与保存并排）
+        $box.on('click', '.js-qe-reset', function () { quickConfirmReset(); return false; });
+        $box.on('change', '.js-qe-menu', function () {
+            var mid = String(this.value);
+            if (this.checked) {
+                if (!quickHasMenu(mid)) {
+                    if (quickState.items.length >= quickState.max) {
+                        this.checked = false;
+                        layer.msg('最多添加 ' + quickState.max + ' 个入口');
+                        return;
+                    }
+                    quickState.items.push({ type: 'menu', menu_id: mid });
+                }
+            } else {
+                quickState.items = quickState.items.filter(function (it) {
+                    return !(it.type === 'menu' && String(it.menu_id) === mid);
+                });
+            }
+            renderQuickSelected($box);
+        });
+        $box.on('click', '.js-qe-del', function () {
+            var i = parseInt($(this).closest('.qe-sel').attr('data-i'), 10);
+            if (!isNaN(i)) { quickState.items.splice(i, 1); }
+            renderQuickEditor($box);
+            return false;
+        });
+        $box.on('click', '.js-qe-up', function () { quickMove($box, this, -1); return false; });
+        $box.on('click', '.js-qe-down', function () { quickMove($box, this, 1); return false; });
+        $box.on('click', '.js-qe-add-link', function () {
+            var t  = $.trim($box.find('.qe-link-title').val());
+            var u  = $.trim($box.find('.qe-link-url').val());
+            var ic = $box.find('.qe-link-icon').val() || 'fa fa-link';
+            if (!t) { layer.msg('请填写外链标题'); return false; }
+            // 与服务端同一口径：仅 http/https（javascript:/data: 等一律拒绝）
+            if (!/^https?:\/\//i.test(u)) { layer.msg('外链地址须以 http:// 或 https:// 开头'); return false; }
+            if (quickState.items.length >= quickState.max) { layer.msg('最多添加 ' + quickState.max + ' 个入口'); return false; }
+            var dup = quickState.items.some(function (it) { return it.type === 'link' && it.url === u; });
+            if (!dup) { quickState.items.push({ type: 'link', title: t.substring(0, 20), url: u, icon: ic }); }
+            $box.find('.qe-link-title,.qe-link-url').val('');
+            renderQuickEditor($box);
+            return false;
+        });
+    }
+    // 打开定制弹窗：先取候选与当前清单，再渲染（layer 用本地 DOM 模板，避免新增视图/路由）
+    function openQuickEditor() {
+        layer.load(2);
+        $.get(QUICK_API.options, function (res) {
+            layer.closeAll('loading');
+            if (!res || res.status !== '00') { layer.msg((res && res.msg) || '读取快捷入口失败'); return; }
+            quickState.catalog = res.data.catalog || [];
+            quickState.items   = res.data.items || [];
+            quickState.max     = res.data.max || 30;
+            quickState.keyword = '';
+            layer.open({
+                type: 1,
+                title: '定制我的快捷入口',
+                area: ['920px', '600px'],
+                shadeClose: false,
+                content: $('#quickEditBox').html(),
+                // 只留两个按钮：layer 2.1 的按钮回调按 DOM 序号绑定，三个按钮时
+                // 「恢复默认」会与「取消」互相串味；破坏性操作本来就该与保存分开，
+                // 故「恢复默认」移到正文脚注（见 #quickEditBox）。
+                btn: ['保存', '取消'],
+                success: function (layero) {
+                    renderQuickEditor(layero);
+                    bindQuickEditor(layero);
+                },
+                yes: function () { quickSave(); }
+            });
+        }, 'json').fail(function () {
+            layer.closeAll('loading');
+            layer.msg('读取快捷入口失败，请刷新后重试');
+        });
+    }
+    // 保存：提交有序清单 JSON；成功后重载欢迎页（iframe 内刷新，不动父框架）
+    function quickSave() {
+        $.post(QUICK_API.save, { items: JSON.stringify(quickState.items) }, function (res) {
+            if (!res || res.status !== '00') { layer.msg((res && res.msg) || '保存失败'); return; }
+            layer.closeAll();
+            layer.msg(res.msg || '已保存', { icon: 1 }, function () { window.location.reload(); });
+        }, 'json').fail(function () {
+            layer.msg('保存失败，请重试');
+        });
+    }
+    // 恢复默认：删除本用户偏好行（二次确认，避免误清）
+    function quickConfirmReset() {
+        layer.confirm('恢复默认后，你的自选入口与顺序将被清除（回到按模块分组的默认入口），确定继续？',
+            { icon: 3, title: '恢复默认' }, function (idx) {
+                layer.close(idx);
+                $.post(QUICK_API.reset, {}, function (res) {
+                    if (!res || res.status !== '00') { layer.msg((res && res.msg) || '操作失败'); return; }
+                    layer.closeAll();
+                    layer.msg(res.msg || '已恢复默认', { icon: 1 }, function () { window.location.reload(); });
+                }, 'json').fail(function () {
+                    layer.msg('操作失败，请重试');
+                });
+            });
+    }
+
+    $(function () {
+        // 事件委托绑定：页头指标 / 快捷入口 / 关注项都能打开顶部选项卡
+        $(document).on('click', '.js-dash-open', function () {
+            dashOpenTab(this);
+            return false;
+        });
+        // 定制入口：快捷入口面板右上「定制」
+        $(document).on('click', '.js-quick-edit', function () {
+            openQuickEditor();
+            return false;
+        });
+    });
+</script>
+{/block}

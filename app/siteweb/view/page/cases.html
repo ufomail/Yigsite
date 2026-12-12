@@ -1,0 +1,82 @@
+{/* 列表页正文片段（2026-12-01）：外层骨架由 Base::renderWithSkeleton() 套用，本文件只输出页头+筛选+列表+分页；/cases、/news、/category 与 /p/* 共用同一套骨架。模板注释只能写单行：跨行注释会被原样输出到页面。 */}
+{/* 2026-12-03：外壳页面（slug=频道名）的 Banner 区配了区块时，控制器传入 banner_html，用它替代下面自动生成的标题条；没配则保持原样。 */}
+{if condition="empty($banner_html)"}
+<section class="site-page-hero">
+    <div class="site-container">
+        <nav class="site-breadcrumb">
+            <a href="{$base}/{$site_query}">首页</a>
+            {if condition="!empty($channel_name)"}
+            <span>/</span><a href="{$base}{$channel_path}{$site_query}">{$channel_name}</a>
+            {/if}
+            {if condition="!empty($current_category)"}
+            <span>/</span>{$page_title|default=''}
+            {/if}
+        </nav>
+        <h1>{$page_title|default='成功案例'}</h1>
+        {if condition="!empty($page_subtitle)"}
+        <p>{$page_subtitle}</p>
+        {/if}
+    </div>
+</section>
+{/if}
+{if condition="!empty($banner_html)"}{$banner_html|raw}{/if}
+
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($categories)"}
+        <div class="site-filter">
+            <a class="site-filter__item{if condition="empty($current_category)"} is-active{/if}" href="{$base}{$channel_path}{$site_query}">全部</a>
+            {volist name="categories" id="cat"}
+            <a class="site-filter__item{if condition="$current_category eq $cat['slug']"} is-active{/if}" href="{$cat['url']}">{$cat['name']}</a>
+            {volist name="cat.children" id="sub"}
+            <a class="site-filter__item site-filter__item--child{if condition="$current_category eq $sub['slug']"} is-active{/if}" href="{$sub['url']}">· {$sub['name']}</a>
+            {/volist}
+            {/volist}
+        </div>
+        {/if}
+        <div class="site-case-list">
+            {volist name="items" id="item"}
+            <article class="site-case-item">
+                <a class="site-case-item__media" href="{$base}/c/{$item['slug']}{$site_query}">
+                    {if condition="!empty($item['cover'])"}
+                    <img src="{$item['cover']}" alt="{$item['title']|default=''}">
+                    {/if}
+                </a>
+                <div class="site-case-item__body">
+                    {if condition="!empty($item['category_name'])"}
+                    <span class="site-tag">{$item['category_name']}</span>
+                    {/if}
+                    <h2 class="site-case-item__title">
+                        <a href="{$base}/c/{$item['slug']}{$site_query}">{$item['title']|default=''}</a>
+                    </h2>
+                    {if condition="!empty($item['result'])"}
+                    <div class="site-card__result">{$item['result']}</div>
+                    {/if}
+                    <p class="site-case-item__desc">{$item['summary']|default=''}</p>
+                    <div class="site-case-item__meta">
+                        <span>{:site_date($item['publish_at'] ?: $item['create_time'])}</span>
+                        <a href="{$base}/c/{$item['slug']}{$site_query}">查看详情 →</a>
+                    </div>
+                </div>
+            </article>
+            {/volist}
+        </div>
+        {if condition="empty($items)"}
+        <p class="site-section__subtitle">暂无内容，敬请期待。</p>
+        {/if}
+
+        {if condition="!empty($pager) and $pager['pages'] gt 1"}
+        <nav class="site-pager" aria-label="分页">
+            {if condition="$pager['prev'] neq ''"}
+            <a class="site-pager__btn" href="{$pager['prev']}">上一页</a>
+            {/if}
+            {volist name="pager.items" id="p"}
+            <a class="site-pager__item{if condition="$p['active']"} is-active{/if}" href="{$p['url']}">{$p['page']}</a>
+            {/volist}
+            {if condition="$pager['next'] neq ''"}
+            <a class="site-pager__btn" href="{$pager['next']}">下一页</a>
+            {/if}
+        </nav>
+        {/if}
+    </div>
+</section>

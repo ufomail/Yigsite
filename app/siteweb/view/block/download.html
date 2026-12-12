@@ -1,0 +1,30 @@
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='资料下载'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <ul class="site-downloads">
+            {volist name="props.items" id="item"}
+            <li class="site-download">
+                <span class="site-download__icon" aria-hidden="true">📄</span>
+                <span class="site-download__meta">
+                    <strong>{$item['title']|default=''}</strong>
+                    {if condition="!empty($item['desc'])"}
+                    <em>{$item['desc']}</em>
+                    {/if}
+                </span>
+                {if condition="!empty($item['size'])"}
+                <span class="site-download__size">{$item['size']}</span>
+                {/if}
+                {if condition="!empty($item['url'])"}
+                <a class="site-btn site-btn--secondary site-btn--sm" href="{$item['url']}" target="_blank" rel="noopener">下载</a>
+                {/if}
+            </li>
+            {/volist}
+        </ul>
+    </div>
+</section>

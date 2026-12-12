@@ -1,0 +1,19 @@
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='常见问题'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-accordion">
+            {volist name="props.items" id="item"}
+            <details class="site-accordion__item"{if condition="$key eq 0"} open{/if}>
+                <summary class="site-accordion__q">{if condition="!empty($item['q'])"}{$item['q']}{else /}{$item['title']|default=''}{/if}</summary>
+                <div class="site-accordion__a">{if condition="!empty($item['a'])"}{$item['a']|raw}{else /}{$item['desc']|default=''}{/if}</div>
+            </details>
+            {/volist}
+        </div>
+    </div>
+</section>

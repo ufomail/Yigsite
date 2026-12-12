@@ -1,0 +1,13 @@
+<div class="site-banner{if condition="!empty($props['tone'])"} site-banner--{$props['tone']}{/if}">
+    <div class="site-container site-banner__inner">
+        <span class="site-banner__text">
+            {if condition="!empty($props['tag'])"}
+            <span class="site-tag site-tag--light">{$props['tag']}</span>
+            {/if}
+            {$props['text']|default=''}
+        </span>
+        {if condition="!empty($props['button'])"}
+        <a class="site-banner__link" href="{$props['button']['url']|default='#'}">{$props['button']['text']|default='了解详情'} →</a>
+        {/if}
+    </div>
+</div>

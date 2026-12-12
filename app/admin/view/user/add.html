@@ -1,0 +1,161 @@
+{extend name="common/_container"}
+{block name="title"}用户管理{/block}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <div class="form-horizontal layui-form" id="UserInfoForm" data-gtsys-form data-url="User/add">
+            <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+            
+            <div class="row">
+                <div class="col-sm-12">
+                    <input type="hidden" id="user_id" name="user_id"
+       value="{$info.user_id|default=''}" data-field="user_id">
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">真实姓名：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="name"
+               name="name" value="{$info.name|default=''}"
+               placeholder="请输入真实姓名" data-field="name"
+               data-rule='{"stringLength":{"max":250,"message":"「真实姓名」最多 250 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">用户名：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="user"
+               name="user" value="{$info.user|default=''}"
+               placeholder="请输入用户名" data-field="user"
+               data-rule='{"stringLength":{"max":250,"message":"「用户名」最多 250 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">密码：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="password" class="form-control" id="pwd"
+               name="pwd" value=""
+               placeholder="请输入密码" data-field="pwd"
+               data-rule='{"stringLength":{"max":250,"message":"「密码」最多 250 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">备注：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="note"
+               name="note" value="{$info.note|default=''}"
+               placeholder="请输入备注" data-field="note"
+               data-rule='{"stringLength":{"max":250,"message":"「备注」最多 250 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">状态：</label>
+    <div class="col-xs-12 col-sm-9">
+                <input type="hidden" name="status" value="0">
+        <input type="checkbox" name="status" value="1"
+               lay-skin="switch" lay-text="启用|禁用" data-field="status"
+                              {if condition="$info.status eq '1'"}checked{/if}
+               >
+            </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">role_id：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control chosen" id="role_id" name="role_id" data-field="role_id"
+                lay-ignore multiple                 >
+                                                {sql connect="" query="select role_id AS id, name AS name from cd_role where delete_time is null and app_id = '01M8P1WJVGA2DY8H373JB465ZW' order by sortid, name"}
+                                    <option value="{$sql.id}" {if condition="strpos(','.$info.role_id.',', ','.$sql.id.',') !== false"}selected{/if}>{$sql.name}</option>
+                        {/sql}
+                    </select>
+        <link href="__PUBLIC__/admin/js/plugins/chosen/chosen.min.css" rel="stylesheet">
+        <script src="__PUBLIC__/admin/js/plugins/chosen/chosen.jquery.js"></script>
+        <script>
+            (function () {
+                var $sel = $('#role_id');
+                // layui form.render() 对带 lay-ignore 的 select 会强制 show()（还原原生显示），
+                // 撤销 chosen 对原生 select 的隐藏，导致原生下拉与 chosen 容器并存（2026-09-10 修复）；
+                // 统一在 form.render() 后重新初始化/隐藏——chosen 插件幂等：已初始化（data('chosen')）
+                // 则仅隐藏原生 select，容器保留
+                var init = function () {
+                    if (!$sel.data('chosen')) {
+                        // 2026-11-19 抽检：chosen 多选默认占位是英文「Select Some Options」，
+                        // 补中文；单选也给一个中性占位，避免插件默认英文。
+                        $sel.chosen({
+                            width: '100%',
+                            placeholder_text_single: '请选择',
+                            placeholder_text_multiple: '请选择（可多选）'
+                        });
+                    } else {
+                        $sel.hide();
+                    }
+                };
+                init();
+                (window.__gtsysAfterFormRender = window.__gtsysAfterFormRender || []).push(init);
+            })();
+        </script>
+            </div>
+</div>
+
+
+                </div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="row btn-group-m-t">
+                <div class="col-sm-9 col-sm-offset-1">
+                    <button type="button" class="btn btn-primary" data-gtsys-submit data-form-id="UserInfoForm">
+                        <i class="fa fa-check"></i>&nbsp;确认提交
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js?v=1795512947"></script>
+<script>
+    layui.use(['form'], function () {
+        var form = layui.form;
+        $(function () {
+            // layui 重新渲染开关/单选/多选等原生 form 控件
+            form.render();
+            // form.render() 对 lay-ignore 的 select 会强制 show()，撤销字段增强模板（如 chosen）
+            // 对原生 select 的隐藏；此处执行字段模板注册的渲染后钩子统一恢复
+            (window.__gtsysAfterFormRender || []).forEach(function (fn) { fn(); });
+            // 批量修改/选中操作弹窗：URL 携带 ids 时注入隐藏域（data-field=ids），
+            // 提交时经 gtsys.collectFormData 自动包含，后端 batchUpdate 按 ids 批量定位记录
+            var m = location.search.match(/[?&]ids=([^&]+)/);
+            if (m && !$('#UserInfoForm [name="ids"]').length) {
+                // 解码容错（2026-09-15）：原先此处直接 decodeURIComponent(m[1])，畸形百分号序列
+                // （如 ?ids=%E4）会抛 URIError 并中断整个 $(function(){}) —— 其后的上传/编辑器初始化、
+                // gtsys.initForm、gtsys.initSubmit 全部不执行，表现为"弹窗控件不渲染、点确认提交毫无
+                // 反应"（浏览器实测：validator 未初始化 + 提交按钮无 click 绑定）。解码失败回退原始串。
+                // 注：form / tabform / masterform 三处表单骨架必须保持同源实现（契约测试锁定）。
+                var idsVal = m[1];
+                try {
+                    idsVal = decodeURIComponent(idsVal);
+                } catch (e) {
+                    idsVal = m[1];
+                }
+                // 隐藏域用 DOM 构造而非字符串拼接：值含引号时不会截断属性/注入标签
+                $('#UserInfoForm').append(
+                    $('<input type="hidden">').attr({ name: 'ids', 'data-field': 'ids' }).val(idsVal));
+            }
+            // 上传字段初始化：ViewGenerator 按字段输出 uploader() 调用（无上传字段时为空串，零开销）
+            
+            gtsys.initForm($('#UserInfoForm'));
+            gtsys.initSubmit($('[data-gtsys-submit]'));
+        });
+    });
+</script>
+{/block}

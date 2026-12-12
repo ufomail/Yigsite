@@ -1,0 +1,130 @@
+{extend name="common/_container"}
+{block name="title"}CSS 管理{/block}
+{block name="content"}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <!-- 搜索栏 — ViewGenerator 生成搜索字段 HTML，搜索/重置按钮在骨架中固定；
+                     无搜索字段时 ViewGenerator 注入可见性标记 false，整块隐藏，避免孤立搜索/重置按钮。
+                     注意：本注释内严禁书写花括号美元形式的占位符文本，否则 gen 时会被代入值
+                     （tabform 骨架曾因注释泄漏占位符造成双份渲染事故） -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">  
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">站点</button>
+        </div>
+        <select class="form-control" id="site_id" data-search-field>
+            <option value="">全部</option>
+                                    {sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}">{$sql.name}</option>
+            {/sql}
+                    </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">样式名称</button>
+        </div>
+        <input type="text" class="form-control" id="title"
+               placeholder="样式名称" data-search-field>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">页面标识</button>
+        </div>
+        <input type="text" class="form-control" id="page_slug"
+               placeholder="页面标识" data-search-field>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">状态</button>
+        </div>
+        <select class="form-control" id="status" data-search-field>
+            <option value="">全部</option>
+                                    <option value="1">启用</option>
+                    <option value="0">停用</option>
+                </select>
+    </div>
+</div>
+
+
+                    <div class="col-md-2 col-sm-3">               
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('SiteCssTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'SiteCssTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>   
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 工具栏按钮 — ViewGenerator 生成工具栏按钮 HTML -->
+                        <div class="btn-group-sm" id="SiteCssTableToolbar" role="group">
+                        <button type="button" class="btn btn-primary" data-action="add" data-url="SiteCss/add?src_menu_id=01M8P4YX7DZDTCHYERRWD1X4Z0" data-title="添加" data-check="0" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P4YX7DZDTCHYERRWD1X4Z0">
+    <i class="fa fa-plus"></i> 添加
+</button>
+<button type="button" class="btn btn-default" data-action="edit" data-url="SiteCss/update?src_menu_id=01M8P4YX7DZDTCHYERRWD1X4Z0" data-title="修改" data-check="1" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P4YX7DZDTCHYERRWD1X4Z0">
+    <i class="fa fa-pencil"></i> 修改
+</button>
+<button type="button" class="btn btn-danger" data-action="soft_delete" data-url="SiteCss/delete?src_menu_id=01M8P4YX7DZDTCHYERRWD1X4Z0" data-title="删除" data-check="2" data-confirm="确定删除该 CSS 片段吗？删除后前台将不再加载。" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P4YX7DZDTCHYERRWD1X4Z0">
+    <i class="fa fa-trash-o"></i> 删除
+</button>
+<button type="button" class="btn btn-default" data-action="recycle" data-url="SiteCss/recycle?src_menu_id=01M8P4YX7DZDTCHYERRWD1X4Z0" data-title="回收站" data-check="2" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P4YX7DZDTCHYERRWD1X4Z0">
+    <i class="fa fa-recycle"></i> 回收站
+</button>
+
+                        </div>
+
+                        <!-- 数据表格 — 列定义由 ViewGenerator 生成时内联 -->
+                        <table id="SiteCssTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-url="SiteCss/index"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order="sortid asc,id asc"
+                               data-toolbar="#SiteCssTableToolbar"
+                               data-pk-id="id"
+                               data-menu-id="01M8P4YX7DZDTCHYERRWD1X4Z0"
+                               data-view-name="index"
+                               data-columns='[{"field":"selectItem","checkbox":true,"switchable":false},{"field":"site_id","title":"站点","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"SiteCss\/updateField","formatField":"site_id","formatPk":"id","width":"80px","fieldsetId":"01M8P4YWV3Z3549ECXE7M7417J","isLang":0},{"field":"title","title":"样式名称","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"SiteCss\/updateField","formatField":"title","formatPk":"id","width":"260px","fieldsetId":"01M8P4YWV31RQSGNRPN4BEM5FX","isLang":0},{"field":"page_slug","title":"页面标识","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"SiteCss\/updateField","formatField":"page_slug","formatPk":"id","width":"400px","fieldsetId":"01M8P5W8TEBS8YMT95FW53J3W4","isLang":0},{"field":"status","title":"状态","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"启用","0":"停用"},"formatter":"gtsys.formatter.switch","formatUrl":"SiteCss\/updateField","formatField":"status","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P4YWV34WJA64NQCF12TJJN","isLang":0},{"field":"block_key","title":"区块标识","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"SiteCss\/updateField","formatField":"block_key","formatPk":"id","width":"260px","fieldsetId":"01M8P6MZ8ZJHA1PFWZP4S8XFKC","isLang":0},{"field":"sortid","title":"排序","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.input","formatUrl":"SiteCss\/updateField","formatField":"sortid","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P4YWV342MZCVY290YJN0BW","isLang":0},{"field":"update_time","title":"更新时间","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.date","formatUrl":"SiteCss\/updateField","formatField":"update_time","formatPk":"id","width":"150px","fieldsetId":"01M8P4YWV3BQ8378E072H0E17E","isLang":0},{"title":"操作","field":"_actions","align":"left","formatter":"gtsys.formatter.actions","formatPk":"id","actions":[{"id":"01M8P4YXD5S6N1VQB6Y9QQQKAH","name":"查看","typename":"view","url":"SiteCss\/view?src_menu_id=01M8P4YX7DZDTCHYERRWD1X4Z0","param":"id","confirm":"","css":"btn-info btn-outline","style":"","tooltip":"","dialogWidth":"800px","dialogHeight":"80%","menuId":"01M8P4YX7DZDTCHYERRWD1X4Z0"},{"id":"01M8P4YX7WYAN5GHPNYCVZHNM0","name":"修改","typename":"edit","url":"SiteCss\/update?src_menu_id=01M8P4YX7DZDTCHYERRWD1X4Z0","param":"id","confirm":"","css":"btn-default","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P4YX7DZDTCHYERRWD1X4Z0"},{"id":"01M8P4YX7XVW2C66E4KCMQRWPH","name":"删除","typename":"soft_delete","url":"SiteCss\/delete?src_menu_id=01M8P4YX7DZDTCHYERRWD1X4Z0","param":"id","confirm":"确定删除该 CSS 片段吗？删除后前台将不再加载。","css":"btn-danger btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P4YX7DZDTCHYERRWD1X4Z0"}],"width":"158px"}]'>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['site_id']) window.FMTMAP['site_id'] = {};
+{sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+window.FMTMAP['site_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+
+
+<script>
+    $(function () {
+        gtsys.initTable($('#SiteCssTable'));
+    });
+</script>
+{/block}

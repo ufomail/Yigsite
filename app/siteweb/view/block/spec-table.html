@@ -1,0 +1,25 @@
+{/* 规格参数表（2026-12-01）：纵向「参数名 / 参数值」，与 comparison-table 的横向多方案对比互补。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <dl class="site-spec site-spec--{$props['layout']|default='2'}">
+            {volist name="props.items" id="item"}
+            <div class="site-spec__row">
+                <dt class="site-spec__label">{$item['label']|default=''}</dt>
+                <dd class="site-spec__value">{$item['value']|default=''}{if condition="!empty($item['note'])"}<span class="site-spec__note">{$item['note']}</span>{/if}</dd>
+            </div>
+            {/volist}
+        </dl>
+        {if condition="!empty($props['note'])"}
+        <p class="site-spec__foot">{$props['note']}</p>
+        {/if}
+    </div>
+</section>

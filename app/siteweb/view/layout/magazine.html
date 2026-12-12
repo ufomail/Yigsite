@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{$seo_title|default=''}{if condition="!empty($site['seo_title'])"} - {$site['seo_title']}{/if}</title>
+    <meta name="keywords" content="{$seo_keywords|default=''}">
+    <meta name="description" content="{$seo_description|default=''}">
+    {include file="layout/css" /}
+    {include file="layout/meta" /}
+    {if condition="!empty($jsonld)"}
+    <script type="application/ld+json">{$jsonld|raw}</script>
+    {/if}
+</head>
+<!-- magazine 骨架（2026-12-01）：编辑排版 —— 页头居中、正文窄栏、区块之间留白更大，
+     适合出版/文化/律所等"读"的内容型站点。 -->
+<body class="site-body site-theme-{$site['theme_code']|default='default'} site-body--magazine {$theme_classes|default=''}">
+<header class="site-header site-header--centered">
+    {$region_header|raw}
+</header>
+<div class="site-layout">
+    {if condition="!empty($region_aside_left)"}
+    <aside class="site-aside site-aside--left">{$region_aside_left|raw}</aside>
+    {/if}
+    <main class="site-main site-main--narrow">
+        {$region_main|raw}
+    </main>
+    {if condition="!empty($region_aside_right)"}
+    <aside class="site-aside site-aside--right">{$region_aside_right|raw}</aside>
+    {/if}
+</div>
+<footer class="site-footer">
+    {$region_footer|raw}
+</footer>
+<script src="/static/site/js/site.js" defer></script>
+<script src="{$js_url}" defer></script>
+{include file="layout/translate" /}
+</body>
+</html>

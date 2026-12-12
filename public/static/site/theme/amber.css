@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：琥珀食光（amber）
+   设计参考：餐饮 / 食品 / 烘焙
+   用法：cd_site.theme_code = 'amber'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #d98b1a;
+    --color-brand-strong: #b06d0a;
+    --color-brand-soft: #fdf3e3;
+    --color-text: #21180c;
+    --color-text-muted: #7a6544;
+    --color-bg: #fffefb;
+    --color-bg-soft: #fdf8ef;
+    --color-border: #f0e3cc;
+    --color-footer-bg: #1c150a;
+    --color-footer-text: #dcc9a8;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #d98b1a;
+    --color-btn-bg-strong: #dd9731;
+    --color-btn-ink: #0b0d12;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #0b0d12;
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

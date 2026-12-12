@@ -1,0 +1,132 @@
+{extend name='common/_container'}
+{block name="title"}{$title|htmlspecialchars}{/block}
+{block name="content"}
+<!-- 操作结果页（F1 / G10 / D3，2026-11-12）
+     批量删除 / 导入 / 同步等“执行之后”的统一回执：成功 / 部分成功 / 失败三态 + 失败清单。
+     由 gtsys.showResult() 以 query 参数打开，或服务端返回 __ui.result 同结构自动打开。
+     视觉只用现有 H+ 语义色（成功绿 / 警告橙 / 危险红），不引入新主题。 -->
+<div class="ibox float-e-margins gtsys-result">
+    <div class="ibox-content">
+
+        {if condition="$failed == 0"}
+        <div class="gtsys-result-head is-success">
+            <span class="gtsys-result-icon"><i class="fa fa-check"></i></span>
+            <div class="gtsys-result-title">
+                <h4>{$title|htmlspecialchars}</h4>
+                <p>全部处理完成，共 {$success} 条。</p>
+            </div>
+        </div>
+        {elseif condition="$success == 0" /}
+        <div class="gtsys-result-head is-danger">
+            <span class="gtsys-result-icon"><i class="fa fa-times"></i></span>
+            <div class="gtsys-result-title">
+                <h4>{$title|htmlspecialchars}</h4>
+                <p>没有记录处理成功，共 {$failed} 条失败。</p>
+            </div>
+        </div>
+        {else /}
+        <div class="gtsys-result-head is-warning">
+            <span class="gtsys-result-icon"><i class="fa fa-exclamation"></i></span>
+            <div class="gtsys-result-title">
+                <h4>{$title|htmlspecialchars}</h4>
+                <p>部分成功：成功 {$success} 条，失败 {$failed} 条。</p>
+            </div>
+        </div>
+        {/if}
+
+        <div class="gtsys-result-nums">
+            <div class="gtsys-result-num"><b>{$total}</b><span>总数</span></div>
+            <div class="gtsys-result-num is-success"><b>{$success}</b><span>成功</span></div>
+            <div class="gtsys-result-num is-danger"><b>{$failed}</b><span>失败</span></div>
+        </div>
+
+        {notempty name='hint'}
+        <div class="gtsys-result-hint"><i class="fa fa-info-circle"></i> {$hint|htmlspecialchars}</div>
+        {/notempty}
+
+        {if condition="$failed > 0"}
+        <div class="gtsys-result-fail">
+            <div class="gtsys-result-fail-head">
+                <span><i class="fa fa-list-ul"></i> 失败清单</span>
+                {notempty name='copyText'}
+                <a href="javascript:;" onclick="gtsys.resultCopy()">复制清单</a>
+                {/notempty}
+            </div>
+            {empty name="items"}
+            <p class="text-muted" style="padding:10px 0;margin:0;">服务端未返回逐条原因，请按上方提示重试。</p>
+            {/empty}
+            {notempty name="items"}
+            <table class="table table-bordered gtsys-result-table">
+                <thead><tr><th style="width:56px;">序号</th><th style="width:30%;">对象</th><th>原因</th></tr></thead>
+                <tbody>
+                {volist name="items" id="it" key="k"}
+                <tr>
+                    <td>{$k}</td>
+                    <td>{$it.name|htmlspecialchars}</td>
+                    <td>{$it.msg|htmlspecialchars}</td>
+                </tr>
+                {/volist}
+                </tbody>
+            </table>
+            {/notempty}
+            {notempty name='copyText'}<textarea id="gtsysResultCopy" style="display:none;">{$copyText|htmlspecialchars}</textarea>{/notempty}
+        </div>
+        {/if}
+
+        <div class="gtsys-result-actions">
+            <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                <i class="fa fa-close"></i> 关闭
+            </button>
+        </div>
+    </div>
+</div>
+<style>
+    .gtsys-result .ibox-content { padding: 22px 24px 16px; }
+    .gtsys-result-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+    .gtsys-result-icon {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 42px; height: 42px; border-radius: 50%; color: #fff; font-size: 20px; flex: 0 0 42px;
+    }
+    .gtsys-result-head.is-success .gtsys-result-icon { background: #27ae60; }
+    .gtsys-result-head.is-warning .gtsys-result-icon { background: #f39c12; }
+    .gtsys-result-head.is-danger  .gtsys-result-icon { background: #e74c3c; }
+    .gtsys-result-title h4 { margin: 2px 0 4px; font-size: 17px; font-weight: 600; color: #2f4050; }
+    .gtsys-result-title p { margin: 0; font-size: 13px; color: #8a94a6; }
+    .gtsys-result-nums { display: flex; gap: 10px; margin: 0 0 18px; }
+    .gtsys-result-num {
+        flex: 1 1 0; padding: 10px 14px; border: 1px solid #e7eaec; border-radius: 3px; background: #fafbfc;
+    }
+    .gtsys-result-num b { display: block; font-size: 22px; line-height: 1.2; color: #2f4050; }
+    .gtsys-result-num span { font-size: 12px; color: #8a94a6; }
+    .gtsys-result-num.is-success b { color: #27ae60; }
+    .gtsys-result-num.is-danger b { color: #e74c3c; }
+    .gtsys-result-hint {
+        margin: -6px 0 16px; padding: 8px 12px; font-size: 13px; color: #5a6b7b;
+        background: #f7f9fa; border-left: 3px solid #1ab394; border-radius: 2px;
+    }
+    .gtsys-result-fail-head {
+        display: flex; align-items: center; justify-content: space-between;
+        margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #2f4050;
+    }
+    .gtsys-result-fail-head a { font-weight: 400; font-size: 12px; }
+    .gtsys-result-table { margin-bottom: 6px; font-size: 13px; }
+    .gtsys-result-table th { background: #fafbfc; font-weight: 600; color: #5a6b7b; }
+    .gtsys-result-actions { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e7eaec; text-align: right; }
+    @media (max-width: 460px) {
+        .gtsys-result-nums { flex-direction: column; }
+    }
+</style>
+{/block}
+{block name="script"}
+<script>
+    /* 复制失败清单（有 items 时才渲染按钮/隐藏域） */
+    gtsys.resultCopy = function () {
+        var el = document.getElementById('gtsysResultCopy');
+        if (!el || !el.value) { return; }
+        gtsys.writeClipboard(el.value, function (ok) {
+            if (ok) { Feng.success('已复制失败清单'); }
+            else { Feng.error('复制失败：浏览器不允许写剪贴板'); }
+        });
+    };
+</script>
+{/block}

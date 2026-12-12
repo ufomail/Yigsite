@@ -1,0 +1,52 @@
+{/* 轮播（2026-12-01）：原生横向滚动 + scroll-snap，site.js 负责自动播放与指示点；不自动播放时也能手滑。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-carousel" data-carousel data-autoplay="{$props['autoplay']|default='1'}" data-interval="{$props['interval']|default='5'}">
+            <div class="site-carousel__viewport">
+                <div class="site-carousel__track">
+                    {volist name="props.items" id="item"}
+                    <figure class="site-carousel__slide site-carousel__slide--{$props['ratio']|default='wide'}">
+                        {if condition="!empty($item['link'])"}<a class="site-carousel__link" href="{$item['link']}">{/if}
+                        {if condition="!empty($item['mobile'])"}
+                        {/* 2026-12-10：支持移动端单独出图（竖版海报），≤800px 切图，桌面仍用原图 */}
+                        <picture>
+                            <source media="(max-width: 800px)" srcset="{$item['mobile']}">
+                            {:site_picture($item['image'] ?? '', $item['title'] ?? '')}
+                        </picture>
+                        {else /}
+                        {:site_picture($item['image'] ?? '', $item['title'] ?? '')}
+                        {/if}
+                        {if condition="!empty($item['title']) or !empty($item['desc'])"}
+                        <figcaption class="site-carousel__cap">
+                            {if condition="!empty($item['title'])"}<strong class="site-carousel__title">{$item['title']}</strong>{/if}
+                            {if condition="!empty($item['desc'])"}<span class="site-carousel__desc">{$item['desc']}</span>{/if}
+                        </figcaption>
+                        {/if}
+                        {if condition="!empty($item['link'])"}</a>{/if}
+                    </figure>
+                    {/volist}
+                </div>
+            </div>
+            {if condition="empty($props['arrows']) or $props['arrows'] eq '1'"}
+            <button class="site-carousel__arrow site-carousel__arrow--prev" type="button" data-carousel-prev aria-label="上一张">‹</button>
+            <button class="site-carousel__arrow site-carousel__arrow--next" type="button" data-carousel-next aria-label="下一张">›</button>
+            {/if}
+            {if condition="empty($props['dots']) or $props['dots'] eq '1'"}
+            <div class="site-carousel__dots">
+                {volist name="props.items" id="dot" key="k"}
+                <button class="site-carousel__dot{if condition="$k eq 1"} is-active{/if}" type="button" data-carousel-dot="{$k - 1}" aria-label="第 {$k} 张"></button>
+                {/volist}
+            </div>
+            {/if}
+        </div>
+    </div>
+</section>

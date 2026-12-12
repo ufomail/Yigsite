@@ -1,0 +1,243 @@
+/**
+ * gtsys 卡片视图样式（`view_template=card`，卡片视图批次新增）
+ *
+ * 两件事：
+ *   ① 卡片栅格与卡片本身的外观（`.gtsys-cards` / `.gtsys-card*`）—— 对齐图片墙/产品墙场景：
+ *      封面固定高度裁切、标题两行截断、摘要两行截断、正文键值行紧凑、操作区右对齐；
+ *   ② **卡片模式下的数据表隐藏**：卡片视图复用隐藏表取数（见 gtsys-card.js 头注释），
+ *      admin 侧隐藏 `.fixed-table-header/.fixed-table-body/.fixed-table-footer` 与表格自带的
+ *      列设置/刷新/切换按钮（动作工具栏与分页条保留）；layadmin 侧隐藏 layui 表体/表头/合计/
+ *      固定列（工具条由引擎移到卡片区上方、分页条保留）。
+ *      ⚠ 这里的类名（`.bootstrap-table` / `.fixed-table-*` / `.layui-table-*`）是 BT 1.11 与
+ *      layui 2.x 的既有类名，仓库其它地方同样依赖（如 gtsys-table.js 的 `.fixed-table-container`）。
+ *
+ * 加载方式：由卡片视图段件按需引入（`__PUBLIC__/admin/css/gtsys-card.css?v=<filemtime>`），
+ * **不进 `_container.html`**（列表/表单页不需要它，见 docs/static-assets-knowledge.md）。
+ *
+ * 类名契约（生成器段件与前端引擎同源，勿随意改名）：
+ *   gtsys-cards / gtsys-cards-span-{3,4}    卡片栅格容器 + 单卡占宽（12 栅格制）
+ *   gtsys-cards-loading / gtsys-cards-empty 首屏占位 / 空数据
+ *   gtsys-card / gtsys-card-box / -check / -cover / -nocover / -body / -head / -title / -badge
+ *   gtsys-card-desc / gtsys-card-meta / -k / -v / gtsys-card-actions
+ *   gtsys-card-mode / gtsys-lay-card-mode    隐藏表模式标记（admin / layadmin）
+ */
+
+/* ============ 卡片栅格（float 布局：与 H+ 的 Bootstrap 3 栅格体系一致，无额外依赖） ============ */
+.gtsys-cards {
+    margin: 0 -8px 10px;
+}
+
+.gtsys-cards::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+/* 栅格壳（负责占宽与间距），卡片的边框/阴影由内层 .gtsys-card-box 承担 */
+.gtsys-card {
+    float: left;
+    width: 33.3333%;
+    padding: 0 8px 16px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.gtsys-cards-span-3 > .gtsys-card { width: 25%; }
+.gtsys-cards-span-4 > .gtsys-card { width: 33.3333%; }
+
+.gtsys-cards-loading,
+.gtsys-cards-empty {
+    float: left;
+    width: 100%;
+    padding: 40px 0;
+    text-align: center;
+    color: #999;
+    font-size: 13px;
+}
+
+/* 窄屏回退：中屏两列（硬挤四列会截断标题），小屏一列 */
+@media (max-width: 991px) {
+    .gtsys-cards-span-3 > .gtsys-card,
+    .gtsys-cards-span-4 > .gtsys-card { width: 50%; }
+}
+
+@media (max-width: 600px) {
+    .gtsys-cards-span-3 > .gtsys-card,
+    .gtsys-cards-span-4 > .gtsys-card { width: 100%; }
+}
+
+/* ============ 卡片本体 ============ */
+.gtsys-card-box {
+    background: #fff;
+    border: 1px solid #e7eaef;
+    border-radius: 3px;
+    overflow: hidden;
+    transition: box-shadow .2s;
+}
+
+.gtsys-card:hover .gtsys-card-box {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .10);
+}
+
+.gtsys-card-cover {
+    background: #f7f8fa;
+    border-bottom: 1px solid #eef1f5;
+}
+
+.gtsys-card-cover img {
+    display: block;
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+.gtsys-card-nocover {
+    display: block;
+    height: 120px;
+    line-height: 120px;
+    text-align: center;
+    color: #ccd2da;
+    font-size: 28px;
+}
+
+.gtsys-card-body {
+    padding: 10px 12px 4px;
+}
+
+.gtsys-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.gtsys-card-title {
+    flex: 1 1 auto;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    max-height: 40px;
+    overflow: hidden;
+    word-break: break-all;
+}
+
+.gtsys-card-title a {
+    color: #2b7fd4;
+}
+
+.gtsys-card-badge {
+    flex: 0 0 auto;
+    line-height: 20px;
+}
+
+.gtsys-card-desc {
+    margin-top: 6px;
+    color: #8a929c;
+    font-size: 12px;
+    line-height: 18px;
+    max-height: 36px;
+    overflow: hidden;
+    word-break: break-all;
+}
+
+.gtsys-card-meta {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.gtsys-card-meta li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 3px 0;
+    border-top: 1px dashed #f0f2f5;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.gtsys-card-k {
+    flex: 0 0 68px;
+    color: #9aa2ad;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.gtsys-card-v {
+    flex: 1 1 auto;
+    color: #444;
+    overflow: hidden;
+    word-break: break-all;
+}
+
+.gtsys-card-actions {
+    border-top: 1px solid #f0f2f5;
+    padding: 6px 12px;
+    text-align: right;
+    min-height: 34px;
+}
+
+.gtsys-card-actions .btn,
+.gtsys-card-actions .layui-btn {
+    margin: 2px 0 2px 4px;
+}
+
+/* 勾选框：卡片左上角绝对定位（不占正文流；浮在封面上，故加半透明底保证可读） */
+.gtsys-card-check {
+    position: absolute;
+    left: 16px;
+    top: 8px;
+    z-index: 2;
+    margin: 0;
+    padding: 2px 5px;
+    background: rgba(255, 255, 255, .88);
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.gtsys-card-check input {
+    margin: 0;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+/* ============ admin：卡片模式下隐藏数据表（保留动作工具栏与分页条） ============ */
+.gtsys-card-mode > .fixed-table-toolbar > .columns,
+.gtsys-card-mode > .fixed-table-toolbar > .search,
+.gtsys-card-mode > .fixed-table-toolbar > .keep-open,
+.gtsys-card-mode .fixed-table-header,
+.gtsys-card-mode .fixed-table-body,
+.gtsys-card-mode .fixed-table-footer,
+.gtsys-card-mode .fixed-table-loading {
+    display: none !important;
+}
+
+.gtsys-card-mode > .fixed-table-container {
+    border: 0;
+    height: auto !important;
+}
+
+/* 分页条：排在卡片区下方，去掉 BT 的上留白 */
+.gtsys-card-mode > .fixed-table-container > .fixed-table-pagination {
+    margin-top: 0;
+}
+
+/* ============ layadmin：卡片模式下隐藏 layui 表体（保留工具条与分页条） ============ */
+.gtsys-lay-card-mode {
+    border: 0 !important;
+    margin: 0 !important;
+}
+
+.gtsys-lay-card-mode .layui-table-header,
+.gtsys-lay-card-mode .layui-table-body,
+.gtsys-lay-card-mode .layui-table-total,
+.gtsys-lay-card-mode .layui-table-fixed,
+.gtsys-lay-card-mode .layui-table-tool-self {
+    display: none !important;
+}
+
+/* layadmin 卡片操作区按钮：layui 按钮之间保持间距 */
+.gtsys-card-actions .layui-btn + .layui-btn {
+    margin-left: 4px;
+}

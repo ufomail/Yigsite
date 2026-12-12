@@ -1,0 +1,167 @@
+/* ============================================================================
+ * 站点作用域左侧条（gtsys-site-scope，2026-12-02）
+ *
+ * 多站点后台的列表页（页面/区块/内容/导航/分类/CSS/线索/域名/JS）默认按
+ * 「当前站点」筛选，本文件只负责**外观**；行为在 public/admin/js/gtsys-site-scope.js。
+ *
+ * 布局策略：列表页运行在 iframe 内，外层没有 .sidebar 可挂，故把内容区
+ * `.wrapper-content` 改成 flex 行，站点条作为第一列、原来的 `.row` 作为第二列。
+ * 这样站点条是**页面内的左侧列**（不是 fixed 覆盖），不会遮挡表格，也不需要
+ * 感知外层侧边栏宽度。
+ *
+ * 不在窄屏显示：手机端列表已切卡片布局，站点条会挤掉正文。
+ * ============================================================================ */
+
+.wrapper-content.gtsys-scope-host {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+/* 原内容列：占满剩余宽度；bootstrap 的 .row 有 +/-15px 外边距，这里归零免得溢出 */
+.wrapper-content.gtsys-scope-host > .row {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.gtsys-site-scope {
+    flex: 0 0 132px;
+    position: sticky;
+    top: 10px;
+    background: #fff;
+    border: 1px solid #e5e6e7;
+    border-radius: 4px;
+    padding: 10px 8px;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+}
+
+.gtsys-site-scope__title {
+    font-size: 12px;
+    color: #8f9aa8;
+    margin: 0 4px 8px;
+    letter-spacing: .5px;
+}
+
+/* 头部：标题 + 折叠按钮（2026-12-02） */
+.gtsys-site-scope__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 2px 8px 4px;
+}
+
+.gtsys-site-scope__head .gtsys-site-scope__title {
+    margin: 0;
+}
+
+.gtsys-site-scope__toggle {
+    border: 0;
+    background: transparent;
+    color: #9aa6b2;
+    font-size: 13px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.gtsys-site-scope__toggle:hover {
+    background: #f2f6fb;
+    color: #1677ff;
+}
+
+/* 折叠态：宽度收到 44px，只留展开按钮 + 当前站点首字徽标 */
+.gtsys-site-scope.is-collapsed {
+    flex: 0 0 44px;
+    padding: 10px 4px;
+}
+
+.gtsys-site-scope.is-collapsed .gtsys-site-scope__head {
+    justify-content: center;
+    margin: 0 0 8px;
+}
+
+.gtsys-site-scope.is-collapsed .gtsys-site-scope__title {
+    display: none;
+}
+
+.gtsys-site-scope__badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: #e8f3ff;
+    color: #1677ff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: default;
+}
+
+.gtsys-site-scope__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.gtsys-site-scope__item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    padding: 7px 8px;
+    border-radius: 3px;
+    font-size: 13px;
+    line-height: 1.3;
+    color: #4b5563;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color .12s ease;
+}
+
+.gtsys-site-scope__item:hover {
+    background: #f2f6fb;
+}
+
+.gtsys-site-scope__item.is-active {
+    background: #e8f3ff;
+    color: #1677ff;
+    font-weight: 600;
+}
+
+/* 「全部站点」与具体站点之间的分隔 */
+.gtsys-site-scope__sep {
+    height: 1px;
+    margin: 6px 4px;
+    background: #eef1f5;
+}
+
+/* 空态 / 加载中 */
+.gtsys-site-scope__hint {
+    padding: 4px 6px;
+    font-size: 12px;
+    color: #a0aab6;
+}
+
+/* 站点条启用时，搜索栏里的「站点」控件让位（左条已承担该筛选项；见 js::hideFormSiteField） */
+.gtsys-site-scope-hidden {
+    display: none !important;
+}
+
+@media (max-width: 767px) {
+    .wrapper-content.gtsys-scope-host {
+        display: block;
+    }
+
+    .gtsys-site-scope {
+        display: none;
+    }
+}

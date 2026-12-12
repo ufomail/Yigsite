@@ -1,0 +1,396 @@
+{extend name='common/_container'}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <!-- ======= 目标菜单选择（独立菜单入口无 menu_id 时显示） ======= -->
+        <div id="expMenuPick" class="form-horizontal" style="display:none;margin-bottom:10px">
+            <div class="form-group">
+                <label class="col-sm-2 control-label">目标菜单：</label>
+                <div class="col-sm-6">
+                    <select id="expMenuSel" class="form-control"></select>
+                </div>
+                <div class="col-sm-4">
+                    <button type="button" class="btn btn-primary" id="expMenuGo"><i class="fa fa-check"></i> 进入管理</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" style="margin-bottom:10px">
+            <div class="col-sm-4">
+                <button type="button" class="btn btn-primary" id="expTplAdd"><i class="fa fa-plus"></i> 新建模板</button>
+            </div>
+            <div class="col-sm-8 text-right">
+                <span class="help-block" style="display:inline">
+                    <i class="fa fa-info-circle"></i> 模板为菜单级：选列 + 格式（csv/xlsx），导出按钮下拉选择
+                </span>
+            </div>
+        </div>
+
+        <!-- ======= 模板列表 ======= -->
+        <table class="table table-bordered table-hover" id="expTplTable">
+            <thead>
+            <tr>
+                <th style="width:60px">ID</th>
+                <th>模板名</th>
+                <th style="width:70px">类型</th>
+                <th style="width:80px">格式</th>
+                <th style="width:120px">导出列/占位</th>
+                <th style="width:80px">状态</th>
+                <th style="width:220px">操作</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <!-- ======= 新建/编辑表单 ======= -->
+        <div id="expTplForm" style="display:none">
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">模板类型：</label>
+                    <div class="col-sm-6">
+                        <label class="radio-inline"><input type="radio" name="expTplType" value="config" checked> 勾选列（选择字段+格式）</label>
+                        <label class="radio-inline"><input type="radio" name="expTplType" value="file"> 上传模板文件（带格式 Excel + 占位符）</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">模板名：</label>
+                    <div class="col-sm-6">
+                        <input type="text" id="expTplName" class="form-control" placeholder="如：客户通讯录导出">
+                    </div>
+                </div>
+
+                <!-- 勾选式：格式 + 列 -->
+                <div id="expConfigForm">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">导出格式：</label>
+                        <div class="col-sm-6">
+                            <select id="expTplFormat" class="form-control">
+                                <option value="csv">CSV（Excel 直接打开）</option>
+                                <option value="xlsx">XLSX（Excel 工作簿）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">导出列：</label>
+                        <div class="col-sm-10">
+                            <div id="expTplFields" class="checkbox-inline-wrap"></div>
+                            <span class="help-block">勾选需要导出的字段，顺序按菜单字段排序。</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 上传文件式：上传+解析+预览 -->
+                <div id="expFileForm" style="display:none">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">模板文件：</label>
+                        <div class="col-sm-6">
+                            <!-- 上传控件由运行时层 gtsys-file-drop.js 增强成「拖拽区 + 文件卡片」
+                                 （渐进增强：选中的文件会写回 input.files 并派发 change，故下方的解析逻辑无需改动） -->
+                            <input type="file" id="expTplFile" class="form-control" accept=".xlsx" data-file-drop
+                                   data-hint="模板文件仅支持 .xlsx；占位符写法见下方说明">
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="button" class="btn btn-info" id="expFileParse"><i class="fa fa-cog"></i> 解析模板</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">解析结果：</label>
+                        <div class="col-sm-10">
+                            <div id="expFileResult" class="help-block" style="margin-top:6px">
+                                上传后点击「解析模板」。占位符：<code>{字段标识}</code>（如 <code>{name}</code>），
+                                列表循环区用 <code>{#rows}</code> ... <code>{/rows}</code> 包住数据行。
+                            </div>
+                            <input type="hidden" id="expTplFileTpl" name="template_file">
+                            <input type="hidden" id="expTplMeta" name="template_meta">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">备注：</label>
+                    <div class="col-sm-6">
+                        <input type="text" id="expTplRemark" class="form-control" placeholder="可选">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">状态：</label>
+                    <div class="col-sm-6">
+                        <label class="checkbox-inline"><input type="checkbox" id="expTplStatus" checked> 启用（出现在导出下拉中）</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-2 col-sm-10">
+                        <button type="button" class="btn btn-primary" id="expTplSave"><i class="fa fa-check"></i> 保存模板</button>
+                        <button type="button" class="btn btn-default" id="expTplCancel"><i class="fa fa-arrow-left"></i> 返回列表</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+/* 导出模板管理页（菜单级，目标菜单由入口控制器 assign 为 exportMenuId）
+ * 依赖 base\ExportService + app\*\controller\Export 公共 API。
+ * ⚠ 目标菜单是 ULID，全程按**字符串**处理 —— 任何 parseInt/(int)/> 0 都会把它截成 1
+ *   （知识库 §64 变体④⑤），历史上正是这里让"模板列表 + 字段池"双双加载不出来。
+ */
+var MENU_ID = '{$exportMenuId|default=0}';
+// 归一"未指定"：控制器传空串（历史版本传整数 0）——统一成空串，
+// 供下面 `if (MENU_ID && MENU_ID !== '0')` 判空（'0' 在 JS 里是 truthy）。
+if (MENU_ID === '0') { MENU_ID = ''; }
+var __expFields = [];
+var __editingId = 0;
+
+function expErr(msg) { Feng.error(msg || '操作失败'); }
+
+/* 模板列表渲染 */
+function loadTemplates() {
+    if (!MENU_ID) { expErr('缺少菜单参数'); return; }
+    $.getJSON(Feng.ctxPath + '/Export/templates?src_menu_id=' + MENU_ID, function (res) {
+        if (!res || res.status !== '00') { expErr(res && res.msg); return; }
+        var rows = [];
+        var list = res.data || [];
+        if (!list.length) {
+            rows.push('<tr><td colspan="6" class="text-center text-muted">暂无模板，点击左上角「新建模板」创建</td></tr>');
+        }
+        for (var i = 0; i < list.length; i++) {
+            var t = list[i];
+            var typeLabel = (t.template_type === 'file')
+                ? '<span class="label label-primary">文件</span>'
+                : '<span class="label label-default">勾选</span>';
+            var countLabel = (t.template_type === 'file')
+                ? ((t.placeholder_count || 0) + ' 占位')
+                : ((t.column_count || 0) + ' 列');
+            rows.push('<tr>'
+                + '<td>' + t.id + '</td>'
+                + '<td>' + $('<span>').text(t.name).html() + '</td>'
+                + '<td>' + typeLabel + '</td>'
+                + '<td>' + (t.format || 'csv').toUpperCase() + '</td>'
+                + '<td>' + countLabel + '</td>'
+                + '<td><span class="label label-success">启用</span></td>'
+                + '<td>'
+                +   '<button type="button" class="btn btn-xs btn-info exp-tpl-edit" data-id="' + t.id + '">编辑</button> '
+                +   '<button type="button" class="btn btn-xs btn-danger exp-tpl-del" data-id="' + t.id + '">删除</button>'
+                + '</td>'
+                + '</tr>');
+        }
+        $('#expTplTable tbody').html(rows.join(''));
+        bindTplActions();
+    });
+}
+
+/* 可导出字段池（勾选列） */
+function loadFields(selected) {
+    if (!MENU_ID) return;
+    $.getJSON(Feng.ctxPath + '/Export/fields?src_menu_id=' + MENU_ID, function (res) {
+        if (!res || res.status !== '00') { expErr(res && res.msg); return; }
+        __expFields = res.data || [];
+        var sel = selected || {};
+        var html = [];
+        for (var i = 0; i < __expFields.length; i++) {
+            var f = __expFields[i];
+            html.push('<label class="checkbox-inline" style="min-width:140px">'
+                + '<input type="checkbox" class="exp-field-cb" value="' + f.field + '"'
+                + (sel[f.field] ? ' checked' : '') + '> '
+                + $('<span>').text(f.name).html()
+                + '</label>');
+        }
+        $('#expTplFields').html(html.join(''));
+    });
+}
+
+function bindTplActions() {
+    $('#expTplTable').off('click', '.exp-tpl-edit').on('click', '.exp-tpl-edit', function () {
+        openEdit($(this).data('id'));
+    });
+    $('#expTplTable').off('click', '.exp-tpl-del').on('click', '.exp-tpl-del', function () {
+        var id = $(this).data('id');
+        layer.confirm('确认删除该导出模板？', { icon: 3 }, function (idx) {
+            layer.close(idx);
+            $.post(Feng.ctxPath + '/Export/delete', { id: id }, function (res) {
+                if (!res || res.status !== '00') { expErr(res && res.msg); return; }
+                Feng.success('删除成功');
+            }, 'json');
+        });
+    });
+}
+
+/* 目标菜单选择（独立菜单入口无 src_menu_id 时）：加载可导出菜单下拉，选中后进入管理 */
+function loadMenuPick() {
+    $('#expMenuPick').show();
+    $.getJSON(Feng.ctxPath + '/Export/menus', function (res) {
+        if (!res || res.status !== '00') { expErr(res && res.msg); return; }
+        var list = res.data || [];
+        if (!list.length) {
+            $('#expMenuSel').html('<option value="0">（无可用导出菜单）</option>');
+            return;
+        }
+        var opts = [];
+        for (var i = 0; i < list.length; i++) {
+            opts.push('<option value="' + list[i].menu_id + '">' + $('<span>').text(list[i].title).html() + '</option>');
+        }
+        $('#expMenuSel').html(opts.join(''));
+    });
+}
+$('#expMenuGo').on('click', function () {
+    // ULID 不能 parseInt（§64 变体⑤）：'01M38…' 会被截成 1
+    var m = $('#expMenuSel').val() || '';
+    if (!m || m === '0') { Feng.info('请选择目标菜单'); return; }
+    MENU_ID = m;
+    $('#expMenuPick').hide();
+    loadTemplates();
+});
+
+/* 初始化：带 src_menu_id 直接加载模板；无该参数（独立菜单入口）先选目标菜单 */
+if (MENU_ID && MENU_ID !== '0') {
+    loadTemplates();
+} else {
+    loadMenuPick();
+}
+
+/* 模板类型切换：config=勾选式 / file=上传文件式 */
+function switchTplType(type) {
+    $('input[name="expTplType"][value="' + (type === 'file' ? 'file' : 'config') + '"]').prop('checked', true);
+    $('#expConfigForm').toggle(type !== 'file');
+    $('#expFileForm').toggle(type === 'file');
+}
+
+/* 打开编辑：加载模板明细（含列快照/文件信息回填） */
+function openEdit(id) {
+    __editingId = id;
+    $.getJSON(Feng.ctxPath + '/Export/templates?src_menu_id=' + MENU_ID, function (res) {
+        var list = (res && res.data) || [];
+        var t = null;
+        for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(id)) { t = list[i]; break; } }
+        if (!t) { expErr('模板不存在'); return; }
+        $('#expTplName').val(t.name || '');
+        $('#expTplFormat').val(t.format || 'csv');
+        $('#expTplRemark').val(t.remark || '');
+        $('#expTplStatus').prop('checked', t.status !== 0);
+        if (t.template_type === 'file') {
+            // 文件式：清空文件字段，提示重新上传（或保持原模板文件，仅改名/备注可保存）
+            $('#expTplFileTpl').val(t.template_file || '');
+            $('#expTplMeta').val(t.template_meta || '');
+            $('#expFileResult').html('当前为文件式模板（占位 ' + (t.placeholder_count || 0) + ' 处）。如需更换模板文件，请重新上传并解析。');
+        } else {
+            $('#expTplFileTpl').val('');
+            $('#expTplMeta').val('');
+            loadFields(t.columns || {});
+        }
+        switchTplType(t.template_type);
+        showForm(true);
+    });
+}
+
+/* 新建：空表单 + 默认勾选式 */
+function openAdd() {
+    __editingId = 0;
+    $('#expTplName').val('');
+    $('#expTplFormat').val('csv');
+    $('#expTplRemark').val('');
+    $('#expTplStatus').prop('checked', true);
+    $('#expTplFileTpl').val('');
+    $('#expTplMeta').val('');
+    $('#expFileResult').html('上传后点击「解析模板」。占位符：<code>{字段标识}</code>（如 <code>{name}</code>），列表循环区用 <code>{#rows}</code> ... <code>{/rows}</code> 包住数据行。');
+    loadFields(null);
+    switchTplType('config');
+    showForm(true);
+}
+
+function showForm(show) {
+    $('#expTplTable').toggle(!show);
+    $('#expTplAdd').toggle(!show);
+    $('#expTplForm').toggle(show);
+}
+
+$('#expTplAdd').on('click', function () { openAdd(); });
+$('#expTplCancel').on('click', function () { showForm(false); loadTemplates(); });
+$('input[name="expTplType"]').on('change', function () { switchTplType($(this).val()); });
+
+/* 上传并解析模板文件（file 型） */
+$('#expFileParse').on('click', function () {
+    if (!MENU_ID) { expErr('缺少菜单参数'); return; }
+    var file = $('#expTplFile')[0].files && $('#expTplFile')[0].files[0];
+    if (!file) { Feng.info('请先选择模板文件'); return; }
+    if (file.name.split('.').pop().toLowerCase() !== 'xlsx') { Feng.info('模板文件仅支持 .xlsx 格式'); return; }
+    var fd = new FormData();
+    fd.append('template_file', file);
+    fd.append('menu_id', MENU_ID);
+    $('#expFileParse').prop('disabled', true).text('解析中…');
+    $.ajax({
+        url: Feng.ctxPath + '/Export/parseFile',
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function (res) {
+            $('#expFileParse').prop('disabled', false).text('解析模板');
+            if (!res || res.status !== '00') { expErr(res && res.msg); return; }
+            $('#expTplFileTpl').val(res.data.template_file);
+            $('#expTplMeta').val(res.data.template_meta);
+            var meta = res.data.meta || {};
+            var phCount = (meta.placeholders || []).length;
+            var loopCount = (meta.loops || []).length;
+            var html = '<span class="text-success">解析成功：单条占位 ' + phCount + ' 处，列表循环区 ' + loopCount + ' 个。</span>';
+            if (loopCount) {
+                html += '<br><small>循环区起始行/列：';
+                for (var i = 0; i < meta.loops.length; i++) {
+                    html += '第 ' + meta.loops[i].start_row + '~' + meta.loops[i].end_row + ' 行（' + Object.keys(meta.loops[i].cols).length + ' 列）';
+                    if (i < loopCount - 1) { html += '；'; }
+                }
+                html += '</small>';
+            }
+            $('#expFileResult').html(html);
+        },
+        error: function () { $('#expFileParse').prop('disabled', false).text('解析模板'); expErr('解析请求失败'); }
+    });
+});
+
+/* 保存：按模板类型提交（config=勾选列 / file=上传文件） */
+$('#expTplSave').on('click', function () {
+    if (!MENU_ID) { expErr('缺少菜单参数'); return; }
+    var name = $.trim($('#expTplName').val());
+    if (!name) { Feng.info('请填写模板名'); return; }
+    var tplType = $('input[name="expTplType"]:checked').val() || 'config';
+    var post = {
+        menu_id: MENU_ID,
+        id: __editingId,
+        name: name,
+        format: $('#expTplFormat').val(),
+        remark: $('#expTplRemark').val(),
+        status: $('#expTplStatus').is(':checked') ? 1 : 0,
+        template_type: tplType
+    };
+    if (tplType === 'file') {
+        var tplFile = $('#expTplFileTpl').val();
+        var tplMeta = $('#expTplMeta').val();
+        if (!tplFile || !tplMeta) { Feng.info('请先上传并解析模板文件'); return; }
+        post.template_file = tplFile;
+        post.template_meta = tplMeta;
+    } else {
+        var columns = {};
+        var any = false;
+        $('#expTplFields .exp-field-cb:checked').each(function () {
+            var field = $(this).val();
+            for (var i = 0; i < __expFields.length; i++) {
+                if (__expFields[i].field === field) { columns[field] = __expFields[i].name; break; }
+            }
+            any = true;
+        });
+        if (!any) { Feng.info('请至少勾选一列'); return; }
+        post.columns = JSON.stringify(columns);
+    }
+    $.post(Feng.ctxPath + '/Export/save', post, function (res) {
+        if (!res || res.status !== '00') { expErr(res && res.msg); return; }
+        Feng.success('保存成功');
+        showForm(false);
+        loadTemplates();
+    }, 'json');
+});
+
+loadTemplates();
+</script>
+{/block}

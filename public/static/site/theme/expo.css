@@ -1,0 +1,15 @@
+/* 主题包：expo（展会营销）—— 科技蓝 */
+:root {
+    /* 主按钮配色：按 WCAG 4.5:1 算好（历史主题为手写 CSS，单独注入） */
+    --color-btn-bg: #1f6feb;
+    --color-btn-bg-strong: #1450b8;
+    --color-btn-ink: #ffffff;
+    --color-focus: #1f6feb;
+
+    --color-brand: #1f6feb;
+    --color-brand-strong: #1450b8;
+    --color-bg-soft: #f2f6fd;
+    --color-bg: #ffffff;
+    --color-text: #1a2233;
+    --color-text-muted: #5b6b80;
+}

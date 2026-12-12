@@ -1,0 +1,115 @@
+{extend name="common/_container"}
+{block name="title"}角色管理{/block}
+{block name="content"}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <!-- 搜索栏 — ViewGenerator 生成搜索字段 HTML，搜索/重置按钮在骨架中固定；
+                     无搜索字段时 ViewGenerator 注入可见性标记 false，整块隐藏，避免孤立搜索/重置按钮。
+                     注意：本注释内严禁书写花括号美元形式的占位符文本，否则 gen 时会被代入值
+                     （tabform 骨架曾因注释泄漏占位符造成双份渲染事故） -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">  
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">分组名称</button>
+        </div>
+        <input type="text" class="form-control" id="name"
+               placeholder="分组名称" data-search-field>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">状态 1正常 0禁用</button>
+        </div>
+        <select class="form-control" id="status" data-search-field>
+            <option value="">全部</option>
+                                    <option value="1">启用</option>
+                    <option value="0">禁用</option>
+                </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">数据范围</button>
+        </div>
+        <select class="form-control" id="data_scope" data-search-field>
+            <option value="">全部</option>
+                                    <option value="0">全部</option>
+                    <option value="4">本平台</option>
+                    <option value="3">本租户</option>
+                    <option value="1">本角色</option>
+                    <option value="2">本人</option>
+                </select>
+    </div>
+</div>
+
+
+                    <div class="col-md-2 col-sm-3">               
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('RoleTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'RoleTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>   
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 工具栏按钮 — ViewGenerator 生成工具栏按钮 HTML -->
+                        <div class="btn-group-sm" id="RoleTableToolbar" role="group">
+                        <button type="button" class="btn btn-primary" data-action="add" data-url="Role/add?src_menu_id=01M8P1WK3J74V7R71SHG389TJW" data-title="添加" data-check="0" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WK3J74V7R71SHG389TJW">
+    <i class="fa fa-plus"></i> 添加
+</button>
+<button type="button" class="btn btn-default" data-action="edit" data-url="Role/update?src_menu_id=01M8P1WK3J74V7R71SHG389TJW" data-title="修改" data-check="1" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WK3J74V7R71SHG389TJW">
+    <i class="fa fa-pencil"></i> 修改
+</button>
+<button type="button" class="btn btn-danger" data-action="soft_delete" data-url="Role/delete?src_menu_id=01M8P1WK3J74V7R71SHG389TJW" data-title="删除" data-check="2" data-confirm="确定删除选中的记录吗？" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WK3J74V7R71SHG389TJW">
+    <i class="fa fa-trash-o"></i> 删除
+</button>
+<button type="button" class="btn btn-default" data-action="recycle" data-url="Role/recycle?src_menu_id=01M8P1WK3J74V7R71SHG389TJW" data-title="回收站" data-check="2" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WK3J74V7R71SHG389TJW">
+    <i class="fa fa-recycle"></i> 回收站
+</button>
+
+                        </div>
+
+                        <!-- 数据表格 — 列定义由 ViewGenerator 生成时内联 -->
+                        <table id="RoleTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-url="Role/index?app_id={:input('get.app_id')}"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order=""
+                               data-toolbar="#RoleTableToolbar"
+                               data-pk-id="role_id"
+                               data-menu-id="01M8P1WK3J74V7R71SHG389TJW"
+                               data-view-name="index"
+                               data-columns='[{"field":"selectItem","checkbox":true,"switchable":false},{"field":"role_id","title":"编号","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.ulid","formatUrl":"Role\/updateField","formatField":"role_id","formatPk":"role_id","width":"128px","fieldsetId":"01M38Z3MY3V1QGY4Z1A0MEK8N7","isLang":0},{"field":"name","title":"分组名称","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"Role\/updateField","formatField":"name","formatPk":"role_id","width":"172px","fieldsetId":"01M38Z3MY4X0ZRF3BEQWK9RDHP","isLang":0},{"field":"status","title":"状态 1正常 0禁用","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"启用","0":"禁用"},"formatCss":{"1":"#28a745"},"formatter":"gtsys.formatter.badge","formatUrl":"Role\/updateField","formatField":"status","formatPk":"role_id","width":"134px","fieldsetId":"01M38Z3MY54KGF5DF89H80474A","isLang":0},{"field":"data_scope","title":"数据范围","align":"center","valign":"middle","sortable":true,"formatMap":{"0":"全部","4":"本平台","3":"本租户","1":"本角色","2":"本人"},"formatter":"gtsys.formatter.select","formatUrl":"Role\/updateField","formatField":"data_scope","formatPk":"role_id","editable":true,"width":"80px","fieldsetId":"01M38Z3N3WAHPAB63JZ8Q3KQ8Q","isLang":0},{"title":"操作","field":"_actions","align":"left","formatter":"gtsys.formatter.actions","formatPk":"role_id","actions":[{"id":"01M8P1WK40H0DW2AHNZEMTTZ0T","name":"修改","typename":"edit","url":"Role\/update?src_menu_id=01M8P1WK3J74V7R71SHG389TJW","param":"id","confirm":"","css":"btn-default","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WK3J74V7R71SHG389TJW"},{"id":"01M8P1WK416S5WY9AS6563EXXA","name":"删除","typename":"soft_delete","url":"Role\/delete?src_menu_id=01M8P1WK3J74V7R71SHG389TJW","param":"id","confirm":"确定删除选中的记录吗？","css":"btn-danger btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WK3J74V7R71SHG389TJW"},{"id":"01M8P1WK9N2SHHEXP06MAYEZC1","name":"权限分配","typename":"redirect","url":"Auth\/index?role_id={pk}&src_menu_id=01M8P1WK3J74V7R71SHG389TJW","param":"id","confirm":"","css":"btn-default","style":"","tooltip":"为本角色勾选可访问的菜单与按钮节点","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WK3J74V7R71SHG389TJW"}],"width":"186px"}]'>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+
+<script>
+    $(function () {
+        gtsys.initTable($('#RoleTable'));
+    });
+</script>
+{/block}

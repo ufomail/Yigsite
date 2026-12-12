@@ -1,0 +1,28 @@
+{/* 滚动叙事（2026-12-01）：左文案 position:sticky 钉住，右侧节点随滚动推进；节点进入视口中部时点亮（view() timeline，纯 CSS，不支持则静态）。 */}
+<section class="site-section">
+    <div class="site-container">
+        <div class="site-story{if condition="!empty($props['side']) and $props['side'] eq 'right'"} site-story--right{/if}">
+            <div class="site-story__aside">
+                {if condition="!empty($props['eyebrow'])"}
+                <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+                {/if}
+                <h2 class="site-story__title">{$props['title']|default=''}</h2>
+                {if condition="!empty($props['subtitle'])"}
+                <p class="site-story__subtitle">{$props['subtitle']}</p>
+                {/if}
+                {if condition="!empty($props['cta']['text'])"}
+                <a class="site-btn site-btn--{$props['cta']['style']|default='primary'}" href="{$props['cta']['url']|default='#'}">{$props['cta']['text']}</a>
+                {/if}
+            </div>
+            <ol class="site-story__steps">
+                {volist name="props.items" id="item"}
+                <li class="site-story__step">
+                    <span class="site-story__no">{if condition="!empty($item['step'])"}{$item['step']}{else /}{$key + 1}{/if}</span>
+                    <h3 class="site-story__step-title">{$item['title']|default=''}</h3>
+                    <p class="site-story__desc">{$item['desc']|default=''}</p>
+                </li>
+                {/volist}
+            </ol>
+        </div>
+    </div>
+</section>

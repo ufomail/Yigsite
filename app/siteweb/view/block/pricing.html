@@ -1,0 +1,30 @@
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='价格方案'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-grid site-grid--{$props['columns']|default='3'}">
+            {volist name="props.plans" id="plan"}
+            <div class="site-card site-price{if condition="!empty($plan['highlight'])"} site-price--highlight{/if}">
+                {if condition="!empty($plan['badge'])"}
+                <span class="site-price__badge">{$plan['badge']}</span>
+                {/if}
+                <h3 class="site-card__title">{$plan['name']|default=''}</h3>
+                <div class="site-price__amount">{$plan['price']|default=''}</div>
+                <ul class="site-list">
+                    {volist name="plan.features" id="f"}
+                    <li>{$f}</li>
+                    {/volist}
+                </ul>
+                {if condition="!empty($plan['button'])"}
+                <a class="site-btn site-btn--{$plan['button']['style']|default='primary'}" href="{$plan['button']['url']|default='#'}">{$plan['button']['text']|default='咨询'}</a>
+                {/if}
+            </div>
+            {/volist}
+        </div>
+    </div>
+</section>

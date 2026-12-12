@@ -1,0 +1,25 @@
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='快捷入口'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-quicklinks site-quicklinks--{$props['columns']|default='4'}">
+            {volist name="props.items" id="item"}
+            <a class="site-quicklink" href="{$item['link']|default='#'}">
+                {if condition="!empty($item['icon'])"}
+                <span class="site-quicklink__icon" aria-hidden="true">{$item['icon']}</span>
+                {/if}
+                <span class="site-quicklink__title">{$item['title']|default=''}</span>
+                {if condition="!empty($item['desc'])"}
+                <span class="site-quicklink__desc">{$item['desc']}</span>
+                {/if}
+                <span class="site-quicklink__arrow" aria-hidden="true">→</span>
+            </a>
+            {/volist}
+        </div>
+    </div>
+</section>

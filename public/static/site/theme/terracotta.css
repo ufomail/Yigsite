@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：陶土家居（terracotta）
+   设计参考：家居 / 软装 / 手作
+   用法：cd_site.theme_code = 'terracotta'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #b5603f;
+    --color-brand-strong: #8f452a;
+    --color-brand-soft: #faece5;
+    --color-text: #211611;
+    --color-text-muted: #75604f;
+    --color-bg: #fffdfb;
+    --color-bg-soft: #f9f2ed;
+    --color-border: #ecdcd2;
+    --color-footer-bg: #1b120e;
+    --color-footer-text: #d6c2b5;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #ac5b3c;
+    --color-btn-bg-strong: #8f452a;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #b5603f;
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

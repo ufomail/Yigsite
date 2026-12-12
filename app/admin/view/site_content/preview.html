@@ -1,0 +1,34 @@
+{extend name="common/_container"}
+{block name="title"}内容管理{/block}
+{block name="content"}
+<!-- 确认型骨架（view_template=confirm，2026-10-11）：
+     最小闭环 = 标题 + 说明（动作 note）+ 可选备注 + 确认/取消。
+     说明文字来自 cd_action.note（为空则整段无输出），不需要额外字段与共享件。 -->
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <div class="form-horizontal layui-form" id="SiteContentInfoForm" data-gtsys-form data-url="SiteContent/preview">
+            <!-- 动作说明：cd_action.note 非空时注入一段 alert（空则无输出） -->
+            
+            <div class="form-group">
+                <label class="col-sm-3 control-label">备注</label>
+                <div class="col-sm-9">
+                    <!-- ⚠ 提交取值按 `data-field`（gtsys.collectFormData 的契约），只写 name 收不到 -->
+                    <textarea class="form-control" name="remark" data-field="remark" rows="3"
+                              placeholder="可选：填写本次操作的说明，会随请求一起提交"></textarea>
+                </div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="form-group">
+                <div class="col-sm-offset-3 col-sm-9">
+                    <button type="button" class="btn btn-primary" data-gtsys-submit data-form-id="SiteContentInfoForm">
+                        <i class="fa fa-check"></i>&nbsp;确认执行
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}

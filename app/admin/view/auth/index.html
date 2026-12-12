@@ -1,0 +1,191 @@
+<!--@gen:protected-->
+{extend name='common/_container'} {block name="content"}
+<div class="row">
+	<div class="col-sm-12">
+		<div class="ibox float-e-margins">
+			<div class="ibox-title">
+				<h5>权限分配{notempty name='role'} —— {$role.name}{/notempty}</h5>
+			</div>
+			<div class="ibox-content">
+				{empty name='role'}
+					<div class="alert alert-warning">
+						{if condition="$foreign"}
+							<i class="fa fa-info-circle"></i> 该角色不属于当前应用，请在它所属应用的「角色管理」中分配权限。
+						{else /}
+							<i class="fa fa-exclamation-triangle"></i> 角色不存在（role_id={$roleId}），请从「角色管理」列表的「权限分配」按钮进入。
+						{/if}
+					</div>
+				{else /}
+					{if condition="$isSuper"}
+						<div class="alert alert-info">
+							<i class="fa fa-shield"></i> 超级管理员角色拥有**全部权限**，无需分配；以下节点为<b>只读展示</b>（勾选不会落库）。
+						</div>
+					{/if}
+					{if condition="$crossApp"}
+						<div class="alert alert-warning">
+							<i class="fa fa-exchange"></i> 跨应用授权：当前角色属于应用 <b>{$scopeApp}</b>，
+							下方列出的是<b>该应用</b>的节点；保存后授权写入该应用（不影响本应用权限）。
+						</div>
+					{/if}
+
+					<!-- 工具栏（吸顶）：搜索 / 批量 / 计数 / 保存（只读态不显示保存） -->
+					<div id="authToolbar" style="position:sticky;top:0;z-index:5;background:#fff;
+					     padding:8px 0 10px;border-bottom:1px solid #e7eaec;margin-bottom:10px;">
+						<div class="row">
+							<div class="col-sm-4">
+								<div class="input-group input-group-sm">
+									<span class="input-group-addon"><i class="fa fa-search"></i></span>
+									<input type="text" class="form-control" id="authSearch"
+									       placeholder="搜索菜单名 / 节点串（如 system.user/index）" autocomplete="off">
+									<span class="input-group-btn">
+										<button class="btn btn-default" type="button" id="authSearchClear">清除</button>
+									</span>
+								</div>
+							</div>
+							<div class="col-sm-8 text-right">
+								<span class="label label-default" id="authCount" style="margin-right:8px;">已选 0 / 0</span>
+								<button type="button" id="check-all" class="btn btn-sm btn-primary"><i class="fa fa-check-square-o"></i>&nbsp;全选</button>
+								<button type="button" id="uncheck-all" class="btn btn-sm btn-success"><i class="fa fa-square-o"></i>&nbsp;取消全选</button>
+								<button type="button" id="expand-all" class="btn btn-sm btn-warning"><i class="fa fa-plus-square-o"></i>&nbsp;展开</button>
+								<button type="button" id="collapse-all" class="btn btn-sm btn-danger"><i class="fa fa-minus-square-o"></i>&nbsp;收起</button>
+								{if condition="!$isSuper"}
+								<button type="button" class="btn btn-sm btn-info" id="authReset"><i class="fa fa-repeat"></i>&nbsp;重置</button>
+								<button type="button" class="btn btn-sm btn-primary" id="authSave"><i class="fa fa-check"></i>&nbsp;保存授权</button>
+								{/if}
+							</div>
+						</div>
+					</div>
+
+					<div id="authTree" style="min-height:320px;"></div>
+
+					<div class="hr-line-dashed"></div>
+					<span class="help-block" style="margin-top:8px;">
+						<i class="fa fa-info-circle"></i> 节点格式为 <code>应用/控制器/方法</code>（鼠标悬停可见），与后端权限校验同源；
+						未勾选的节点该角色无法访问（超级管理员不受限）。
+						{if condition="!$isSuper"}<br>勾选父级不会强制勾选全部子级，但父级状态跟随子级；改动后请点「保存授权」。{/if}
+					</span>
+				{/empty}
+			</div>
+		</div>
+	</div>
+</div>
+
+<link rel="stylesheet" href="__PUBLIC__/admin/js/plugins/jstree/themes/default/style.min.css" />
+<script src="__PUBLIC__/admin/js/plugins/jstree/jstree.min.js"></script>
+<script>
+// 角色 ID / 权限树数据 / 只读态由 Auth 控制器注入
+// 主键可为 int 自增或 CHAR(26) ULID（2026-09-26）：**不得 (int) 强转** —— ULID 会被截成 1
+// → 下方 ajax.set('role_id', ROLE_ID) 提交错角色，保存授权恒报"角色不存在"。
+// json_encode 保证输出为合法 JS 字符串字面量（ULID 是 ASCII，无转义副作用）。
+var ROLE_ID   = <?= json_encode((string) $roleId) ?>;
+var IS_SUPER  = <?= !empty($isSuper) ? 'true' : 'false' ?>;
+var TREE_DATA = {$treeJson};
+
+$(function () {
+	// 提示态（角色不存在 / 跨应用）无树容器，直接返回
+	if (!$('#authTree').length) {
+		return;
+	}
+
+	var dirty = false;   // 未保存变更标记（离开页面时提示）
+
+	$('#authTree').jstree({
+		plugins: ['checkbox', 'search', 'wholerow'],
+		'checkbox': {
+			'keep_selected_style': false,
+			// three_state=false + cascade：勾父级不强制勾全部子级，但父级状态跟随子级
+			'three_state': false,
+			'cascade': 'down+up'
+		},
+		// 搜索：默认只按可见文案匹配，这里加上 a_attr 里的节点串（如 admin/system.user/index）
+		'search': {
+			'show_only_matches': true,
+			'search_callback': function (needle, node) {
+				var text = String(node.text || '').toLowerCase();
+				var path = String((node.a_attr && (node.a_attr['data-node'] || node.a_attr.title)) || '').toLowerCase();
+				return text.indexOf(needle) !== -1 || path.indexOf(needle) !== -1;
+			}
+		},
+		'core': { 'data': TREE_DATA }
+	});
+
+	var inst = $('#authTree').jstree(true);
+
+	/** 统计已选/总数（勾选状态变化与初始化时刷新） */
+	function refreshCount() {
+		var total = 0, checked = 0;
+		inst.get_json('#', { flat: true }).forEach(function (n) {
+			total++;
+			if (n.state && n.state.selected) { checked++; }
+		});
+		$('#authCount').text('已选 ' + checked + ' / ' + total + ' 个节点');
+	}
+
+	// 只读态（超管）：全选展示 + 禁用勾选（jstree checkbox 插件下 disable_node 即禁用勾选）
+	$('#authTree').on('ready.jstree', function () {
+		if (IS_SUPER) {
+			inst.check_all();
+			inst.get_json('#', { flat: true }).forEach(function (n) { inst.disable_node(n.id); });
+			$('#check-all, #uncheck-all').prop('disabled', true);
+		}
+		refreshCount();
+	});
+
+	// 勾选变化：刷新计数 + 标记脏（只读态不标记）
+	$('#authTree').on('changed.jstree', function () {
+		if (!IS_SUPER) { dirty = true; }
+		refreshCount();
+	});
+
+	// —— 搜索（输入防抖 250ms；空串 = 清除过滤） ——
+	var searchTimer = false;
+	$('#authSearch').on('keyup', function () {
+		var v = $(this).val();
+		if (searchTimer) { clearTimeout(searchTimer); }
+		searchTimer = setTimeout(function () { inst.search(v); }, 250);
+	});
+	$('#authSearchClear').on('click', function () { $('#authSearch').val(''); inst.search(''); });
+
+	// —— 批量操作 ——
+	$('#check-all').on('click', function () { inst.check_all(); });
+	$('#uncheck-all').on('click', function () { inst.uncheck_all(); });
+	$('#expand-all').on('click', function () { inst.open_all(); });
+	$('#collapse-all').on('click', function () { inst.close_all(); });
+
+	// 重置：放弃未保存的勾选，恢复上次保存的状态（整页重载，最稳且与初始渲染同源）
+	$('#authReset').on('click', function () {
+		if (!dirty) { Feng.info('当前没有未保存的变更'); return; }
+		Feng.confirm('放弃未保存的勾选变更并重新载入？', function () { window.location.reload(); });
+	});
+
+	// 保存：收集"实际被勾选"的节点（旧实现按 .jstree-clicked 收集的是"被点击"而非"被勾选"）
+	$('#authSave').on('click', function () {
+		var nodes = [];
+		inst.get_json('#', { flat: true }).forEach(function (n) {
+			if (n.state && n.state.selected) { nodes.push(n.id); }
+		});
+
+		var ajax = new $ax(Feng.ctxPath + '/Auth/save', function (data) {
+			if ('00' === data.status) {
+				dirty = false;
+				Feng.success(data.msg);
+			} else {
+				Feng.error(data.msg);
+			}
+		}, function (data) {
+			Feng.error('保存失败！' + (data.responseJSON ? data.responseJSON.msg : ''));
+		});
+		ajax.set('role_id', ROLE_ID);
+		ajax.set('nodes', nodes);
+		ajax.start();
+	});
+
+	// 离开提示：有未保存变更时拦截关闭/刷新（保存成功后 dirty 已清零，不再拦截）
+	$(window).on('beforeunload', function () {
+		if (dirty) {
+			return '有未保存的授权变更，确定离开吗？';
+		}
+	});
+});
+</script>
+{/block}

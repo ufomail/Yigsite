@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>主题包预览 · {$siteName}</title>
+    <style>
+        /* 预览墙自身的样式：刻意不用站点 token，避免被主题影响判断。
+           注意：静态资源一律走**根绝对路径** `/static/...`（public 根），
+           不要拼 {$base}（那是应用前缀 /siteweb，会 404）。 */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f4f6f9;
+            color: #16202e;
+            font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .wrap { max-width: 1440px; margin: 0 auto; padding: 32px 24px 64px; }
+        .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+        .hd h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+        .hd span { color: #5c6b80; font-size: 13px; }
+        /* 与区块总览互链（2026-12-01）：两个工具页都不进站点导航，靠互链发现 */
+        .hd__link { margin-left: auto; color: #1f6feb; font-size: 13px; text-decoration: none; }
+        .hd__link:hover { text-decoration: underline; }
+        .tip {
+            margin: 0 0 28px;
+            padding: 10px 14px;
+            /* 去掉 3px 左侧色条：卡片/提示条上的单边粗色条是最典型的 AI 味信号。
+               改用整圈细边框 + 略深的底，层次靠背景而不是色条。 */
+            border: 1px solid #dbe3ef;
+            border-radius: 6px;
+            background: #f6f8fc;
+            color: #45536b;
+            font-size: 13px;
+        }
+        .grid {
+            display: grid;
+            gap: 22px;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        }
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 24, 40, .10); }
+        .card__hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-bottom: 1px solid #eef2f7;
+        }
+        .card__title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .card__title strong { font-size: 14px; }
+        .card__title code {
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: #f1f4f9;
+            color: #51607a;
+            font-size: 11px;
+        }
+        .badge {
+            flex: none;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #eef6ff;
+            color: #1b62c9;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge--legacy { background: #fff5e8; color: #a45c00; }
+        .card__note {
+            padding: 0 14px 10px;
+            color: #5b6b80;
+            font-size: 12px;
+        }
+        /* 版式 / 排列标签（2026-12-01）：让"结构差异"在卡片上就能看到 */
+        .card__meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 0 14px 10px;
+        }
+        .card__meta .tag {
+            font-size: 11px;
+            line-height: 1.7;
+            padding: 1px 8px;
+            border-radius: 999px;
+            border: 1px solid #e2e8f2;
+            color: #5b6b82;
+            background: #f7f9fc;
+            white-space: nowrap;
+        }
+        .card__meta .tag--layout { border-color: #d8e3f7; background: #eef4ff; color: #2f5bd4; }
+        .card__meta .tag--order { border-color: #e6e0f7; background: #f4f0ff; color: #6b46c1; }
+        .card__frame {
+            position: relative;
+            height: 260px;
+            background: #fafbfd;
+            border-top: 1px solid #eef2f7;
+        }
+        .card__frame iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            /* 缩略图按 1280 宽渲染后缩放，保证与真机同版式，不是"手机版式拼贴" */
+            transform: scale(.42);
+            transform-origin: 0 0;
+            width: 238%;
+            height: 238%;
+        }
+        .card__ft {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-top: 1px solid #eef2f7;
+            font-size: 12px;
+            color: #5b6b80;
+        }
+        .card__ft a { color: #2f5bd4; text-decoration: none; font-weight: 600; }
+        .card__ft a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="hd">
+        <h1>主题包预览</h1>
+        <span>共 {$themes|count} 套 · 每格为该主题的**真实渲染**（独立 iframe，避免样式互相污染）</span>
+        <a class="hd__link" href="{$base}/blocks{$site_query}">看区块总览 →</a>
+    </div>
+    <p class="tip">
+        缩略图按 1280px 宽度渲染后等比缩放，与真机版式一致。挑中之后到
+        <b>站点管理 → 主题包</b> 下拉里选择即可生效（选择后刷新前台）。
+        历史主题 <code>expo</code> / <code>erporder</code> 带「历史」标记，存量站点可能正在用。
+    </p>
+
+    <div class="grid">
+        {volist name="themes" id="t"}
+        <div class="card">
+            <div class="card__hd">
+                <div class="card__title">
+                    <strong>{$t.name}</strong>
+                    <code>{$t.key}</code>
+                </div>
+                {if condition="$t['legacy']"}
+                <span class="badge badge--legacy">历史</span>
+                {else /}
+                <span class="badge">主题</span>
+                {/if}
+            </div>
+            {if condition="!empty($t['note'])"}
+            <div class="card__note">{$t.note}</div>
+            {/if}
+            <div class="card__meta">
+                <span class="tag tag--layout" title="骨架 / 首屏 / 节奏">{$t.layout}</span>
+                <span class="tag tag--order" title="主页区块排列">{$t.order}</span>
+            </div>
+            <div class="card__frame">
+                <iframe src="{$base}/theme-preview/{$t.key}" loading="lazy" title="{$t.name} 预览"
+                        scrolling="no"></iframe>
+            </div>
+            <div class="card__ft">
+                <span>{if condition="$t['bytes'] > 0"}{$t.bytes} 字节 / {/if}{$t.key}.css</span>
+                <a href="{$base}/theme-preview/{$t.key}" target="_blank" rel="noopener">整页打开 →</a>
+            </div>
+        </div>
+        {/volist}
+    </div>
+</div>
+</body>
+</html>

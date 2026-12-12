@@ -1,0 +1,41 @@
+{/* 价格切换（2026-12-02）：月付/年付两套价格，无 JS 时显示月付；切换只改 DOM 显示，不发请求。 */}
+<section class="site-section site-section--soft" data-pricing-toggle>
+    <div class="site-container">
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-toggle">
+            <button type="button" class="site-toggle__btn is-active" data-toggle-cycle="monthly">{$props['monthly_label']|default='按月付费'}</button>
+            <button type="button" class="site-toggle__btn" data-toggle-cycle="annual">{$props['annual_label']|default='按年付费'}</button>
+            {if condition="!empty($props['annual_note'])"}
+            <span class="site-toggle__note">{$props['annual_note']}</span>
+            {/if}
+        </div>
+        <div class="site-grid site-grid--3">
+            {volist name="props.items" id="plan"}
+            <div class="site-card site-price{if condition="!empty($plan['highlight']) and $plan['highlight'] eq '1'"} site-price--highlight{/if}">
+                <h3 class="site-card__title">{$plan['name']|default=''}</h3>
+                {if condition="!empty($plan['desc'])"}
+                <p class="site-price__desc">{$plan['desc']}</p>
+                {/if}
+                <div class="site-price__amount">
+                    <span data-toggle-price="monthly">{$plan['monthly']|default='--'}</span>
+                    <span data-toggle-price="annual" hidden>{$plan['annual']|default='--'}</span>
+                    <span class="site-price__unit">{$plan['unit']|default=''}</span>
+                </div>
+                <ul class="site-list">
+                    {volist name="plan.features" id="f"}
+                    <li>{$f}</li>
+                    {/volist}
+                </ul>
+                {if condition="!empty($plan['button']['text'])"}
+                <a class="site-btn site-btn--{$plan['button']['style']|default='primary'}" href="{$plan['button']['url']|default='#'}">{$plan['button']['text']}</a>
+                {/if}
+            </div>
+            {/volist}
+        </div>
+    </div>
+</section>

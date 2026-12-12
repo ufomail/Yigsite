@@ -1,0 +1,8 @@
+<section class="site-section">
+    <div class="site-container">
+        <h2 class="site-section__title">{$props['title']|default=''}</h2>
+        {if condition="!empty($props['html'])"}
+        <div class="site-prose">{$props['html']|raw}</div>
+        {/if}
+    </div>
+</section>

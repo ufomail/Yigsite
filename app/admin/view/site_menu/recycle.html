@@ -1,0 +1,140 @@
+{extend name="common/_container"}
+{block name="title"}导航菜单{/block}
+{block name="content"}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <!-- 搜索栏 — ViewGenerator 生成搜索字段 HTML，搜索/重置按钮在骨架中固定；
+                     无搜索字段时 ViewGenerator 注入可见性标记 false，整块隐藏，避免孤立搜索/重置按钮。
+                     注意：本注释内严禁书写花括号美元形式的占位符文本，否则 gen 时会被代入值
+                     （tabform 骨架曾因注释泄漏占位符造成双份渲染事故） -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">  
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">站点</button>
+        </div>
+        <select class="form-control" id="site_id" data-search-field>
+            <option value="">全部</option>
+                                    {sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}">{$sql.name}</option>
+            {/sql}
+                    </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">打开方式</button>
+        </div>
+        <select class="form-control" id="target" data-search-field>
+            <option value="">全部</option>
+                                    <option value="_self">当前窗口</option>
+                    <option value="_blank">新窗口</option>
+                </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">位置</button>
+        </div>
+        <select class="form-control" id="position" data-search-field>
+            <option value="">全部</option>
+                                    <option value="header">头部</option>
+                    <option value="footer">页脚</option>
+                </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">状态</button>
+        </div>
+        <select class="form-control" id="status" data-search-field>
+            <option value="">全部</option>
+                                    <option value="1">启用</option>
+                    <option value="0">停用</option>
+                </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">关键字</button>
+        </div>
+        <input type="text" class="form-control" id="f_keyword"
+               placeholder="关键字"
+               data-search-field>
+    </div>
+</div>
+
+                    <div class="col-md-2 col-sm-3">               
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('SiteMenuTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'SiteMenuTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>   
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 工具栏按钮 — ViewGenerator 生成工具栏按钮 HTML -->
+                        <div class="btn-group-sm" id="SiteMenuTableToolbar" role="group">
+                        <button type="button" class="btn btn-success" data-action="restore" data-url="SiteMenu/restore?src_menu_id=01M8P4G7PYC73122V5FMHN3YMA" data-title="还原" data-check="2" data-confirm="还原该菜单项及其子菜单？还原后前台导航立即恢复。" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P4G7PYC73122V5FMHN3YMA">
+    <i class="fa fa-undo"></i> 还原
+</button>
+<button type="button" class="btn btn-danger" title="彻底删除该菜单项，不可还原" data-action="force_delete" data-url="SiteMenu/forceDelete?src_menu_id=01M8P4G7PYC73122V5FMHN3YMA" data-title="彻底删除" data-check="2" data-confirm="彻底删除该菜单项不可恢复（其子菜单也会一并消失），确定继续？" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P4G7PYC73122V5FMHN3YMA">
+    <i class="fa fa-trash"></i> 彻底删除
+</button>
+
+                        </div>
+
+                        <!-- 数据表格 — 列定义由 ViewGenerator 生成时内联 -->
+                        <table id="SiteMenuTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-url="SiteMenu/recycle"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order=""
+                               data-toolbar="#SiteMenuTableToolbar"
+                               data-pk-id="id"
+                               data-menu-id="01M8P4G7PYC73122V5FMHN3YMA"
+                               data-view-name="recycle"
+                               data-columns='[{"field":"selectItem","checkbox":true,"switchable":false},{"field":"site_id","title":"站点","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"SiteMenu\/updateField","formatField":"site_id","formatPk":"id","width":"80px","fieldsetId":"01M8P4G7F7HK369J52DZ8ACF3T","isLang":0},{"field":"title","title":"名称","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"SiteMenu\/updateField","formatField":"title","formatPk":"id","width":"224px","fieldsetId":"01M8P4G7F79EVQ6WZCCD4N0EBM","isLang":0},{"field":"url","title":"链接","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"SiteMenu\/updateField","formatField":"url","formatPk":"id","width":"400px","fieldsetId":"01M8P4G7F7CC13PG3RSDFD26WN","isLang":0},{"field":"target","title":"打开方式","align":"center","valign":"middle","sortable":true,"formatMap":{"_self":"当前窗口","_blank":"新窗口"},"formatCss":{"_self":"label-primary","_blank":"label-success"},"formatter":"gtsys.formatter.label","formatUrl":"SiteMenu\/updateField","formatField":"target","formatPk":"id","width":"78px","fieldsetId":"01M8P4G7F7C225XE5YPKYW1V78","isLang":0},{"field":"position","title":"位置","align":"center","valign":"middle","sortable":true,"formatMap":{"header":"头部","footer":"页脚"},"formatCss":{"header":"label-primary","footer":"label-success"},"formatter":"gtsys.formatter.label","formatUrl":"SiteMenu\/updateField","formatField":"position","formatPk":"id","width":"104px","fieldsetId":"01M8P4G7F746C1EDYK7JHYW7TN","isLang":0},{"field":"sortid","title":"排序","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.input","formatUrl":"SiteMenu\/updateField","formatField":"sortid","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P4G7F7NXNDYYT6ECYZN1Y3","isLang":0},{"field":"status","title":"状态","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"启用","0":"停用"},"formatter":"gtsys.formatter.switch","formatUrl":"SiteMenu\/updateField","formatField":"status","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P4G7F7J61P4DMQ0WSNDCYH","isLang":0},{"title":"操作","field":"_actions","align":"left","formatter":"gtsys.formatter.actions","formatPk":"id","actions":[{"id":"01M8P4G7QM71TY2EWD8YR9D89B","name":"还原","typename":"restore","url":"SiteMenu\/restore?src_menu_id=01M8P4G7PYC73122V5FMHN3YMA","param":"id","confirm":"还原该菜单项及其子菜单？还原后前台导航立即恢复。","css":"btn-success btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P4G7PYC73122V5FMHN3YMA"},{"id":"01M8P4G7QNFGX23R82NDKD1H32","name":"彻底删除","typename":"force_delete","url":"SiteMenu\/forceDelete?src_menu_id=01M8P4G7PYC73122V5FMHN3YMA","param":"id","confirm":"彻底删除该菜单项不可恢复（其子菜单也会一并消失），确定继续？","css":"btn-danger btn-outline","style":"","tooltip":"彻底删除该菜单项，不可还原","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P4G7PYC73122V5FMHN3YMA"}],"width":"140px"}]'>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['site_id']) window.FMTMAP['site_id'] = {};
+{sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+window.FMTMAP['site_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+
+
+<script>
+    $(function () {
+        gtsys.initTable($('#SiteMenuTable'));
+    });
+</script>
+{/block}

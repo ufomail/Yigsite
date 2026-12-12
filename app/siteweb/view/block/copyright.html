@@ -1,0 +1,11 @@
+{/* 版权（2026-12-01 契约对齐）：区块级 icp 优先，回落站点表的 icp；区块级 link 作为备案链接。 */}
+<div class="site-container">
+    <div class="site-copyright">
+        {$props['text']|default=''}
+        {if condition="!empty($props['icp'])"}
+        · <a href="{$props['link']|default='https://beian.miit.gov.cn/'}" target="_blank" rel="noopener">{$props['icp']}</a>
+        {elseif condition="!empty($site['icp'])" /}
+        · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{$site['icp']}</a>
+        {/if}
+    </div>
+</div>

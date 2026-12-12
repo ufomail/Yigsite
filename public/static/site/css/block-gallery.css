@@ -1,0 +1,926 @@
+/* ==========================================================================
+   区块总览（/BlockGallery/index）· 工具页外壳样式
+   --------------------------------------------------------------------------
+   命名空间一律 `bg-`，与站点组件（`site-*`）完全隔离：
+   页面里同时存在「工具页外壳」与「真实区块渲染」，不能互相影响。
+
+   刻意用中性灰而不是站点 token —— 工具页是给开发者看的，
+   底色统一，才能看清每个区块自己的配色。
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body.bg-body {
+    margin: 0;
+    background: #eef1f6;
+    color: #16202e;
+}
+
+/* —— 顶部 —— */
+.bg-top {
+    padding: 28px 32px 20px;
+    background: #fff;
+    border-bottom: 1px solid #dfe5ee;
+}
+
+.bg-top__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* 与主题预览墙互链（2026-12-01）：两个工具页都不进站点导航，靠互链发现 */
+.bg-top__link {
+    color: #1f6feb;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.bg-top__link:hover {
+    text-decoration: underline;
+}
+
+.bg-top h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: -.02em;
+}
+
+.bg-top p {
+    margin: 0;
+    color: #5c6b80;
+    font-size: 13px;
+}
+
+.bg-top strong {
+    color: #16202e;
+}
+
+.bg-top__search {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+#bg-search {
+    width: 280px;
+    padding: 9px 12px;
+    border: 1px solid #d5dde9;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+#bg-search:focus {
+    border-color: #1f6feb;
+    box-shadow: 0 0 0 3px rgba(31, 111, 235, .12);
+}
+
+.bg-top__count {
+    min-width: 64px;
+    color: #5c6b80;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.bg-tip {
+    max-width: 1600px;
+    margin: 14px auto 0 !important;
+    padding: 10px 14px;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    background: #f6f8fc;
+    color: #45536b !important;
+    line-height: 1.6;
+}
+
+/* —— 两栏骨架 —— */
+.bg-layout {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 24px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px 32px 72px;
+    align-items: start;
+}
+
+/* —— 左侧目录 —— */
+.bg-toc {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.bg-toc__title {
+    padding: 4px 8px 8px;
+    color: #8592a6;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* 目录按组分段：组标题比条目更轻，避免抢走区块名 */
+.bg-toc__group {
+    margin-bottom: 6px;
+}
+
+.bg-toc__group[hidden] {
+    display: none;
+}
+
+.bg-toc__group-title {
+    padding: 6px 8px 3px;
+    color: #9aa6b8;
+    font-size: 11px;
+    letter-spacing: .04em;
+}
+
+.bg-toc__item {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 6px;
+    color: #2b3648;
+    text-decoration: none;
+}
+
+.bg-toc__item:hover {
+    background: #f1f5fb;
+    color: #1f6feb;
+}
+
+.bg-toc__type {
+    color: #93a0b4;
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* —— 分组 —— */
+.bg-group {
+    margin-bottom: 30px;
+}
+
+.bg-group[hidden] {
+    display: none;
+}
+
+/* 组标题用字号与字重区分层级，不加单边色条（那是典型 AI 味） */
+.bg-group__title {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    margin: 0 0 12px;
+    padding: 0 2px;
+    color: #2b3648;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.bg-group__count {
+    color: #8592a6;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* —— 右侧主体 —— */
+.bg-main {
+    min-width: 0;
+}
+
+.bg-block {
+    margin-bottom: 22px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.bg-block[hidden] {
+    display: none;
+}
+
+.bg-block__hd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf1f7;
+    background: #fafbfe;
+}
+
+.bg-block__title {
+    margin: 0;
+    font-size: 16px;
+}
+
+.bg-block__type {
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #eef2f8;
+    color: #4a5a72;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.bg-flag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e6f0ff;
+    color: #1f5fbf;
+    font-size: 11px;
+}
+
+.bg-flag--auto {
+    background: #f2f4f7;
+    color: #6b7889;
+}
+
+.bg-flag--warn {
+    background: #fff3e6;
+    color: #a8500a;
+}
+
+.bg-block__body {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    align-items: start;
+}
+
+/* —— 参数区 —— */
+.bg-spec {
+    min-width: 0;
+    padding: 14px 16px 18px;
+    border-right: 1px solid #edf1f7;
+}
+
+.bg-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.bg-table th {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e6ebf3;
+    color: #8592a6;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.bg-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #f2f5fa;
+    vertical-align: top;
+    line-height: 1.5;
+}
+
+.bg-table code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #f2f5fa;
+    color: #1f4f9c;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.bg-table__scope,
+.bg-table__type {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: #f7f8fb;
+    color: #7a879b;
+    font-size: 10px;
+}
+
+.bg-table__note {
+    display: block;
+    color: #8592a6;
+    font-size: 11px;
+}
+
+.bg-spec__empty {
+    margin: 0;
+    color: #8592a6;
+    font-size: 12px;
+}
+
+.bg-drift {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid #ffe0bd;
+    border-radius: 8px;
+    background: #fffaf3;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.bg-drift strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #a8500a;
+}
+
+.bg-drift p {
+    margin: 4px 0 0;
+    color: #7a5326;
+}
+
+.bg-drift code {
+    margin: 0 3px 0 0;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #ffeccf;
+    color: #8a4300;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* —— JSON —— */
+.bg-json {
+    margin-top: 12px;
+    border: 1px solid #e6ebf3;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.bg-json summary {
+    padding: 8px 12px;
+    background: #f7f9fc;
+    color: #45536b;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.bg-json summary:hover {
+    background: #f1f5fb;
+}
+
+.bg-json__code {
+    max-height: 340px;
+    margin: 0;
+    padding: 12px;
+    overflow: auto;
+    background: #0f1725;
+    color: #c9d6ea;
+    font-size: 12px;
+    line-height: 1.55;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* —— 渲染区 —— */
+.bg-preview {
+    position: relative;
+    min-width: 0;
+    /* 浅底 + 上留白：与左侧参数区分开，同时不让区块的 padding 顶到边框 */
+    padding: 10px 0 0;
+    background: #fbfcfe;
+    overflow: hidden;
+}
+
+/* 总览页的目标是"看形态"，不是"看大图"：
+   渲染区里的图片统一限高，否则 hero 一块就占掉一屏半，29 块要滚很久。
+   只限高、不改宽度，卡片/图墙的栅格比例不受影响。 */
+.bg-preview img {
+    max-height: 300px;
+    object-fit: cover;
+}
+
+.bg-preview .site-hero__media img {
+    max-height: 260px;
+}
+
+.bg-preview__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 16px 0;
+}
+
+.bg-preview__tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 37, .06);
+    color: #7a879b;
+    font-size: 11px;
+}
+
+.bg-preview__hint {
+    color: #a8500a;
+    font-size: 11px;
+    font-style: normal;
+}
+
+/* 区块是"整块"渲染的：nav 在真实站点靠 sticky 吸附，放在这里没有意义，
+   同时页脚自带 margin-top（骨架里靠它分隔内容），在卡片里会撑出大空隙。 */
+.bg-preview .site-header {
+    position: relative;
+    top: auto;
+}
+
+.bg-preview .site-footer {
+    margin-top: 0;
+}
+
+/* 演示用表单不接管交互：避免在总览页误提交线索 */
+.bg-preview form {
+    pointer-events: none;
+}
+
+/* 视频区块的封面图在总览页不铺满，避免压过其它区块 */
+.bg-preview .site-video__cover img {
+    max-height: 320px;
+    object-fit: cover;
+}
+
+.bg-empty {
+    padding: 32px;
+    border: 1px dashed #cfd8e6;
+    border-radius: 10px;
+    color: #7a879b;
+    text-align: center;
+}
+
+/* —— 动效专区（2026-12-08）——
+   本页是「动效怎么配、装到区块上什么感觉」的演示台：
+   · 演示台左侧选参数，右侧是**真实渲染的区块**（不是示意图）；
+   · 预设墙每张卡都把预设套在一个示例块上重播；
+   · 每块右侧预览的动效条只改本页 DOM，不写库。
+   动画本身在 motion.css（.site-motion），这里只管工具页外壳。 */
+.bg-motionsec {
+    margin-bottom: 34px;
+}
+
+.bg-motionsec__tip {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    background: #f6f8fc;
+    color: #45536b;
+    font-size: 12.5px;
+    line-height: 1.75;
+}
+
+.bg-motionsec__tip code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #e9eff9;
+    color: #1f4f9c;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+}
+
+/* 演示台：参数面板 + 真实区块 */
+.bg-play {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.bg-play__panel {
+    padding: 14px 16px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.bg-play__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.bg-play__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    color: #5c6b80;
+    font-size: 12px;
+}
+
+.bg-play__field select,
+.bg-play__field input[type="number"] {
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid #d5dde9;
+    border-radius: 6px;
+    background: #fff;
+    color: #16202e;
+    font-size: 13px;
+    outline: none;
+}
+
+.bg-play__field select:focus,
+.bg-play__field input[type="number"]:focus {
+    border-color: #1f6feb;
+    box-shadow: 0 0 0 3px rgba(31, 111, 235, .1);
+}
+
+.bg-play__field--check {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    gap: 6px;
+    align-items: center;
+    color: #45536b;
+}
+
+.bg-play__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* 工具页按钮（刻意不复用站点 .site-btn：外壳与真实区块要隔离） */
+.bg-btn {
+    padding: 7px 14px;
+    border: 1px solid #d5dde9;
+    border-radius: 7px;
+    background: #fff;
+    color: #45536b;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.bg-btn:hover {
+    border-color: #1f6feb;
+    color: #1f6feb;
+}
+
+.bg-btn--primary {
+    border-color: #1f6feb;
+    background: #1f6feb;
+    color: #fff;
+}
+
+.bg-btn--primary:hover {
+    background: #1a5fd0;
+    color: #fff;
+}
+
+.bg-btn--sm {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.bg-play__code {
+    margin-top: 14px;
+    border: 1px solid #e6ebf3;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.bg-play__code summary {
+    padding: 7px 12px;
+    background: #f7f9fc;
+    color: #45536b;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+#bg-play-json {
+    max-height: 240px;
+    margin: 0;
+    padding: 12px;
+    overflow: auto;
+    background: #0f1725;
+    color: #c9d6ea;
+    font-size: 12px;
+    line-height: 1.55;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.bg-play__stage {
+    min-width: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fbfcfe;
+    overflow: hidden;
+}
+
+.bg-play__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid #edf1f7;
+}
+
+.bg-play__hint {
+    color: #8592a6;
+    font-size: 11px;
+    font-style: normal;
+}
+
+.bg-play__demo {
+    padding: 4px 0 8px;
+}
+
+/* 演示区里的图片限高，否则一个 hero 就吃掉整屏（与右侧预览同一条取舍） */
+.bg-play__demo img {
+    max-height: 240px;
+    object-fit: cover;
+}
+
+/* 预设墙 */
+.bg-motion-wall {
+    margin-top: 18px;
+}
+
+.bg-motion-wall__title {
+    margin: 18px 0 10px;
+    color: #2b3648;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.bg-motion-wall__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.bg-motion-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.bg-motion-card__stage {
+    display: flex;
+    min-height: 96px;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eef3fb, #f8fafd);
+    color: #5c6b80;
+    font-size: 13px;
+}
+
+.bg-motion-card__stage span {
+    padding: 10px 18px;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.bg-motion-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 10px 12px 12px;
+    font-size: 12px;
+}
+
+.bg-motion-card__meta strong {
+    color: #16202e;
+    font-size: 13px;
+}
+
+.bg-motion-card__meta code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #eef4ff;
+    color: #1f6feb;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+}
+
+.bg-motion-card__meta p {
+    flex: 1 0 100%;
+    margin: 0;
+    color: #6b7889;
+    line-height: 1.6;
+}
+
+.bg-motion-card__loop {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #fff1e6;
+    color: #a8500a;
+    font-size: 10px;
+}
+
+.bg-motion-card__meta .bg-btn {
+    margin-top: 2px;
+}
+
+/* 每块右侧预览的动效条 */
+.bg-preview__motion {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-left: auto;
+}
+
+.bg-preview__preset {
+    max-width: 170px;
+    padding: 4px 6px;
+    border: 1px solid #d5dde9;
+    border-radius: 6px;
+    background: #fff;
+    color: #45536b;
+    font-size: 11px;
+    outline: none;
+}
+
+.bg-preview__replay {
+    width: 26px;
+    height: 26px;
+    border: 1px solid #d5dde9;
+    border-radius: 6px;
+    background: #fff;
+    color: #45536b;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.bg-preview__replay:hover {
+    border-color: #1f6feb;
+    color: #1f6feb;
+}
+
+/* 预览区的内容舞台：动效只作用于 .site-motion > *，这层负责把工具条排除在外 */
+.bg-preview__stage {
+    position: relative;
+}
+
+/* —— 窄屏 —— */
+@media (max-width: 1180px) {
+    .bg-block__body {
+        grid-template-columns: 1fr;
+    }
+
+    .bg-spec {
+        border-right: 0;
+        border-bottom: 1px solid #edf1f7;
+    }
+
+    .bg-play {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .bg-layout {
+        grid-template-columns: 1fr;
+        padding: 16px 16px 56px;
+    }
+
+    .bg-toc {
+        position: static;
+        max-height: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .bg-toc__title {
+        width: 100%;
+    }
+
+    .bg-top {
+        padding: 20px 16px 14px;
+    }
+
+    #bg-search {
+        width: 100%;
+    }
+}
+
+/* —— 骨架卡（2026-12-01）：线框示意 + 真实渲染入口 —— */
+.bg-layouts__tip {
+    margin: 0 0 16px;
+    color: #5b6b80;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.bg-layouts__grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+.bg-layout-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+
+.bg-layout-card__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.bg-layout-card__key {
+    align-self: flex-start;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #eef4ff;
+    color: #1f6feb;
+    font-size: 12px;
+}
+
+.bg-layout-card__note {
+    margin: 0;
+    color: #8a97a8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.bg-layout-card__link {
+    margin-top: auto;
+    color: #1f6feb;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.bg-layout-card__link:hover {
+    text-decoration: underline;
+}
+
+/* 线框：用色块示意区域，比文字描述更快看懂"有没有页头/侧栏" */
+.bg-wire {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 104px;
+    padding: 8px;
+    border: 1px dashed #c9d3e3;
+    border-radius: 8px;
+    background: #f7f9fc;
+}
+
+.bg-wire__mid {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+}
+
+.bg-wire__bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    border-radius: 4px;
+    background: #e8eefb;
+    color: #5b6b80;
+    font-size: 11px;
+    letter-spacing: .04em;
+}
+
+.bg-wire__bar--header {
+    background: #dbe7ff;
+}
+
+.bg-wire__bar--main {
+    flex: 1;
+    min-height: 44px;
+    background: #eef4ff;
+}
+
+.bg-wire__bar--aside {
+    width: 26%;
+    min-height: 44px;
+    background: #f3e8ff;
+}
+
+.bg-wire__bar--footer {
+    background: #e6f4ea;
+}

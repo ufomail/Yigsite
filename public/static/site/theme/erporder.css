@@ -1,0 +1,16 @@
+/* 主题包：erporder（订货通）—— 商务橙 */
+:root {
+    /* 主按钮配色：按 WCAG 4.5:1 算好（历史主题为手写 CSS，单独注入） */
+    --color-btn-bg: #e8590c;
+    --color-btn-bg-strong: #ea6a24;
+    --color-btn-ink: #0b0d12;
+    /* 品牌橙压在深底上不足 3:1，焦点环改用近黑（与白底 5.4:1） */
+    --color-focus: #0b0d12;
+
+    --color-brand: #e8590c;
+    --color-brand-strong: #c94a06;
+    --color-bg-soft: #fdf5ef;
+    --color-bg: #ffffff;
+    --color-text: #1a2233;
+    --color-text-muted: #5b6b80;
+}

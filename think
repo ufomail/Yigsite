@@ -1,0 +1,10 @@
+#!/usr/bin/env php
+<?php
+namespace think;
+
+// ThinkPHP 标准控制台入口
+// 不含系统管理命令（移到了 gtsys）
+
+require __DIR__ . '/vendor/autoload.php';
+
+(new App())->console->run();

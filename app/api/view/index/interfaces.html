@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="renderer" content="webkit" />
+    <title>API 接口清单</title>
+    <!-- api 应用骨架内置「接口清单」页（蓝图文件：app/sys/template/api/view/index/interfaces.html）
+         数据由控制器 app/{应用}/controller/Index.php::interfaces() 注入：
+         $apiHomeList（base\ApiDebugService::buildInterfaces 结果：app / groups / total / note）。
+         与「接口调试」页左侧清单同源（cd_menu × cd_action 派生）。纯服务端渲染，无内联 JS。 -->
+    <link href="__PUBLIC__/admin/css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="__PUBLIC__/admin/css/font-awesome.css?v=4.7.0b" rel="stylesheet">
+    <link href="__PUBLIC__/admin/js/plugins/layui/css/layui.css?v=2.5.6" rel="stylesheet">
+    <style>
+        body { padding: 12px 14px 28px; background: #f5f6f8; font-size: 13px; }
+        .ah-title { font-size: 16px; font-weight: 600; color: #333; }
+        .ah-muted { color: #999; }
+        .ah-panel { background: #fff; border: 1px solid #e6e6e6; border-radius: 3px; margin-top: 12px; }
+        .ah-panel > h4 { margin: 0; padding: 9px 14px; font-size: 14px; border-bottom: 1px solid #eee; color: #333; }
+        .ah-panel .ah-body { padding: 0 14px 10px; }
+        .ah-table { width: 100%; border-collapse: collapse; }
+        .ah-table th, .ah-table td { padding: 6px 8px; border-bottom: 1px solid #f0f0f0; text-align: left; vertical-align: top; }
+        .ah-table th { color: #888; font-weight: 500; background: #fafafa; }
+        .ah-method { display: inline-block; min-width: 52px; text-align: center; padding: 1px 6px; border-radius: 2px; color: #fff; font-size: 12px; }
+        .ah-get { background: #1E9FFF; } .ah-post { background: #16baaa; } .ah-put { background: #FFB800; }
+        .ah-delete { background: #FF5722; } .ah-other { background: #999; }
+        .ah-path { font-family: Consolas, Monaco, monospace; color: #333; }
+        .ah-danger { color: #FF5722; font-size: 12px; }
+        .ah-empty { padding: 14px; color: #999; }
+        .ah-toolbar a { margin-left: 8px; }
+    </style>
+</head>
+
+<body>
+<div class="ah-title">
+    API 接口清单
+    <span class="ah-muted" style="font-size:12px;">（<?= htmlspecialchars((string) ($apiHomeList['app']['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>）</span>
+    <span class="pull-right ah-toolbar">
+        <a class="layui-btn layui-btn-sm layui-btn-primary" href="/<?= htmlspecialchars((string) ($apiHomeAppDir ?? ''), ENT_QUOTES, 'UTF-8') ?>/Index/index">返回首页</a>
+        <a class="layui-btn layui-btn-sm layui-btn-normal" href="/<?= htmlspecialchars((string) ($apiHomeAppDir ?? ''), ENT_QUOTES, 'UTF-8') ?>/Debug/index">接口调试</a>
+    </span>
+</div>
+
+<form class="layui-form" method="get" action="/<?= htmlspecialchars((string) ($apiHomeAppDir ?? ''), ENT_QUOTES, 'UTF-8') ?>/Index/interfaces" style="margin-top:12px;">
+    <div class="layui-inline">
+        <input type="text" name="keyword" value="<?= htmlspecialchars((string) ($apiHomeKeyword ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+               placeholder="按菜单标题 / 接口名 / 路径过滤" class="layui-input" style="width:280px;display:inline-block;">
+        <button type="submit" class="layui-btn layui-btn-sm"><i class="fa fa-search"></i> 过滤</button>
+        <?php if (($apiHomeKeyword ?? '') !== ''): ?>
+            <a class="layui-btn layui-btn-sm layui-btn-primary" href="/<?= htmlspecialchars((string) ($apiHomeAppDir ?? ''), ENT_QUOTES, 'UTF-8') ?>/Index/interfaces">清除</a>
+        <?php endif; ?>
+    </div>
+    <span class="ah-muted" style="margin-left:10px;">
+        共 <?= (int) ($apiHomeList['total'] ?? 0) ?> 个接口 / <?= count($apiHomeList['groups'] ?? []) ?> 个控制器分组
+        <?php if (($apiHomeKeyword ?? '') !== ''): ?>（关键字：<?= htmlspecialchars((string) $apiHomeKeyword, ENT_QUOTES, 'UTF-8') ?>）<?php endif; ?>
+    </span>
+</form>
+
+<?php if (empty($apiHomeList['groups'])): ?>
+    <div class="ah-panel"><div class="ah-empty">
+        <?= htmlspecialchars((string) ($apiHomeList['note'] ?? '没有匹配的接口。'), ENT_QUOTES, 'UTF-8') ?>
+    </div></div>
+<?php else: ?>
+    <?php foreach ($apiHomeList['groups'] as $group): ?>
+        <?php if (empty($group['items'])) { continue; } ?>
+        <div class="ah-panel">
+            <h4>
+                <?= htmlspecialchars((string) ($group['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+                <span class="ah-muted" style="font-size:12px;font-weight:400;">
+                    / <?= htmlspecialchars((string) ($group['controller'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+                    （<?= count($group['items']) ?> 个接口）
+                </span>
+            </h4>
+            <div class="ah-body">
+                <table class="ah-table">
+                    <thead>
+                    <tr>
+                        <th style="width:80px;">方法</th>
+                        <th style="width:300px;">路径</th>
+                        <th style="width:150px;">接口名</th>
+                        <th style="width:70px;">参数</th>
+                        <th style="width:70px;">风险</th>
+                        <th>说明（@api 注释）</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($group['items'] as $item): ?>
+                        <?php
+                        $method = strtoupper((string) ($item['method'] ?? 'POST'));
+                        $mCls = match ($method) {
+                            'GET'    => 'ah-get',
+                            'POST'   => 'ah-post',
+                            'PUT'    => 'ah-put',
+                            'DELETE' => 'ah-delete',
+                            default  => 'ah-other',
+                        };
+                        ?>
+                        <tr>
+                            <td><span class="ah-method <?= $mCls ?>"><?= htmlspecialchars($method, ENT_QUOTES, 'UTF-8') ?></span></td>
+                            <td class="ah-path"><?= htmlspecialchars((string) ($item['path'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) ($item['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= count($item['params'] ?? []) ?></td>
+                            <td><?php if (!empty($item['danger'])): ?><span class="ah-danger">危险</span><?php else: ?><span class="ah-muted">—</span><?php endif; ?></td>
+                            <td><?= htmlspecialchars((string) ($item['doc']['description'] ?? ($item['doc']['title'] ?? '')), ENT_QUOTES, 'UTF-8') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <?php endforeach; ?>
+<?php endif; ?>
+
+<div class="ah-muted" style="margin-top:12px;">
+    清单由 cd_menu × cd_action 元数据派生 —— 在「菜单管理 / 动作管理」新增接口后刷新本页即可看到。
+</div>
+</body>
+
+</html>

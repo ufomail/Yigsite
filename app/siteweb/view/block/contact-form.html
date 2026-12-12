@@ -1,0 +1,78 @@
+{/* 联系表单（2026-12-01 契约对齐）：按钮文案读契约的 submit_text；info/qr/qr_text 已进契约，后台可填。 */}
+<section class="site-section" id="contact">
+    <div class="site-container">
+        <div class="site-contact">
+            <div class="site-contact__info">
+                <h2>{$props['title']|default='联系我们'}</h2>
+                {if condition="!empty($props['subtitle'])"}
+                <p>{$props['subtitle']}</p>
+                {/if}
+                {if condition="!empty($props['info'])"}
+                <ul class="site-contact__list">
+                    {volist name="props.info" id="row"}
+                    <li><strong>{$row['label']|default=''}</strong><span>{$row['value']|default=''}</span></li>
+                    {/volist}
+                </ul>
+                {/if}
+                {if condition="!empty($props['qr'])"}
+                <div class="site-contact__qr">
+                    <img loading="lazy" decoding="async" src="{$props['qr']}" alt="微信二维码">
+                    <span>{$props['qr_text']|default='微信扫码咨询'}</span>
+                </div>
+                {/if}
+            </div>
+            <form class="site-form" method="post" action="{$base}/contact/submit" data-site-form>
+                <input type="hidden" name="form_key" value="{$props['form_key']|default='contact'}">
+                {/* 反垃圾与来源归因（2026-12-02）：_t 由脚本写入当前时间；_hp 是蜜罐，真人留空 */}
+                <input type="hidden" name="_t" value="">
+                <input type="hidden" name="_hp" value="">
+                <input type="hidden" name="source_url" value="">
+                <input type="hidden" name="referrer" value="">
+                <input type="hidden" name="utm_source" value="">
+                <input type="hidden" name="utm_medium" value="">
+                <input type="hidden" name="utm_campaign" value="">
+                <div class="site-form__row">
+                    <label class="site-form__label">姓名</label>
+                    <input class="site-form__input" type="text" name="name" maxlength="50" required>
+                </div>
+                <div class="site-form__row">
+                    <label class="site-form__label">联系电话</label>
+                    <input class="site-form__input" type="text" name="phone" maxlength="32" required>
+                </div>
+                <div class="site-form__row">
+                    <label class="site-form__label">留言</label>
+                    <textarea class="site-form__textarea" name="content" maxlength="2000"></textarea>
+                </div>
+                <button class="site-btn site-btn--primary" type="submit">{$props['submit_text']|default='提交'}</button>
+                <p class="site-form__msg"></p>
+            </form>
+        </div>
+    </div>
+</section>
+
+{/* 来源采集：用客户端当前地址（页面可能被整页缓存，服务端渲染的值会过期） */}
+<script>
+(function () {
+    var s = document.currentScript;
+    var form = s && s.parentNode ? s.parentNode.querySelector('form[data-site-form]') : null;
+    if (!form || form.getAttribute('data-track-ready') === '1') {
+        return;
+    }
+    form.setAttribute('data-track-ready', '1');
+
+    var query = new URLSearchParams(window.location.search);
+    var set = function (name, value) {
+        var el = form.querySelector('input[name="' + name + '"]');
+        if (el) {
+            el.value = value || '';
+        }
+    };
+
+    set('_t', String(Math.floor(Date.now() / 1000)));
+    set('source_url', window.location.href);
+    set('referrer', document.referrer);
+    set('utm_source', query.get('utm_source'));
+    set('utm_medium', query.get('utm_medium'));
+    set('utm_campaign', query.get('utm_campaign'));
+})();
+</script>

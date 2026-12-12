@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{$seo_title|default=''}{if condition="!empty($site['seo_title'])"} - {$site['seo_title']}{/if}</title>
+    <meta name="keywords" content="{$seo_keywords|default=''}">
+    <meta name="description" content="{$seo_description|default=''}">
+    {include file="layout/css" /}
+    {include file="layout/meta" /}
+    {if condition="!empty($jsonld)"}
+    <script type="application/ld+json">{$jsonld|raw}</script>
+    {/if}
+</head>
+<body class="site-body site-theme-{$site['theme_code']|default='default'} site-body--full {$theme_classes|default=''}">
+<header class="site-header site-header--full">
+    {$region_header|raw}
+</header>
+<main class="site-main site-main--full">
+    {$region_main|raw}
+</main>
+<footer class="site-footer site-footer--full">
+    {$region_footer|raw}
+</footer>
+<script src="/static/site/js/site.js" defer></script>
+<script src="{$js_url}" defer></script>
+{include file="layout/translate" /}
+</body>
+</html>

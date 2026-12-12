@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="96" viewBox="0 0 320 96" role="img" aria-label="logo enterprise logo 示意">
+  <rect width="320" height="96" fill="none"/>
+  <g transform="translate(24 24) rotate(-20 24 24)">
+    <rect width="48" height="48" rx="12" fill="#0b5394"/>
+    <path d="M14 34l10-12 10 12z" fill="#fff" opacity="0.9"/>
+  </g>
+  <rect x="92" y="36" width="152" height="12" rx="6" fill="#0b1a2b" opacity="0.72"/>
+  <rect x="92" y="56" width="97" height="8" rx="4" fill="#0b1a2b" opacity="0.32"/>
+</svg>

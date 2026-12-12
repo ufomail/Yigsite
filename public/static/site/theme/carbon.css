@@ -1,0 +1,87 @@
+/* ==========================================================================
+   主题包：碳纤维（carbon）
+   设计参考：工业制造 / 汽车零部件
+   用法：cd_site.theme_code = 'carbon'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #ff7a1a;
+    --color-brand-strong: #d95f00;
+    --color-brand-soft: #2a1d12;
+    --color-text: #eceff2;
+    --color-text-muted: #a3aab3;
+    --color-bg: #121417;
+    --color-bg-soft: #1a1d21;
+    --color-border: #2b3036;
+    --color-footer-bg: #0b0d0f;
+    --color-footer-text: #a3aab3;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #ff7a1a;
+    --color-btn-bg-strong: #ff8731;
+    --color-btn-ink: #0b0d12;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #ff7a1a;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+}
+
+/* 深色表面：tokens.css 里这些组件硬编码了 #fff，必须逐一覆盖 */
+.site-card,
+.site-stat,
+.site-faq__item,
+.site-form,
+.site-table-wrap,
+.site-nav__mobile-panel,
+.site-nav__sub,
+.site-filter__item,
+.site-pager__btn,
+.site-pager__item,
+.site-btn--secondary {
+    background: var(--color-bg-soft);
+    border-color: var(--color-border);
+}
+
+.site-header {
+    background: rgba(11, 16, 24, .82);
+    border-bottom-color: var(--color-border);
+}
+
+.site-table thead th {
+    background: var(--color-brand);
+    color: #07121b;
+}
+
+.site-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, .03);
+}
+
+.site-hero {
+    background:
+        radial-gradient(900px 420px at 78% -10%, rgba(77, 155, 255, .18), transparent 60%),
+        linear-gradient(180deg, #0b1018 0%, #0e141d 100%);
+}
+
+.site-hero::after {
+    opacity: .5;
+}
+
+.site-section--soft {
+    background: var(--color-bg-soft);
+}
+
+.site-card__title,
+.site-card__desc,
+.site-price__amount {
+    color: var(--color-text);
+}
+
+.site-btn--primary {
+    /* 不再写死深墨色：交给 --color-btn-ink（生成期按对比度算过）。
+       写死 #07121b 会让深红底(ember)/青底(neon)的按钮掉到 4:1 以下。 */
+    color: var(--color-btn-ink);
+}

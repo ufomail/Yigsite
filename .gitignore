@@ -1,0 +1,17 @@
+# 运行时产物（缓存 / 会话 / 日志）：每次运行都会变，不入库
+runtime/*
+!runtime/.gitkeep
+
+# 上传内容（用户图片）：体积与内容随使用变化，不入库
+public/uploads/*
+!public/uploads/.gitkeep
+
+# 本地开发临时文件
+*.log
+.DS_Store
+Thumbs.db
+node_modules
+vendor/.cache
+
+# 数据库文件**要入库**：它是演示站点的全部数据，删了包就跑不起来
+!database/*.db

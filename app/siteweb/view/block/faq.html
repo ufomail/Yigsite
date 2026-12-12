@@ -1,0 +1,17 @@
+{/* FAQ（2026-12-01 契约对齐）：补副标题输出。 */}
+<section class="site-section">
+    <div class="site-container">
+        <h2 class="site-section__title">{$props['title']|default='常见问题'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-faq">
+            {volist name="props.items" id="item"}
+            <details class="site-faq__item">
+                <summary class="site-faq__q">{$item['q']|default=''}</summary>
+                <p class="site-faq__a">{$item['a']|default=''}</p>
+            </details>
+            {/volist}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,49 @@
+{/* 主视觉（2026-12-02 变体）：支持背景视频（静音循环），视频不可播时回落到主图 poster。
+   2026-12-12：带图时输出 `site-hero--media`，供 tokens.css 的 split 变体判断是否切「左文右图」
+   两栏网格 —— 无图时保持单列，避免 eyebrow/标题/副标题被网格自动排布拆到两栏。 */}
+<section class="site-hero{if condition="!empty($props['align']) and $props['align'] eq 'center'"} site-hero--center{/if}{if condition="!empty($props['video'])"} site-hero--video{/if}{if condition="!empty($props['image'])"} site-hero--media{/if}">
+    {if condition="!empty($props['video'])"}
+    <div class="site-hero__bg" aria-hidden="true">
+        <video autoplay muted loop playsinline preload="metadata"
+               {if condition="!empty($props['image'])"}poster="{$props['image']}"{/if}>
+            <source src="{$props['video']}" type="video/mp4">
+        </video>
+        <span class="site-hero__scrim"></span>
+    </div>
+    {/if}
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-hero__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        {if condition="!empty($props['title_words'])"}
+        <h1 class="site-hero__title site-hero__title--words">
+            {volist name="props.title_words" id="w" key="k"}<span class="site-hero__word" style="--w:{$k}">{$w}</span>{/volist}
+        </h1>
+        {else /}
+        <h1 class="site-hero__title">{$props['title']|default=''}</h1>
+        {/if}
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-hero__desc">{$props['subtitle']}</p>
+        {/if}
+        {if condition="!empty($props['ctas'])"}
+        <div class="site-hero__ctas">
+            {volist name="props.ctas" id="cta"}
+            <a class="site-btn site-btn--{$cta['style']|default='primary'}" href="{$cta['url']|default='#'}">{$cta['text']|default=''}</a>
+            {/volist}
+        </div>
+        {/if}
+        {if condition="!empty($props['stats'])"}
+        <div class="site-hero__stats">
+            {volist name="props.stats" id="s"}
+            <div class="site-hero__stat">
+                <strong>{$s['value']|default=''}</strong>
+                <span>{$s['label']|default=''}</span>
+            </div>
+            {/volist}
+        </div>
+        {/if}
+        {if condition="!empty($props['image'])"}
+        <div class="site-hero__media">{:site_picture($props['image'] ?? '', $props['title'] ?? '', '', 'fetchpriority="high" decoding="async"')}</div>
+        {/if}
+    </div>
+</section>

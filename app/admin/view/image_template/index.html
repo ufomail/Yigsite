@@ -1,0 +1,96 @@
+{extend name="common/_container"}
+{block name="title"}图片模板{/block}
+{block name="content"}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <!-- 搜索栏 — ViewGenerator 生成搜索字段 HTML，搜索/重置按钮在骨架中固定；
+                     无搜索字段时 ViewGenerator 注入可见性标记 false，整块隐藏，避免孤立搜索/重置按钮。
+                     注意：本注释内严禁书写花括号美元形式的占位符文本，否则 gen 时会被代入值
+                     （tabform 骨架曾因注释泄漏占位符造成双份渲染事故） -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">  
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">模板标识</button>
+        </div>
+        <input type="text" class="form-control" id="code"
+               placeholder="模板标识" data-search-field>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">模板名称</button>
+        </div>
+        <input type="text" class="form-control" id="name"
+               placeholder="模板名称" data-search-field>
+    </div>
+</div>
+
+
+                    <div class="col-md-2 col-sm-3">               
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('ImageTemplateTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'ImageTemplateTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>   
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 工具栏按钮 — ViewGenerator 生成工具栏按钮 HTML -->
+                        <div class="btn-group-sm" id="ImageTemplateTableToolbar" role="group">
+                        <button type="button" class="btn btn-primary" data-action="add" data-url="ImageTemplate/add?src_menu_id=01M9A8Z456R1QH6S7ZK7DTS8Y0" data-title="新增图片模板" data-check="0" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M9A8Z456R1QH6S7ZK7DTS8Y0">
+    <i class="fa fa-plus"></i> 新增图片模板
+</button>
+<button type="button" class="btn btn-default" data-action="edit" data-url="ImageTemplate/update?src_menu_id=01M9A8Z456R1QH6S7ZK7DTS8Y0" data-title="修改" data-check="1" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M9A8Z456R1QH6S7ZK7DTS8Y0">
+    <i class="fa fa-pencil"></i> 修改
+</button>
+<button type="button" class="btn btn-danger" data-action="soft_delete" data-url="ImageTemplate/delete?src_menu_id=01M9A8Z456R1QH6S7ZK7DTS8Y0" data-title="删除" data-check="2" data-confirm="确定删除选中的记录吗？" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M9A8Z456R1QH6S7ZK7DTS8Y0">
+    <i class="fa fa-trash-o"></i> 删除
+</button>
+<button type="button" class="btn btn-default" data-action="recycle" data-url="ImageTemplate/recycle?src_menu_id=01M9A8Z456R1QH6S7ZK7DTS8Y0" data-title="回收站" data-check="0" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M9A8Z456R1QH6S7ZK7DTS8Y0">
+    <i class="fa fa-recycle"></i> 回收站
+</button>
+
+                        </div>
+
+                        <!-- 数据表格 — 列定义由 ViewGenerator 生成时内联 -->
+                        <table id="ImageTemplateTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-url="ImageTemplate/index"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order=""
+                               data-toolbar="#ImageTemplateTableToolbar"
+                               data-pk-id="id"
+                               data-menu-id="01M9A8Z456R1QH6S7ZK7DTS8Y0"
+                               data-view-name="index"
+                               data-columns='[{"field":"selectItem","checkbox":true,"switchable":false},{"field":"code","title":"模板标识","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"ImageTemplate\/updateField","formatField":"code","formatPk":"id","width":"260px","fieldsetId":"","isLang":0},{"field":"name","title":"模板名称","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"ImageTemplate\/updateField","formatField":"name","formatPk":"id","width":"260px","fieldsetId":"","isLang":0},{"field":"width","title":"画布宽","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"ImageTemplate\/updateField","formatField":"width","formatPk":"id","width":"80px","fieldsetId":"","isLang":0},{"field":"height","title":"画布高","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"ImageTemplate\/updateField","formatField":"height","formatPk":"id","width":"80px","fieldsetId":"","isLang":0},{"field":"background","title":"背景色","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"ImageTemplate\/updateField","formatField":"background","formatPk":"id","width":"400px","fieldsetId":"","isLang":0},{"field":"used","title":"启用","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"启用","0":"停用"},"formatCss":{"1":"#28a745"},"formatter":"gtsys.formatter.badge","formatUrl":"ImageTemplate\/updateField","formatField":"used","formatPk":"id","width":"80px","fieldsetId":"","isLang":0},{"field":"update_time","title":"更新时间","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.date","formatUrl":"ImageTemplate\/updateField","formatField":"update_time","formatPk":"id","width":"150px","fieldsetId":"","isLang":0},{"title":"操作","field":"_actions","align":"left","formatter":"gtsys.formatter.actions","formatPk":"id","actions":[{"id":"01M9A91Q27W9XSDS33KXGZFSTE","name":"查看","typename":"view","url":"ImageTemplate\/view?src_menu_id=01M9A8Z456R1QH6S7ZK7DTS8Y0","param":"id","confirm":"","css":"btn-info btn-outline","style":"","tooltip":"","dialogWidth":"800px","dialogHeight":"80%","menuId":"01M9A8Z456R1QH6S7ZK7DTS8Y0"},{"id":"01M9A91QASB3CSP5QH9EXB4G8S","name":"修改","typename":"edit","url":"ImageTemplate\/update?src_menu_id=01M9A8Z456R1QH6S7ZK7DTS8Y0","param":"id","confirm":"","css":"btn-default","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M9A8Z456R1QH6S7ZK7DTS8Y0"},{"id":"01M9A91QKNTETDW64Y03NYH20D","name":"删除","typename":"soft_delete","url":"ImageTemplate\/delete?src_menu_id=01M9A8Z456R1QH6S7ZK7DTS8Y0","param":"id","confirm":"确定删除选中的记录吗？","css":"btn-danger btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M9A8Z456R1QH6S7ZK7DTS8Y0"}],"width":"158px"}]'>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+
+<script>
+    $(function () {
+        gtsys.initTable($('#ImageTemplateTable'));
+    });
+</script>
+{/block}

@@ -1,0 +1,193 @@
+{extend name="common/_container"}
+{block name="title"}区块管理{/block}
+{block name="content"}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <!-- 搜索栏 — ViewGenerator 生成搜索字段 HTML，搜索/重置按钮在骨架中固定；
+                     无搜索字段时 ViewGenerator 注入可见性标记 false，整块隐藏，避免孤立搜索/重置按钮。
+                     注意：本注释内严禁书写花括号美元形式的占位符文本，否则 gen 时会被代入值
+                     （tabform 骨架曾因注释泄漏占位符造成双份渲染事故） -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">  
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">站点</button>
+        </div>
+        <select class="form-control" id="site_id" data-search-field>
+            <option value="">全部</option>
+                                    {sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}">{$sql.name}</option>
+            {/sql}
+                    </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">页面</button>
+        </div>
+        <select class="form-control" id="page_id" data-search-field>
+            <option value="">全部</option>
+                                    {sql connect="" query="SELECT id, title AS name FROM cd_site_page WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}">{$sql.name}</option>
+            {/sql}
+                    </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">区域</button>
+        </div>
+        <select class="form-control" id="region" data-search-field>
+            <option value="">全部</option>
+                                    <option value="header">页头</option>
+                    <option value="banner">Banner</option>
+                    <option value="main">主体</option>
+                    <option value="aside-left">左栏</option>
+                    <option value="aside-right">右栏</option>
+                    <option value="footer">页脚</option>
+                </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">区块类型</button>
+        </div>
+        <select class="form-control" id="block_type" data-search-field>
+            <option value="">全部</option>
+                                    <option value="hero">主视觉</option>
+                    <option value="rich-text">富文本</option>
+                    <option value="image-text">图文</option>
+                    <option value="feature-grid">功能网格</option>
+                    <option value="module-tabs">模块页签</option>
+                    <option value="stats">数据指标</option>
+                    <option value="logo-wall">logo墙</option>
+                    <option value="case-list">案例列表</option>
+                    <option value="news-list">新闻列表</option>
+                    <option value="faq">FAQ</option>
+                    <option value="comparison-table">对比表</option>
+                    <option value="pricing">价格方案</option>
+                    <option value="cta">行动号召</option>
+                    <option value="contact-form">询价表单</option>
+                    <option value="nav">导航</option>
+                    <option value="footer-links">页脚链接</option>
+                    <option value="copyright">版权</option>
+                    <option value="steps">流程步骤</option>
+                    <option value="team">团队成员</option>
+                    <option value="testimonials">客户评价</option>
+                    <option value="timeline">时间线</option>
+                    <option value="gallery">图片墙</option>
+                    <option value="carousel">轮播</option>
+                    <option value="bento">便当盒网格</option>
+                    <option value="video">视频</option>
+                    <option value="download">资料下载</option>
+                    <option value="banner-bar">通告条</option>
+                    <option value="quick-links">快捷入口</option>
+                    <option value="marquee-text">滚动文字</option>
+                    <option value="accordion">折叠面板</option>
+                    <option value="content-list">内容列表（通用）</option>
+                    <option value="spec-table">规格参数表</option>
+                    <option value="map">地图/到访</option>
+                    <option value="float-contact">悬浮联系</option>
+                    <option value="sticky-story">滚动叙事</option>
+                    <option value="countdown">倒计时</option>
+                    <option value="pricing-toggle">价格切换</option>
+                    <option value="testimonial-slider">评价轮播</option>
+                    <option value="counter">数字滚动</option>
+                    <option value="before-after">前后对比</option>
+                    <option value="toc">页内目录</option>
+                    <option value="search">站内搜索</option>
+                    <option value="raw-html">自定义HTML</option>
+                </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">标题</button>
+        </div>
+        <input type="text" class="form-control" id="title"
+               placeholder="标题" data-search-field>
+    </div>
+</div>
+
+
+                    <div class="col-md-2 col-sm-3">               
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('SiteBlockTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'SiteBlockTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>   
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 工具栏按钮 — ViewGenerator 生成工具栏按钮 HTML -->
+                        <div class="btn-group-sm" id="SiteBlockTableToolbar" role="group">
+                        <button type="button" class="btn btn-success" data-action="restore" data-url="SiteBlock/restore?src_menu_id=01M8P1WMY03KTRNQEZ7368VB1A" data-title="还原" data-check="2" data-confirm="确定还原吗？" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WMY03KTRNQEZ7368VB1A">
+    <i class="fa fa-undo"></i> 还原
+</button>
+<button type="button" class="btn btn-danger" data-action="force_delete" data-url="SiteBlock/forceDelete?src_menu_id=01M8P1WMY03KTRNQEZ7368VB1A" data-title="彻底删除" data-check="2" data-confirm="确定彻底删除吗？" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WMY03KTRNQEZ7368VB1A">
+    <i class="fa fa-trash"></i> 彻底删除
+</button>
+
+                        </div>
+
+                        <!-- 数据表格 — 列定义由 ViewGenerator 生成时内联 -->
+                        <table id="SiteBlockTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-url="SiteBlock/recycle"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order=""
+                               data-toolbar="#SiteBlockTableToolbar"
+                               data-pk-id="id"
+                               data-menu-id="01M8P1WMY03KTRNQEZ7368VB1A"
+                               data-view-name="recycle"
+                               data-columns='[{"field":"selectItem","checkbox":true,"switchable":false},{"field":"site_id","title":"站点","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"SiteBlock\/updateField","formatField":"site_id","formatPk":"id","width":"80px","fieldsetId":"01M8P1WKWVT94XCWSXBJGCG3C0","isLang":0},{"field":"page_id","title":"页面","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"SiteBlock\/updateField","formatField":"page_id","formatPk":"id","width":"80px","fieldsetId":"01M8P1WKWVYVRJV8D0F911QQ27","isLang":0},{"field":"region","title":"区域","align":"center","valign":"middle","sortable":true,"formatMap":{"header":"页头","banner":"Banner","main":"主体","aside-left":"左栏","aside-right":"右栏","footer":"页脚"},"formatCss":{"header":"label-primary","banner":"label-success","main":"label-info","aside-left":"label-warning","aside-right":"label-danger","footer":"label-primary"},"formatter":"gtsys.formatter.label","formatUrl":"SiteBlock\/updateField","formatField":"region","formatPk":"id","width":"104px","fieldsetId":"01M8P1WKWV771JXP6CQY6BN643","isLang":0},{"field":"block_type","title":"区块类型","align":"center","valign":"middle","sortable":true,"formatMap":{"hero":"主视觉","rich-text":"富文本","image-text":"图文","feature-grid":"功能网格","module-tabs":"模块页签","stats":"数据指标","logo-wall":"logo墙","case-list":"案例列表","news-list":"新闻列表","faq":"FAQ","comparison-table":"对比表","pricing":"价格方案","cta":"行动号召","contact-form":"询价表单","nav":"导航","footer-links":"页脚链接","copyright":"版权","steps":"流程步骤","team":"团队成员","testimonials":"客户评价","timeline":"时间线","gallery":"图片墙","carousel":"轮播","bento":"便当盒网格","video":"视频","download":"资料下载","banner-bar":"通告条","quick-links":"快捷入口","marquee-text":"滚动文字","accordion":"折叠面板","content-list":"内容列表（通用）","spec-table":"规格参数表","map":"地图\/到访","float-contact":"悬浮联系","sticky-story":"滚动叙事","countdown":"倒计时","pricing-toggle":"价格切换","testimonial-slider":"评价轮播","counter":"数字滚动","before-after":"前后对比","toc":"页内目录","search":"站内搜索","raw-html":"自定义HTML"},"formatCss":{"hero":"label-primary","rich-text":"label-success","image-text":"label-info","feature-grid":"label-warning","module-tabs":"label-danger","stats":"label-primary","logo-wall":"label-success","case-list":"label-info","news-list":"label-warning","faq":"label-danger","comparison-table":"label-primary","pricing":"label-success","cta":"label-info","contact-form":"label-warning","nav":"label-danger","footer-links":"label-primary","copyright":"label-success","steps":"label-info","team":"label-warning","testimonials":"label-danger","timeline":"label-primary","gallery":"label-success","carousel":"label-info","bento":"label-warning","video":"label-danger","download":"label-primary","banner-bar":"label-success","quick-links":"label-info","marquee-text":"label-warning","accordion":"label-danger","content-list":"label-primary","spec-table":"label-success","map":"label-info","float-contact":"label-warning","sticky-story":"label-danger","countdown":"label-primary","pricing-toggle":"label-success","testimonial-slider":"label-info","counter":"label-warning","before-after":"label-danger","toc":"label-primary","search":"label-success","raw-html":"label-info"},"formatter":"gtsys.formatter.label","formatUrl":"SiteBlock\/updateField","formatField":"block_type","formatPk":"id","width":"144px","fieldsetId":"01M8P1WKWVF6G56VC3CVDKDZ31","isLang":0},{"field":"block_key","title":"节点标识","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"SiteBlock\/updateField","formatField":"block_key","formatPk":"id","width":"260px","fieldsetId":"01M8P1WKWV99SPW6Q4H8K1KFJQ","isLang":0},{"field":"title","title":"标题","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"SiteBlock\/updateField","formatField":"title","formatPk":"id","width":"400px","fieldsetId":"01M8P1WKWV4SCSEPRE682CM0GJ","isLang":0},{"field":"sortid","title":"排序","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.input","formatUrl":"SiteBlock\/updateField","formatField":"sortid","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P1WKWVV1ZR480HHZFKQ7QR","isLang":0},{"field":"status","title":"状态","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"启用","0":"停用"},"formatter":"gtsys.formatter.switch","formatUrl":"SiteBlock\/updateField","formatField":"status","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P1WKWVSVX9QPD0TVFKQ872","isLang":0},{"title":"操作","field":"_actions","align":"left","formatter":"gtsys.formatter.actions","formatPk":"id","actions":[{"id":"01M8P1WMYHX37WMHD8C1VFEK3F","name":"还原","typename":"restore","url":"SiteBlock\/restore?src_menu_id=01M8P1WMY03KTRNQEZ7368VB1A","param":"id","confirm":"确定还原吗？","css":"btn-success btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WMY03KTRNQEZ7368VB1A"},{"id":"01M8P1WMYHKEVRK7DGHJSWBZFH","name":"彻底删除","typename":"force_delete","url":"SiteBlock\/forceDelete?src_menu_id=01M8P1WMY03KTRNQEZ7368VB1A","param":"id","confirm":"确定彻底删除吗？","css":"btn-danger btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WMY03KTRNQEZ7368VB1A"}],"width":"140px"}]'>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['site_id']) window.FMTMAP['site_id'] = {};
+{sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+window.FMTMAP['site_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['page_id']) window.FMTMAP['page_id'] = {};
+{sql connect="" query="SELECT id, title AS name FROM cd_site_page WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+window.FMTMAP['page_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+
+
+<script>
+    $(function () {
+        gtsys.initTable($('#SiteBlockTable'));
+    });
+</script>
+{/block}

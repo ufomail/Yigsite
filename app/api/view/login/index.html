@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <!-- CSRF token（2026-11-01）：登录页用 $ax 提交，$ax 在 beforeSend 里读这个 meta 注入
+         X-CSRF-Token；缺它时「已登录状态下再登录（切换账号）」会被守卫判成写请求回 403。 -->
+    <meta name="csrf-token" content="{:csrf_token()}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="renderer" content="webkit" />
+    <title>登录 - {$appName}</title>
+    <!-- api 应用独立登录页（蓝图：app/sys/template/api/view/login/index.html → app/{应用}/view/login/index.html）
+         自包含壳：只引公共静态资源 + layui，不依赖后台布局（api 应用没有侧栏/顶栏框架）。
+         提交走本应用 Login 控制器的 AJAX 接口，成功按后端返回的 url 跳转（缺省跳接口调试页）。 -->
+    <link href="__PUBLIC__/admin/css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="__PUBLIC__/admin/js/plugins/layui/css/layui.css?v=2.5.6" rel="stylesheet">
+    <!-- 皮肤（2026-12-12 开源版「艺个站 Yigsite」）：hplus 无输出（保持现状）；yig 注入品牌登录皮肤 -->
+    <?php echo \base\AdminSkin::loginCssTags(); ?>
+    <script src="__PUBLIC__/admin/js/jquery.min.js?v=2.1.4"></script>
+    <style>
+        html, body { height: 100%; margin: 0; background: #f2f5f7; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+        .login-wrap { max-width: 380px; margin: 0 auto; padding-top: 9vh; }
+        .login-card { background: #fff; border-radius: 6px; box-shadow: 0 2px 12px rgba(0, 0, 0, .08); padding: 26px 26px 20px; }
+        .login-title { text-align: center; margin: 0 0 6px; font-size: 20px; color: #333; font-weight: 600; }
+        .login-sub { text-align: center; color: #999; font-size: 12px; margin-bottom: 20px; }
+        .login-err { color: #FF5722; font-size: 13px; min-height: 20px; margin-bottom: 6px; }
+        .login-captcha { cursor: pointer; height: 38px; border: 1px solid #e6e6e6; border-radius: 2px; }
+        .login-foot { text-align: center; color: #aaa; font-size: 12px; margin-top: 14px; }
+    </style>
+</head>
+
+<body>
+<div class="login-wrap">
+    <div class="login-card">
+        <h1 class="login-title">{$appName}</h1>
+        <div class="login-sub">接口调试台 · 请使用有权限的账号登录</div>
+
+        <div class="login-err" id="loginErr">{$error}</div>
+
+        <form class="layui-form" id="loginForm" onsubmit="return false;">
+            <div class="layui-form-item">
+                <input type="text" name="username" id="username" class="layui-input" placeholder="账号" autocomplete="off" required>
+            </div>
+            <div class="layui-form-item">
+                <input type="password" name="password" id="password" class="layui-input" placeholder="密码" autocomplete="off" required>
+            </div>
+            {if condition="$captchaEnabled"}
+            <div class="layui-form-item">
+                <div class="layui-row layui-col-space8">
+                    <div class="layui-col-xs7">
+                        <input type="text" name="verify" id="verify" class="layui-input" placeholder="验证码" autocomplete="off">
+                    </div>
+                    <div class="layui-col-xs5">
+                        <img class="login-captcha" id="captchaImg" src="/api/Base/captcha" title="点击刷新" alt="验证码">
+                    </div>
+                </div>
+            </div>
+            {/if}
+            <div class="layui-form-item">
+                <button class="layui-btn layui-btn-fluid" id="loginBtn" type="button">登 录</button>
+            </div>
+        </form>
+
+        <div class="login-foot">登录成功后仅可访问本应用授权范围内的页面</div>
+    </div>
+</div>
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.all.js?v=2.5.6"></script>
+<script type="text/javascript">
+    (function () {
+        var SUCCESS = '{$successCode}';
+        var LOGIN_API = '/api/Login/index';
+
+        function showErr(msg) {
+            $('#loginErr').text(msg || '');
+            if (msg && window.layui && layui.layer) {
+                layui.layer.msg(msg);
+            }
+        }
+
+        // 验证码点击刷新（加时间戳避免浏览器缓存）
+        $('#captchaImg').on('click', function () {
+            this.src = '/api/Base/captcha?t=' + Date.now();
+        });
+
+        function doLogin() {
+            var username = $.trim($('#username').val());
+            var password = $('#password').val();
+            var verify = $('#verify').length ? $.trim($('#verify').val()) : '';
+            if (!username || !password) {
+                showErr('请填写账号与密码');
+                return;
+            }
+
+            $('#loginBtn').addClass('layui-btn-disabled').text('登录中…');
+            $.post(LOGIN_API, { username: username, password: password, verify: verify }, null, 'json')
+                .done(function (res) {
+                    if (res && String(res.status) === String(SUCCESS)) {
+                        window.location.href = (res.data && res.data.url) ? res.data.url : '/api/Debug/index';
+                        return;
+                    }
+                    showErr((res && res.msg) ? res.msg : '登录失败');
+                    $('#captchaImg').click();
+                    $('#loginBtn').removeClass('layui-btn-disabled').text('登 录');
+                })
+                .fail(function (xhr) {
+                    showErr('请求失败（HTTP ' + xhr.status + '）');
+                    $('#loginBtn').removeClass('layui-btn-disabled').text('登 录');
+                });
+        }
+
+        $('#loginBtn').on('click', doLogin);
+        $('#loginForm').on('keydown', function (e) {
+            if (e.key === 'Enter') { doLogin(); }
+        });
+
+        if (window.layui && layui.form) { layui.form.render(); }
+        $('#username').focus();
+    })();
+</script>
+</body>
+
+</html>

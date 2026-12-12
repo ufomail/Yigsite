@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：天青 SaaS（azure）
+   设计参考：SaaS / 云服务
+   用法：cd_site.theme_code = 'azure'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #2563eb;
+    --color-brand-strong: #1d4ed8;
+    --color-brand-soft: #eaf1fe;
+    --color-text: #0f172a;
+    --color-text-muted: #536179;
+    --color-bg: #ffffff;
+    --color-bg-soft: #f5f8fe;
+    --color-border: #dfe7f3;
+    --color-footer-bg: #0b1220;
+    --color-footer-text: #bcc8db;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #2563eb;
+    --color-btn-bg-strong: #1d4ed8;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #2563eb;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

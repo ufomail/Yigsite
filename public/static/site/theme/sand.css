@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：暖沙大地（sand）
+   设计参考：生活方式 / 自然材质
+   用法：cd_site.theme_code = 'sand'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #a1742f;
+    --color-brand-strong: #7d5720;
+    --color-brand-soft: #f7efe0;
+    --color-text: #241d14;
+    --color-text-muted: #6f6250;
+    --color-bg: #fffdf9;
+    --color-bg-soft: #f7f1e6;
+    --color-border: #eadfcb;
+    --color-footer-bg: #1f1810;
+    --color-footer-text: #d8cab2;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #a1742f;
+    --color-btn-bg-strong: #aa8244;
+    --color-btn-ink: #0b0d12;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #a1742f;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

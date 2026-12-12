@@ -1,0 +1,173 @@
+/*!
+ * 艺个站 Yigsite · 登录页皮肤（原创 MIT，yig 专用）
+ * ----------------------------------------------------------------------------
+ * 为什么单独一份：登录页不复用后台容器头（_container.html），它自己引 layui + login.css，
+ * 且背景图由 JS 内联写到 body（`denglu.jpg`，属 H+ 随附素材）。开源版要「全站无 H+ 痕迹」，
+ * 就必须在 yig 模式下把这两件事一起改掉：
+ *   ① 背景改品牌渐变（用 !important 压过 JS 写的内联 background-image）；
+ *   ② 登录卡片与主按钮改品牌靛蓝，与后台一致。
+ * 只在 config('base.admin_skin') === 'yig' 时由 AdminSkin 注入，母机 hplus 完全不受影响。
+ *
+ * @author guangtui
+ */
+
+:root {
+    --yig-primary: #4f46e5;
+    --yig-primary-hover: #4338ca;
+    --yig-text: #1e293b;
+    --yig-text-muted: #64748b;
+    --yig-border: #e2e8f0;
+}
+
+/* ① 背景：品牌渐变取代 H+ 照片（!important 覆盖 JS 内联样式） */
+body {
+    background-image: none !important;
+    background: linear-gradient(135deg, #eef2ff 0%, #f1f5f9 55%, #e0e7ff 100%) !important;
+    background-size: auto !important;
+    background-attachment: scroll !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ② 登录卡片 */
+.layadmin-user-login-box.layadmin-user-login-body {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 14px 44px rgba(30, 41, 59, .14);
+    padding: 34px 32px;
+}
+
+.layadmin-user-login-header h2,
+.layadmin-user-login-header .layui-elip {
+    color: var(--yig-text);
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+/* ③ 输入框：聚焦用品牌色描边 */
+.layadmin-user-login-body .layui-input {
+    height: 44px;
+    border-color: var(--yig-border);
+    border-radius: 8px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.layadmin-user-login-body .layui-input:focus {
+    border-color: #a5b4fc !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
+}
+
+/* ④ 主按钮：layui 默认蓝（#1e9fff）换品牌靛蓝 */
+.layui-btn.layui-bg-blue,
+.layadmin-user-login-body .layui-btn {
+    background-color: var(--yig-primary) !important;
+    border-radius: 8px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+.layui-btn.layui-bg-blue:hover,
+.layadmin-user-login-body .layui-btn:hover {
+    background-color: var(--yig-primary-hover) !important;
+}
+
+/* ⑤ 验证码图片与底部提示 */
+.layadmin-user-login-body .layui-form-item .layui-input-inline img,
+.layadmin-user-login-body img[src*="verify"] {
+    border-radius: 8px;
+    border: 1px solid var(--yig-border);
+    height: 44px;
+}
+.layadmin-user-login-footer,
+.layadmin-user-login-footer a {
+    color: var(--yig-text-muted);
+}
+
+/* ⑥ 登录页骨架（自足实现，替代 layuiAdmin 的 admin.css / login.css）
+   ------------------------------------------------------------------
+   为什么必须自己写：`public/admin/page/login/admin.css` 与 `login.css` 的头部是
+   `layuiAdmin.std-v1.x  LPPL License`，属另一款商业后台套件的分发件——和 H+ 同性质。
+   开源包要干净，yig 模式下这两个文件被导出器剔除，本段负责补回它们的布局职责：
+   撑满视口 + 居中卡片 + 输入框左侧图标占位 + 验证码图尺寸。
+   注意：layui.css（MIT）仍在，栅格与按钮基础样式由它提供，这里只补登录页专属布局。 */
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+.layadmin-user-login {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+/* 关键：容器自带内联 style="display:none"，历史上靠 layuiAdmin 的
+   `.layadmin-user-display-show{display:block!important}` 顶开。
+   剔除该文件后必须由本皮肤补回——否则整页只剩背景（2026-12-12 实测踩到）。
+   注意必须写 `.layadmin-user-login.layadmin-user-display-show` 且值为 **flex**：
+   两个类在同一元素上，若只写 `display:block!important`，会把上面定义的 flex 居中一起打掉
+   （卡片会贴到顶部，同样是实测踩到的）。 */
+.layadmin-user-login.layadmin-user-display-show {
+    display: flex !important;
+}
+
+.layadmin-user-login-main {
+    width: 100%;
+    max-width: 380px;
+}
+
+/* 标题区 */
+.layadmin-user-login-header {
+    text-align: center;
+    margin-bottom: 18px;
+}
+.layadmin-user-login-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+/* 表单卡片 */
+.layadmin-user-login-body {
+    padding: 30px 28px;
+}
+.layadmin-user-login-body .layui-form-item {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+/* 输入框左侧图标 */
+.layadmin-user-login-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #94a3b8;
+    z-index: 1;
+}
+.layadmin-user-login-body .layui-input {
+    padding-left: 40px;
+}
+
+/* 验证码图 */
+.layadmin-user-login-codeimg {
+    width: 100%;
+    height: 44px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+/* 验证码行：左输入右图片（layui 栅格已提供宽度，这里只保证行内垂直对齐） */
+.layadmin-user-login-body .layui-row {
+    display: flex;
+    align-items: center;
+}
+.layadmin-user-login-body .layui-col-xs7,
+.layadmin-user-login-body .layui-col-xs5 {
+    float: none;
+}
+

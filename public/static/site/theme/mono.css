@@ -1,0 +1,71 @@
+/* ==========================================================================
+   主题包：黑白编辑（mono）
+   设计参考：杂志编辑 / 强对比
+   用法：cd_site.theme_code = 'mono'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #000000;
+    --color-brand-strong: #000000;
+    --color-brand-soft: #ededed;
+    --color-text: #000000;
+    --color-text-muted: #555555;
+    --color-bg: #ffffff;
+    --color-bg-soft: #f4f4f4;
+    --color-border: #111111;
+    --color-footer-bg: #000000;
+    --color-footer-text: #cccccc;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #000000;
+    --color-btn-bg-strong: #000000;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #000000;
+
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+}
+
+/* 强对比营销：超大字号、厚重字重、强调块 */
+.site-hero__title {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 900;
+    letter-spacing: -.04em;
+}
+
+.site-section__title {
+    font-weight: 900;
+    letter-spacing: -.03em;
+}
+
+.site-btn--primary {
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    letter-spacing: .02em;
+}
+
+.site-card {
+    border-width: 2px;
+}
+
+.site-card__title {
+    font-weight: 800;
+}
+
+.site-hero__eyebrow {
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+}
+
+.site-cta {
+    border-radius: var(--radius-md);
+}
+
+.site-cta h2 {
+    font-weight: 900;
+}

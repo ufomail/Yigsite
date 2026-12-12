@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="renderer" content="webkit" />
+    <title>API 调试页</title>
+    <!-- api 应用骨架内置调试页（蓝图文件：app/sys/template/api/view/debug/index.html → app/{应用}/view/debug/index.html）
+         说明：本页是**自包含壳**，不 extend 后台 common/_container（api 应用没有 ctxPathUrl / Feng / gtsys 后台引擎），
+         仅引公共静态资源 + 共用调试逻辑 public/admin/js/gtsys-apidebug.js（与 sys「API 调试台」同一份，layui 皮肤）。
+         配置经 data-* 传给 JS（避免在模板中写内联 JS 的花括号）；初始化由 JS 在 DOM ready 时自动完成。
+
+         2026-11-24：版式与间距对齐 sys「API 调试台」——样式统一走公共文件 public/admin/css/gtsys-apidebug.css，
+         本页只保留「body 的 10px 内边距」这一处差异；结构（命令条 + 左导航 + 右工作区）与 sys 页一致。
+         改版式请改公共 CSS（两份页面同时生效），**不要在本文件里复制样式**——两处各写一份必然漂移。 -->
+    <link href="__PUBLIC__/admin/css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="__PUBLIC__/admin/css/font-awesome.css?v=4.7.0b" rel="stylesheet">
+    <link href="__PUBLIC__/admin/js/plugins/layui/css/layui.css?v=2.5.6" rel="stylesheet">
+    <link href="__PUBLIC__/admin/css/gtsys-apidebug.css?v=<?php echo @filemtime(public_path() . 'admin/css/gtsys-apidebug.css') ?: '1.0.0'; ?>" rel="stylesheet">
+    <script src="__PUBLIC__/admin/js/jquery.min.js?v=2.1.4"></script>
+    <style>
+        /* 仅 api 内置页：自包含壳没有 .wrapper-content，页面留白直接由 body 的 10px 提供（与 sys 页同档） */
+        body { margin: 0; padding: 10px; background: #fff; font-size: 13px; }
+    </style>
+</head>
+
+<body>
+<div class="layui-fluid" id="apiDebugRoot" data-api-base="/api/Debug" data-app-id="{$apiDebugAppId}" data-app-dir="{$apiDebugAppDir}" data-fixed-app="1">
+
+    <!-- 调试开关关闭提示（本页由 JS 按固定应用写文本；为空时 CSS 隐藏） -->
+    <div id="adNotes"></div>
+
+    <!-- 顶部命令条：本页应用固定（无应用下拉），代理模式 + 接口清单操作 -->
+    <div class="layui-card ad-toolbar">
+        <div class="layui-card-body">
+            <div class="layui-form ad-toolbar-form" lay-filter="adToolbar">
+                <div class="ad-tb">
+                    <label class="ad-tb-label" for="adMode">代理模式</label>
+                    <div class="ad-tb-mode">
+                        <select id="adMode" title="代理执行模式">
+                            <option value="auto">自动判定</option>
+                            <option value="internal">进程内调度</option>
+                            <option value="http">HTTP 回环</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="ad-tb-actions">
+                    <!-- 工具条按钮一律描边：整页唯一的实心主按钮只留给「发送请求」 -->
+                    <a class="layui-btn layui-btn-sm layui-btn-primary" href="/{$apiDebugAppDir}/Index/interfaces">← 返回接口清单</a>
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="adReload">
+                        <i class="layui-icon layui-icon-refresh"></i> 刷新清单
+                    </button>
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="adCustom">
+                        <i class="layui-icon layui-icon-edit"></i> 自定义请求
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ad-main">
+        <!-- 左：接口导航（搜索 + 最近调试 + 菜单分组） -->
+        <div class="layui-card ad-side">
+            <div class="layui-card-header">
+                <span><i class="layui-icon layui-icon-list"></i> 接口清单</span>
+                <span class="ad-count" id="adCount"></span>
+            </div>
+            <div class="ad-side-search">
+                <i class="layui-icon layui-icon-search"></i>
+                <input type="text" id="adKeyword" autocomplete="off"
+                       placeholder="搜索菜单 / 动作 / 路径">
+                <button type="button" id="adSearchClear" title="清空搜索">×</button>
+            </div>
+            <div class="layui-card-body ad-side-body ad-scroll">
+                <div id="adList" class="ad-list">
+                    <p class="layui-word-aux">正在加载接口清单…</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右：工作区（请求 → 响应） -->
+        <div class="ad-work">
+            <!-- 请求 -->
+            <div class="layui-card ad-req">
+                <div class="layui-card-header">
+                    <span><i class="layui-icon layui-icon-release"></i> 请求</span>
+                    <span class="ad-selected" id="adSelected"></span>
+                    <span class="ad-kbd" title="在请求区任意位置按 Ctrl / ⌘ + Enter 即可发送">Ctrl + Enter</span>
+                </div>
+                <div class="layui-card-body">
+                    <div class="layui-form" lay-filter="adRequest">
+                        <!-- 方法 + 路径：合成一条「地址栏」 -->
+                        <div class="ad-row">
+                            <div class="ad-method">
+                                <select id="adMethod">
+                                    <option>GET</option>
+                                    <option selected>POST</option>
+                                    <option>PUT</option>
+                                    <option>PATCH</option>
+                                    <option>DELETE</option>
+                                </select>
+                            </div>
+                            <input type="text" id="adPath" class="layui-input ad-path"
+                                   placeholder="/{应用目录}/{控制器}/{方法}" autocomplete="off">
+                        </div>
+
+                        <!-- 鉴权：uid 用于本地签发，Authorization 可直接粘贴 -->
+                        <div class="ad-row">
+                            <input type="text" id="adUid" class="layui-input ad-uid"
+                                   placeholder="uid（签发用）" autocomplete="off">
+                            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="adSign">
+                                <i class="layui-icon layui-icon-vercode"></i> 签发 token
+                            </button>
+                            <input type="text" id="adAuth" class="layui-input ad-auth"
+                                   placeholder="Authorization（token，可留空）" autocomplete="off">
+                        </div>
+
+                        <div class="layui-tab layui-tab-brief" lay-filter="adReqTab">
+                            <ul class="layui-tab-title">
+                                <li class="layui-this">按字段填</li>
+                                <li>原始请求</li>
+                                <li>接口说明</li>
+                            </ul>
+                            <div class="layui-tab-content">
+                                <div class="layui-tab-item layui-show" id="adTabFields">
+                                    <div id="adFields">
+                                        <div class="ad-empty">
+                                            <i class="layui-icon layui-icon-tips"></i>
+                                            从左侧选一个接口，参数会按 <b>cd_action.input_schema</b> 合约
+                                            或表格字段自动列出；也可以点「自定义请求」直接手写路径与参数。
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="layui-tab-item" id="adTabRaw">
+                                    <div class="layui-form-item layui-form-text">
+                                        <label class="layui-form-label">Query</label>
+                                        <div class="layui-input-block">
+                                            <textarea id="adQueryJson" class="layui-textarea" rows="2"
+                                                      placeholder='{"page":1,"limit":20}'></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label">Body 类型</label>
+                                        <div class="layui-input-block">
+                                            <select id="adBodyType">
+                                                <option value="form">form（表单）</option>
+                                                <option value="json">json</option>
+                                                <option value="raw">raw（原始体）</option>
+                                                <option value="multipart">multipart（含文件）</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="layui-form-item layui-form-text">
+                                        <label class="layui-form-label">Body</label>
+                                        <div class="layui-input-block">
+                                            <textarea id="adBody" class="layui-textarea" rows="4"
+                                                      placeholder='goods_name=测试&stock=10'></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label">文件</label>
+                                        <div class="layui-input-block">
+                                            <input type="file" id="adFiles" class="layui-input" multiple data-file-drop>
+                                            <div class="layui-word-aux" id="adFilesInfo">
+                                                选择或拖入文件后将以 multipart 提交（单文件 ≤2MB，最多 5 个）；字段名默认 file（多文件 file1/file2…）。
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="layui-tab-item" id="adTabDoc">
+                                    <div id="adDocBody">
+                                        <p class="layui-word-aux">请选择左侧接口查看接口说明。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 发送行 -->
+                        <div class="ad-send-row">
+                            <button type="button" class="layui-btn" id="adSend">
+                                <i class="layui-icon layui-icon-release"></i> 发送请求
+                            </button>
+                            <span id="adConfirmWrap">
+                                <input type="checkbox" id="adConfirm" lay-skin="primary"
+                                       title="我确认执行该危险操作（删除族）">
+                            </span>
+                            <span id="adHint"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 响应 -->
+            <div class="layui-card ad-resp">
+                <div class="layui-card-header">
+                    <span><i class="layui-icon layui-icon-survey"></i> 响应</span>
+                    <span id="adHttpCode" class="layui-badge layui-bg-gray">-</span>
+                    <span id="adBizStatus" class="layui-badge layui-bg-gray">-</span>
+                    <span class="ad-meta" id="adElapsed"></span>
+                    <span class="ad-meta" id="adSize"></span>
+                    <span class="ad-meta" id="adModeUsed"></span>
+                    <span class="ad-resp-actions">
+                        <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="adCopyResp"
+                                title="复制当前 Tab 的响应内容">
+                            <i class="layui-icon layui-icon-file-b"></i> 复制
+                        </button>
+                    </span>
+                </div>
+                <div class="layui-card-body">
+                    <div class="layui-tab layui-tab-brief" lay-filter="adRespTab">
+                        <ul class="layui-tab-title">
+                            <li class="layui-this">格式化</li>
+                            <li>原始</li>
+                            <li>响应头</li>
+                            <li>curl 命令</li>
+                            <li>历史</li>
+                        </ul>
+                        <div class="layui-tab-content ad-scroll">
+                            <div class="layui-tab-item layui-show" id="adRespPretty"><pre id="adRespPrettyBody">-</pre></div>
+                            <div class="layui-tab-item" id="adRespRaw"><pre id="adRespRawBody">-</pre></div>
+                            <div class="layui-tab-item" id="adRespHeaders"><pre id="adRespHeadersBody">-</pre></div>
+                            <div class="layui-tab-item" id="adRespCurl">
+                                <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="adCopyCurl">
+                                    <i class="layui-icon layui-icon-file-b"></i> 复制 curl
+                                </button>
+                                <pre id="adRespCurlBody" style="margin-top: 6px;">-</pre>
+                            </div>
+                            <div class="layui-tab-item" id="adRespHistory">
+                                <div id="adHistory">
+                                    <p class="layui-word-aux">暂无历史（仅保留本次浏览器会话内记录）</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.all.js?v=2.5.6"></script>
+<script src="__PUBLIC__/admin/js/gtsys-apidebug.js?v=<?php echo @filemtime(public_path() . 'admin/js/gtsys-apidebug.js') ?: '1.0.0'; ?>"></script>
+<script type="text/javascript">
+    // 应用固定：配置从根容器 data-* 读取，无需内联参数
+    layui.use(['form', 'element'], function () {
+        gtsys.apiDebug.init();
+    });
+</script>
+</body>
+
+</html>

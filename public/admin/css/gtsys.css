@@ -1,0 +1,10 @@
+/* gtsys 补充样式 */
+
+/* 多选框（type=7）拖拉排序：选项项显示可拖拽光标 */
+[data-sortable="checkbox"] .gtsys-sort-item {
+    cursor: move;
+    display: inline-block;
+}
+[data-sortable="checkbox"] .gtsys-sort-item[draggable="true"]:active {
+    cursor: grabbing;
+}

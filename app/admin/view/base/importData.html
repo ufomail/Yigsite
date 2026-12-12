@@ -1,0 +1,380 @@
+{extend name='common/_container'}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <!-- ======= 第 1 步：上传 / 下载模板 ======= -->
+        <div id="impStep1">
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Excel 文件：</label>
+                    <div class="col-sm-6">
+                        <input type="file" id="impFile" class="form-control" accept=".xlsx,.xls,.csv">
+                    </div>
+                    <div class="col-sm-3">
+                        <button type="button" class="btn btn-link" id="impDownloadTpl">
+                            <i class="fa fa-download"></i> 下载空表头模板
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-9">
+                        <button type="button" class="btn btn-info" id="impUploadBtn">
+                            <i class="fa fa-upload"></i> 解析文件
+                        </button>
+                        <span class="help-block" style="display:inline;margin-left:8px;">
+                            支持 .xlsx/.xls/.csv；表头须与字段名匹配（如"编号/名称/数量/状态/品牌"）
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======= 第 2 步：映射确认 ======= -->
+        <div id="impStep2" style="display:none">
+            <h5 style="margin-top:0">映射确认
+                <small id="impMetaInfo" class="text-muted"></small>
+            </h5>
+            <div class="row" style="margin-bottom:8px">
+                <div class="col-sm-6">
+                    <label class="radio-inline"><input type="radio" name="impMode" value="1" checked> 仅新增</label>
+                    <label class="radio-inline"><input type="radio" name="impMode" value="2"> 按匹配键新增或更新</label>
+                </div>
+                <div class="col-sm-6" id="impKeyWrap" style="display:none">
+                    <label class="control-label" style="font-weight:normal">匹配键（唯一键）：</label>
+                    <select id="impUpdateKey" class="form-control input-sm" style="display:inline-block;width:200px"></select>
+                </div>
+            </div>
+            <table class="table table-bordered table-condensed">
+                <thead><tr><th style="width:120px">Excel 表头列</th><th>目标字段</th><th style="width:120px">操作</th></tr></thead>
+                <tbody id="impMapBody"></tbody>
+            </table>
+            <div class="checkbox" style="margin:6px 0">
+                <label><input type="checkbox" id="impSaveTpl" checked> 保存为模板（下次同表头免确认直接导入）</label>
+            </div>
+            <button type="button" class="btn btn-primary" id="impStartBtn"><i class="fa fa-play"></i> 开始导入</button>
+            <button type="button" class="btn btn-default" id="impBack1"><i class="fa fa-arrow-left"></i> 重选文件</button>
+        </div>
+
+        <!-- ======= 第 3 步：执行进度 ======= -->
+        <div id="impStep3" style="display:none;padding:30px 0">
+            <div class="progress" style="margin-bottom:8px">
+                <div id="impBar" class="progress-bar progress-bar-info" style="width:0%">0%</div>
+            </div>
+            <p class="text-muted" id="impProgressText">准备执行…</p>
+        </div>
+
+        <!-- ======= 第 4 步：结果回执 ======= -->
+        <div id="impStep4" style="display:none">
+            <h5 style="margin-top:0">导入结果</h5>
+            <p id="impResultSummary" class="lead" style="margin:10px 0"></p>
+            <div id="impErrorWrap" style="display:none;max-height:260px;overflow:auto">
+                <table class="table table-bordered table-condensed">
+                    <thead><tr><th style="width:80px">Excel 行</th><th style="width:110px">字段</th><th style="width:160px">错误码</th><th style="width:60px">列</th><th style="width:150px">原值</th><th>失败原因</th></tr></thead>
+                    <tbody id="impErrorBody"></tbody>
+                </table>
+            </div>
+            <button type="button" class="btn btn-default" id="impErrDl" style="display:none">
+                <i class="fa fa-download"></i> 下载失败清单
+            </button>
+            <button type="button" class="btn btn-warning" id="impRetry" style="display:none">
+                <i class="fa fa-refresh"></i> 重试失败项
+            </button>
+            <button type="button" class="btn btn-primary" id="impDone"><i class="fa fa-check"></i> 完成</button>
+            <button type="button" class="btn btn-default" id="impAgain"><i class="fa fa-refresh"></i> 再次导入</button>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+/* Excel 批量导入向导（P1 试点）：upload → confirm → execute(page) → finish
+ * 依赖 base\ImportService + app\sys\controller\Import 公共 API。
+ * menu_id 由入口控制器（type7 import 方法）从 ?menu_id= 读出并 assign 为 importMenuId。
+ */
+var MENU_ID = '{$importMenuId|default=0}'; /* ULID：勿用 parseInt（2026-10-11） */
+    /* 动作级模板绑定（config.import_template，2026-10-11）：非空则"下载空表头模板"取该模板的
+       表头快照（照它填数能被 hash 命中、免人工映射）；为空则按菜单字段出通用空表头 */
+    var IMPORT_TPL = '{$importTemplate|default=''}';
+var state = { stash: '', ext: '', hash: '', file_name: '', start_line: 1, header: [], total: 0, taskKey: '' };
+
+function impGo(step) {
+    for (var i = 1; i <= 4; i++) { $('#impStep' + i).toggle(i === step); }
+}
+function impErr(msg) { Feng.error(msg || '操作失败'); }
+
+$('#impDownloadTpl').on('click', function () {
+    if (!MENU_ID || MENU_ID === '0') { impErr('缺少菜单参数，无法生成模板'); return; }
+    window.location.href = Feng.ctxPath + '/Import/template?src_menu_id=' + MENU_ID
+        + (IMPORT_TPL ? '&template=' + encodeURIComponent(IMPORT_TPL) : '');
+});
+
+/* 第 1 步：解析文件 */
+$('#impUploadBtn').on('click', function () {
+    var file = $('#impFile')[0].files && $('#impFile')[0].files[0];
+    if (!file) { Feng.info('请先选择文件'); return; }
+    var fd = new FormData();
+    fd.append('import_file', file);
+    fd.append('menu_id', MENU_ID);
+    $('#impUploadBtn').prop('disabled', true).text('解析中…');
+    $.ajax({
+        url: Feng.ctxPath + '/Import/upload',
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function (res) {
+            $('#impUploadBtn').prop('disabled', false).text('解析文件');
+            if (!res || res.status !== '00') { impErr(res && res.msg); return; }
+            var d = res.data;
+            state.stash = d.stash; state.ext = d.ext; state.hash = d.hash;
+            state.file_name = d.file_name; state.start_line = d.start_line;
+            state.header = d.header || []; state.total = d.total_rows;
+            state.header_mode = d.header_mode || 'whitelist';
+            // 模板命中（0 配置极速通道）：沿用模板模式（mode/update_key）直接建任务执行
+            if (d.template && d.template.map && d.template.map.length) {
+                buildTaskFromMap(d.template.map, true,
+                    d.template.mode || 1, d.template.update_key || '');
+            } else {
+                renderMap(d);
+                impGo(2);
+            }
+        },
+        error: function () { $('#impUploadBtn').prop('disabled', false).text('解析文件'); impErr('上传请求失败'); }
+    });
+});
+
+/* 第 2 步：映射面板渲染（每列下拉可选白名单字段或忽略） */
+function fieldOptions(selected) {
+    var opts = ['<option value="">（忽略此列）</option>'];
+    var names = window.__impFields || [];
+    for (var i = 0; i < names.length; i++) {
+        var f = names[i];
+        opts.push('<option value="' + f.field + '"' + (f.field === selected ? ' selected' : '') + '>' + f.name + '</option>');
+    }
+    return opts.join('');
+}
+function renderMap(d) {
+    window.__impFields = null;
+    window.__impKeys = [];
+    $.ajax({
+        url: Feng.ctxPath + '/Import/whitelist?src_menu_id=' + MENU_ID,
+        type: 'GET',
+        dataType: 'json',
+        success: function (r) {
+            if (r.status !== '00') { impErr(r.msg); return; }
+            var rd = r.data;
+            window.__impFields = rd.fields || rd || [];
+            window.__impKeys = rd.unique_keys || [];
+            fillKeySelect(); // 匹配键下拉 + 模式联动（当前 step2 DOM 已存在）
+            paintMap(d);
+        },
+        error: function () { impErr('加载可导入字段失败'); }
+    });
+}
+/* 模式单选联动：mode=2 显示匹配键下拉（无唯一键候选则禁用更新模式） */
+function fillKeySelect() {
+    var keys = window.__impKeys || [];
+    var opts = [];
+    for (var i = 0; i < keys.length; i++) {
+        var label = keys[i];
+        for (var j = 0; j < (window.__impFields || []).length; j++) {
+            if (window.__impFields[j].field === keys[i]) { label = window.__impFields[j].name + '（' + keys[i] + '）'; break; }
+        }
+        opts.push('<option value="' + keys[i] + '">' + label + '</option>');
+    }
+    $('#impUpdateKey').html(opts.join(''));
+    var canMode2 = keys.length > 0;
+    $('input[name="impMode"][value="2"]').prop('disabled', !canMode2);
+    if (!canMode2) {
+        $('input[name="impMode"][value="1"]').prop('checked', true);
+        $('#impKeyWrap').hide();
+    } else if ($('input[name="impMode"]:checked').val() === '2') {
+        $('#impKeyWrap').show();
+    }
+    $('input[name="impMode"]').off('change.imp').on('change.imp', function () {
+        $('#impKeyWrap').toggle($('input[name="impMode"]:checked').val() === '2');
+    });
+}
+function paintMap(d) {
+    var auto = autoMap(d.header); // 与引擎一致：名称/字段标识精确或包含
+    var rows = [];
+    for (var c = 0; c < d.header.length; c++) {
+        var sel = auto[c] || '';
+        var isRef = isRefField(sel);
+        rows.push('<tr>'
+            + '<td>' + $('<span>').text(d.header[c]).html() + '</td>'
+            + '<td><select class="form-control input-sm imp-field-sel" data-col="' + c + '">' + fieldOptions(sel) + '</select>'
+            + (isRef ? '<div class="text-muted" style="font-size:12px">引用列（名称→来源表）</div>' : '')
+            + '</td>'
+            + '<td><button type="button" class="btn btn-xs btn-danger imp-skip" data-col="' + c + '">忽略</button></td>'
+            + '</tr>');
+    }
+    $('#impMapBody').html(rows.join(''));
+    $('#impMetaInfo').html('共 ' + state.total + ' 行数据，起始行 ' + state.start_line
+        + (state.header_mode === 'fallback' ? '，<span class="text-warning">表头未按字段名匹配，请手动选择各列映射</span>' : ''));
+    // 事件
+    $('#impMapBody').off('change', '.imp-field-sel').on('change', '.imp-field-sel', function () { });
+    $('#impMapBody').off('click', '.imp-skip').on('click', '.imp-skip', function () {
+        $('.imp-field-sel[data-col="' + $(this).data('col') + '"]').val('');
+    });
+}
+
+/* 前端简化自动匹配（与引擎一致：精确名/字段标识优先，含匹配次之） */
+function autoMap(header) {
+    var fields = window.__impFields || [];
+    var out = {};
+    header.forEach(function (title, col) {
+        var best = '';
+        var bestScore = 0;
+        fields.forEach(function (f) {
+            var score = 0;
+            if (f.name === title || f.field === title) { score = 3; }
+            else if (f.name && f.name.indexOf(title) >= 0) { score = 1; }
+            if (score > bestScore) { bestScore = score; best = f.field; }
+        });
+        if (bestScore >= 2) { out[col] = best; }
+    });
+    return out;
+}
+function isRefField(field) {
+    var fields = window.__impFields || [];
+    for (var i = 0; i < fields.length; i++) {
+        if (fields[i].field === field && fields[i].import_ref) { return true; }
+    }
+    return false;
+}
+
+/* 开始导入：拼 map_json（保留选中列；引用列带 ref 与"自动建"开关默认关）→ confirm 建任务 */
+$('#impStartBtn').on('click', function () {
+    var map = [];
+    $('#impMapBody .imp-field-sel').each(function () {
+        var $s = $(this), col = parseInt($s.data('col'), 10);
+        var field = $s.val();
+        var title = state.header[col] || '';
+        if (!field) { map.push({ col: col, title: title, field: null, name: null }); return; }
+        var item = { col: col, title: title, field: field, name: field };
+        // 引用列带 ref（导入按名称解析来源）；自动建默认关（试点字段未开 create）
+        if (isRefField(field)) {
+            for (var i = 0; i < (window.__impFields || []).length; i++) {
+                if (window.__impFields[i].field === field && window.__impFields[i].import_ref) {
+                    item.ref = $.extend({}, window.__impFields[i].import_ref);
+                }
+            }
+        }
+        map.push(item);
+    });
+    buildTaskFromMap(map, $('#impSaveTpl').is(':checked'),
+        $('input[name="impMode"]:checked').val() || '1', $('#impUpdateKey').val() || '');
+});
+
+/* 统一建任务：map 终稿 + 模式（1 仅新增 / 2 按唯一键新增或更新）→ POST confirm */
+function buildTaskFromMap(map, saveTpl, mode, updateKey) {
+    mode = mode || '1';
+    updateKey = updateKey || '';
+    impGo(3);
+    $('#impProgressText').text('正在创建导入任务…');
+    $.post(Feng.ctxPath + '/Import/confirm', {
+        menu_id: MENU_ID, stash: state.stash, ext: state.ext,
+        file_name: state.file_name, hash: state.hash, start_line: state.start_line,
+        map_json: JSON.stringify(map), save_template: saveTpl ? 1 : 0,
+        mode: mode, update_key: updateKey
+    }, function (res) {
+        if (!res || res.status !== '00') { impGo(2); impErr(res && res.msg); return; }
+        state.taskKey = res.data.task_key;
+        runPages();
+    }, 'json');
+}
+
+/* 第 3 步：分页执行（page 递增直至 finished），随后 finish 汇总 */
+function runPages() {
+    var page = 0;
+    var step = function () {
+        $.post(Feng.ctxPath + '/Import/execute', { task_key: state.taskKey, page: page }, function (res) {
+            if (!res || res.status !== '00') { impErr(res && res.msg); return; }
+            var d = res.data;
+            page++;
+            var pct = Math.min(100, Math.round((page * 50 / Math.max(1, state.total)) * 100));
+            $('#impBar').css('width', pct + '%').text(pct + '%');
+            $('#impProgressText').text('已处理 ' + Math.min(state.total, page * 50) + ' / ' + state.total + ' 行…');
+            if (d.finished || d.fail > 0 && !d.finished && page > 10000) { } // 防呆
+            if (d.finished) { doFinish(); }
+            else { step(); }
+        }, 'json');
+    };
+    step();
+}
+function doFinish() {
+    $.post(Feng.ctxPath + '/Import/finish', { task_key: state.taskKey }, function (res) {
+        if (!res || res.status !== '00') { impErr(res && res.msg); return; }
+        var d = res.data;
+        $('#impProgressText').text('完成');
+        showResult(d);
+    }, 'json');
+}
+function showResult(d) {
+    // success=新增行、updated=更新行（mode2）、created=自动建引用、fail=失败行
+    var summary = '<span class="text-success">新增 ' + d.success + '</span>'
+        + (d.updated ? '，<span class="text-info">更新 ' + d.updated + '</span>' : '')
+        + (d.created ? '，<span class="text-primary">自动新建引用 ' + d.created + '</span>' : '')
+        + (d.fail ? '，<span class="text-danger">失败 ' + d.fail + '</span>' : '')
+        + '，共 ' + (d.success + d.updated + d.fail) + ' 行';
+    $('#impResultSummary').html(summary);
+    // 失败行 + 跳过行（页脚/合计）合并展示：两处同一份结构，下载的 xlsx 也读同一份
+    var errList = (d.errors || []).concat(d.skipped || []);
+    if (errList.length) {
+        var rows = [];
+        for (var i = 0; i < errList.length; i++) {
+            var e = errList[i];
+            rows.push('<tr><td>' + e.row + '</td><td>' + (e.field || '') + '</td><td><code>' + (e.code || '') + '</code></td><td>' + (e.col >= 0 ? (e.col + 1) : '') + '</td><td>' + $('<span>').text(e.raw || '').html() + '</td><td>' + $('<span>').text(e.reason).html() + '</td></tr>');
+        }
+        $('#impErrorBody').html(rows.join(''));
+        $('#impErrorWrap').show();
+        // 失败清单下载（落库 cd_import_log.error_json，供对照原文件修正后重导）
+        $('#impErrDl').show().off('click').on('click', function () {
+            window.location.href = Feng.ctxPath + '/Import/errorFile?task_key=' + state.taskKey;
+        });
+    } else {
+        $('#impErrorWrap').hide();
+        $('#impErrDl').hide();
+    }
+    // D4：有失败行且后端保留了原始数据 → 提供“只重试失败项”
+    if (d.retry_total > 0) {
+        $('#impRetry').show().off('click').on('click', retryFailed);
+    } else {
+        $('#impRetry').hide();
+    }
+    impGo(4);
+}
+
+/* D4（2026-11-13）：只重试失败项 —— 后端用失败行原始数据重建小任务，前端复用 runPages/finish */
+function retryFailed() {
+    if (!state.taskKey) { return; }
+    $('#impRetry').prop('disabled', true).text('正在创建重试任务…');
+    $.post(Feng.ctxPath + '/Import/retry', { task_key: state.taskKey }, function (res) {
+        $('#impRetry').prop('disabled', false).html('<i class="fa fa-refresh"></i> 重试失败项');
+        if (!res || res.status !== '00') { impErr(res && res.msg); return; }
+        state.taskKey = res.data.task_key;
+        state.total = res.data.total;
+        $('#impBar').css('width', '0%').text('0%');
+        impGo(3);
+        $('#impProgressText').text('准备重试 ' + state.total + ' 行失败数据…');
+        runPages();
+    }, 'json');
+}
+
+/* 4 步收尾按钮 */
+$('#impDone').on('click', function () {
+    if (window.parent && parent.layer) { parent.layer.close(parent.layer.getFrameIndex(window.name)); }
+    else { window.close(); }
+});
+$('#impAgain').on('click', function () {
+    state = { stash: '', ext: '', hash: '', file_name: '', start_line: 1, header: [], total: 0, taskKey: '' };
+    $('#impFile').val(''); $('#impErrorBody').html(''); $('#impMapBody').html('');
+    $('#impBar').css('width', '0%').text('0%');
+    impGo(1);
+});
+$('#impBack1').on('click', function () { impGo(1); });
+impGo(1);
+</script>
+{/block}

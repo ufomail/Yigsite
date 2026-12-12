@@ -1,0 +1,17 @@
+# 艺个站 Yigsite —— 一条命令起服务
+#
+#   docker compose up -d --build
+#   浏览器打开 http://localhost:8080
+#
+# 数据持久化：database/ 挂进容器，容器重建不丢站；备份 = 复制该目录。
+services:
+  yigsite:
+    build: .
+    image: yigsite:local
+    ports:
+      - "8080:9000"
+    volumes:
+      - ./database:/app/database
+      - ./public/uploads:/app/public/uploads
+      - ./runtime:/app/runtime
+    restart: unless-stopped

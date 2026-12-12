@@ -1,0 +1,228 @@
+<!--@gen:protected-->
+{extend name="common/_container"}
+<!--@gen:protected-->
+{block name="title"}文件选择·选择{/block}
+{block name="content"}
+<!-- 单选列表选择页骨架（view_template='select'，2026-09-10）
+     承接原手写样板控制器 Picker（Picker/menu + menuData）的功能：
+     本页为"目标菜单自身生成的选择页"，由该菜单一条 type=1(list)、view_template='select' 的
+     动作（父=根列表动作）产出；表单字段（type16/17 选择录入 popup.php）与行内弹窗列
+     （formatter.popup）把弹窗源 url 指向 {控制器}/{select动作名} 即可（如 Menu/select）。
+
+     回填协议（与旧 Picker 全同，gtsys.js 侧零改动）：
+       - 打开参数：?field=目标字段名；行内编辑再加 &mode=row&table=&pk=&fmturl=（openRowPopup 携带）
+       - 文本列声明（可选，2026-09-11）：&text_field=<列名>——默认回填文本取「title→name→主键」，
+         目标表两列都没有时（如测试表 t_field）只能回填主键；调用方在弹窗源 URL 上带该参数即可
+         改取指定列（cd_field.config 例：{"url":"Tfield/select?text_field=t_text"}）
+       - 保存：parent.gtsys.popupSelected(field, 主键, 文本)（表单）
+            或 parent.gtsys.rowPopupSelected(field, 文本, {table,pk,fmturl})（行内）
+       - 联动回填（可选，2026-09-22）：&sync=目标字段:取值列[;目标字段:取值列]——选中一行后，
+         除回填主字段，还把行数据里「取值列」的值同步写到父表单另一控件（典型：数据源 → 数据源类型）
+       - 关闭：必须在本页 iframe 上下文调 gtsys.closeDialog()（window.name 定位自身弹窗），
+               切勿放进父窗口回调函数，否则误关承载表单的父弹窗（2026-09-10 实测）
+     值/文本列约定：值=行主键（data-pk-id）；文本优先取 text_field 声明列，其次 title 列，
+     回退 name 列、再回退主键值。 -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <div class="alert alert-info" style="margin-bottom:10px;">
+                    <i class="fa fa-info-circle"></i> 点击行只选中，点「保存」回填到父页面；双击行＝直接选中并保存。不保存请点「关闭」。支持 ↑↓ 移行、Enter 确认、Esc 关闭。列表里没有想要的文件？用下面的「上传新文件」直接传，传完自动刷新并选中新文件。
+                </div>
+                <!-- 选择页内上传（2026-12-02）：媒体库没有目标文件时不再逼用户关窗去表单里传。
+                     上传成功后写回隐藏域 → 触发 change → 刷新列表（新文件按 create_time desc 排最前）。
+                     注意：本文件已加整文件保护（见首行标记），`gen business --force` 不会覆盖。 -->
+                <div class="picker-upload-bar">
+                    <span id="pickerUploadBtn"></span>
+                    <input type="hidden" id="pickerUploadField" value="">
+                    <span class="text-muted picker-upload-hint">支持 pdf / doc / xls / ppt / zip / mp4 等；传完自动刷新列表，再点一下新文件即可选中。</span>
+                </div>
+                <!-- 搜索栏 — ViewGenerator 按目标菜单 search_show 字段生成，数据接口与页面自身同源（select 方法为
+                     list.php 同款列表方法）；无搜索字段时整块隐藏 -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">原始文件名</button>
+        </div>
+        <input type="text" class="form-control" id="file_name"
+               placeholder="原始文件名" data-search-field>
+    </div>
+</div>
+
+
+                    <div class="col-md-2 col-sm-3">
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('FileTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'FileTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 单选列表：列由 ViewGenerator 生成（select 形态：无勾选列/无操作列/无单元格点击等行内交互）。
+                             交互由 public/admin/js/gtsys-picker.js 按 data-gt-picker 标记接管（2026-09-30 P0）：
+                             单选/双击确认/键盘/已选预查高亮/加载失败提示全站一份，骨架不再内联脚本。
+                             刷新按钮已恢复（data-show-refresh 缺省 true）；列选择保持关闭（data-show-columns=false）。 -->
+                        <table id="FileTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-gt-picker
+                               data-url="Picker.File/select"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order="create_time desc"
+                               data-toolbar="#FileTableToolbar"
+                               data-pk-id="id"
+                               data-menu-id="01M8T95T81XHEP6Z1YHDTVYZN4"
+                               data-view-name="select"
+                               data-picker-value-once="{:htmlspecialchars((string) input('get.picker_value', ''), ENT_QUOTES)}"
+                               data-show-columns="false"
+                               data-gt-picker-multiple="false"
+                               data-columns='[{"field":"filepath","title":"文件路径","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","width":"260px","fieldsetId":"","isLang":0},{"field":"file_name","title":"原始文件名","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","width":"400px","fieldsetId":"","isLang":0},{"field":"file_size","title":"大小(字节)","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","width":"92px","fieldsetId":"","isLang":0},{"field":"create_time","title":"上传时间","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.date","width":"150px","fieldsetId":"","isLang":0}]'>
+                        </table>
+                        <div id="FileTableToolbar" style="display:none;"></div>
+                        <div class="picker-footer">
+                            <div class="picker-footer-info">
+                                <!-- 结果计数（P1）：gtsys-picker.js 填充「共 N 条」 -->
+                                <span class="picker-count" data-gt-picker-count></span>
+                                <!-- 已选反馈栏（P0-4）：gtsys-picker.js 填充「已选：xxx」；未选时保存按钮禁用 -->
+                                <span class="picker-selected-bar text-muted" data-gt-picker-bar data-empty="已选：—">已选：—</span>
+                            </div>
+                            <div class="picker-footer-btns">
+                                <button type="button" class="btn btn-primary" id="pickerSaveBtn" disabled>
+                                    <i class="fa fa-check"></i> 保存
+                                </button>
+                                <button type="button" class="btn btn-default" id="pickerCloseBtn">
+                                    <i class="fa fa-close"></i> 关闭
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    /* 单选高亮：点击行标记选中态（不做 radio/checkbox 依赖，保持"点行→保存"语义直观） */
+    #FileTable tbody tr.picker-selected td {
+        background-color: #d9edf7 !important;
+    }
+    /* 已选反馈栏（P0-4）：浅底一行，未选为灰、已选转深色 */
+    .picker-selected-bar {
+        display: inline-block;
+        min-width: 200px;
+        padding: 4px 10px;
+        border-radius: 3px;
+        background: #f7f9fb;
+    }
+    /* 粘性 footer 操作条（P1）：计数 + 已选栏 + 保存/关闭 固定在列表底部（长列表不用滚到底） */
+    .picker-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin-top: 10px;
+        padding: 8px 10px;
+        background: #fff;
+        border-top: 1px solid #e6e6e6;
+    }
+    .picker-footer-info { display: flex; align-items: center; gap: 12px; }
+    .picker-count { color: #666; }
+    /* 选择页缩略图放大（2026-12-02）：列表 formatter 给的 60×40 缩略图是给「主列表」用的，
+       而选择页是**专门用来挑图**的，图太小等于让人看色块 —— 这里只放大选择页内的图片单元格，
+       不影响任何列表页（选择器限定 table[data-gt-picker]）。同时去掉单元格多余内边距，
+       让一行能放下更多图。 */
+    table[data-gt-picker] tbody td img {
+        max-width: 120px !important;
+        max-height: 90px !important;
+        height: auto !important;
+        border-radius: 2px;
+    }
+    table[data-gt-picker] tbody td { padding-top: 4px; padding-bottom: 4px; }
+    /* 选择页内上传条（2026-12-02）：按钮 + 说明同一行，说明在小屏自动换行 */
+    .picker-upload-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 10px;
+        padding: 8px 10px;
+        background: #f7f9fb;
+        border: 1px dashed #d9e2ec;
+        border-radius: 4px;
+    }
+    .picker-upload-hint { font-size: 12px; }
+</style>
+{/block}
+{block name="script"}
+
+
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js"></script>
+<script>
+/**
+ * 文件选择页内上传（2026-12-02）
+ *
+ * 与图片选择页同一实现，只把 filetype 换成 'file'（accept 放开全部扩展名）。
+ * 传完写回隐藏域 → change → 刷新列表（新文件排最前）。
+ */
+(function () {
+    var $ = window.jQuery;
+    if (!$ || typeof window.uploader !== 'function') {
+        return;
+    }
+    var $table = $('table[data-gt-picker]').first();
+    var tableId = $table.attr('id') || 'FileTable';
+    var $field = $('#pickerUploadField');
+    var pendingPick = '';   // 上传成功待选中的 filepath（列表刷新后命中即自动点选）
+
+    window.uploader('pickerUploadBtn', 'pickerUploadField', 'file', false, '', '{:getUploadServerUrl()}');
+
+    $field.on('change', function () {
+        var url = $.trim($(this).val() || '');
+        if (!url) { return; }
+        pendingPick = url;
+        if (window.Feng && window.Feng.info) {
+            window.Feng.info('上传成功，正在刷新列表…');
+        }
+        setTimeout(function () {
+            if (window.gtsys && typeof window.gtsys.search === 'function') {
+                window.gtsys.search(tableId);
+            } else {
+                window.location.reload();
+            }
+        }, 60);
+    });
+
+    // 列表刷新后自动选中刚上传的文件（与图片页同一实现）
+    $table.on('load-success.bs.table', function () {
+        if (!pendingPick) { return; }
+        var target = pendingPick;
+        pendingPick = '';
+        var rows = [];
+        try { rows = $table.bootstrapTable('getData') || []; } catch (e) { return; }
+        for (var i = 0; i < rows.length; i++) {
+            if (String(rows[i].filepath || '') !== target) { continue; }
+            var $tr = $table.find('tbody > tr[data-index="' + i + '"]');
+            // bootstrap-table 把 click 绑在 **td** 上（`$body.find('> tr[data-index] > td').on('click')`），
+            // 直接 trigger 在 tr 上不会冒泡到 td，选择不会发生 —— 必须点单元格。
+            if ($tr.length) { $tr.find('td').first().trigger('click'); }
+            return;
+        }
+    });
+})();
+</script>
+{/block}

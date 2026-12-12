@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="csrf-token" content="<?= csrf_token() ?>">
+    <meta name="renderer" content="webkit" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{:app_cfg(null,'ui_site_title') ?: config('base.site_title')}</title>
+    <link href="__PUBLIC__/admin/css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="__PUBLIC__/admin/css/font-awesome.css?v=4.7.0b" rel="stylesheet">
+    <!-- 皮肤表（2026-12-12 起走皮肤开关，开源版「艺个站 Yigsite」）：
+         hplus=animate+style(4.1.4)；yig=原创 yig.css。单一事实源 base\AdminSkin。 -->
+    <?php echo \base\AdminSkin::frameCssTags(); ?>
+    <!-- 手机端适配（2026-10-20）：≤767px 左侧导航改浮层抽屉、内容占满整宽；版本号取 mtime。
+         桌面端全部规则在 @media 内，不影响现有布局 -->
+    <link href="__PUBLIC__/admin/css/gtsys-mobile.css?v=<?php echo @filemtime(public_path() . 'admin/css/gtsys-mobile.css') ?: '1.0.0'; ?>" rel="stylesheet">
+</head>
+
+<body class="fixed-sidebar full-height-layout gray-bg" style="overflow:hidden">
+    <div id="wrapper">
+        <!--左侧导航开始-->
+        {include file="common/_tab"}
+        <!--左侧导航结束-->
+
+        <!--右侧部分开始-->
+        {include file="common/_right"}
+        <!--右侧部分结束-->
+
+        <!--右侧边栏开始-->
+        {include file="common/_theme"}
+        <!--右侧边栏结束-->
+
+        <!-- 手机端抽屉遮罩：点它关闭左侧导航（桌面端由 gtsys-mobile.css 隐藏，不占位） -->
+        <div class="gt-drawer-mask" aria-hidden="true"></div>
+
+    </div>
+
+    <!-- 全局js -->
+    <script src="__PUBLIC__/admin/js/jquery.min.js?v=2.1.4"></script>
+    <script src="__PUBLIC__/admin/js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="__PUBLIC__/admin/js/plugins/metisMenu/jquery.metisMenu.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/layer/layer.min.js"></script>
+
+    <!-- 自定义js -->
+    <!-- 皮肤外壳脚本（hplus=hplus.js+contabs.js；yig=合并实现的 yig-shell.js），单一事实源 base\AdminSkin -->
+    <?php echo \base\AdminSkin::frameJsTags(); ?>
+    <!-- CSRF token 注入（2026-10-24）：首页主框架不加载 Feng.js，这里直接在 jQuery 加载后设置
+         全局 ajaxSetup —— 通知已读等 POST 才会带上 X-CSRF-Token（后端 my.csrf_enable 控制是否校验） -->
+    <script id="gtsys-csrf-inline">
+    (function () {
+        var m = document.querySelector('meta[name="csrf-token"]');
+        if (!m || !m.content) { return; }
+        var install = function ($) {
+            if ($ && typeof $.ajaxSetup === 'function') {
+                $.ajaxSetup({ headers: { 'X-CSRF-Token': m.content } });
+            }
+        };
+        install(window.jQuery);
+        if (window.layui) { install(window.layui.$); }
+    })();
+    </script>
+    <!-- 手机端适配层（2026-10-20）：窄屏抽屉开合（hplus.js 的汉堡 / 菜单点击 / 关闭叉在手机端
+         转交本层）+ layer 弹窗尺寸收敛。必须排在 hplus.js / contabs.js 之后：本层要接管它们的窄屏行为 -->
+    <script src="__PUBLIC__/admin/js/gtsys-mobile.js?v=<?php echo @filemtime(public_path() . 'admin/js/gtsys-mobile.js') ?: '1.0.0'; ?>"></script>
+
+    <!-- 第三方插件 -->
+    <script src="__PUBLIC__/admin/js/plugins/pace/pace.min.js"></script>
+
+    <!-- 实时推送（常驻 worker，见 docs/worker-service-design.md）：
+         连不上 / 当前应用未开通签票接口时自行停用，不影响页面任何功能 -->
+    <script src="__PUBLIC__/admin/js/gtsys-ws.js?v=<?php echo @filemtime(public_path() . 'admin/js/gtsys-ws.js') ?: '1.0.0'; ?>"></script>
+    <!-- 站内通知未读补拉（2026-10-19）：连上/每次重连成功后拉一次未读，
+         只对"没看过的"弹提示；与上面的传输层互不依赖，任一失败都不影响页面 -->
+    <script src="__PUBLIC__/admin/js/gtsys-notice.js?v=<?php echo @filemtime(public_path() . 'admin/js/gtsys-notice.js') ?: '1.0.0'; ?>"></script>
+
+</body>
+
+</html>

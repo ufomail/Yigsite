@@ -1,0 +1,49 @@
+<div class="site-container">
+    <div class="site-footer__cols">
+        {if condition="!empty($props['brand'])"}
+        <div class="site-footer__col site-footer__col--brand">
+            {if condition="!empty($site['logo'])"}
+            <img class="site-footer__logo" src="{$site['logo']}" alt="{$site['name']}" loading="lazy">
+            {/if}
+            <div class="site-footer__brand">{$props['brand']['name']|default=''}</div>
+            <p class="site-footer__desc">{$props['brand']['desc']|default=''}</p>
+        </div>
+        {/if}
+
+        {if condition="!empty($footerMenus)"}
+        {volist name="footerMenus" id="col"}
+        <div class="site-footer__col">
+            <h3 class="site-footer__title">{$col['title']|default=''}</h3>
+            <ul class="site-footer__list">
+                {volist name="col.children" id="link"}
+                <li>
+                    {if condition="$link['url'] neq '#'"}
+                    <a href="{$link['url']}" target="{$link['target']}">{$link['title']|default=''}</a>
+                    {else /}
+                    <span>{$link['title']|default=''}</span>
+                    {/if}
+                </li>
+                {/volist}
+            </ul>
+        </div>
+        {/volist}
+        {else /}
+        {volist name="props.columns" id="col"}
+        <div class="site-footer__col">
+            <h3 class="site-footer__title">{$col['title']|default=''}</h3>
+            <ul class="site-footer__list">
+                {volist name="col.items" id="link"}
+                <li>
+                    {if condition="!empty($link['url'])"}
+                    <a href="{$link['url']}">{$link['text']|default=''}</a>
+                    {else /}
+                    <span>{$link['text']|default=''}</span>
+                    {/if}
+                </li>
+                {/volist}
+            </ul>
+        </div>
+        {/volist}
+        {/if}
+    </div>
+</div>

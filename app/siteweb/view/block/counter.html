@@ -1,0 +1,26 @@
+{/* 数字滚动（2026-12-02）：进入视口时从 0 滚到目标值；无 JS 时直接显示静态数值（不藏内容）。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-grid site-grid--{$props['columns']|default='3'}">
+            {volist name="props.items" id="c"}
+            <div class="site-counter" data-counter data-value="{$c['value']|default='0'}">
+                <strong class="site-counter__num">
+                    {if condition="!empty($c['prefix'])"}<span class="site-counter__affix">{$c['prefix']}</span>{/if}
+                    <span data-counter-value>{$c['value']|default='0'}</span>
+                    {if condition="!empty($c['suffix'])"}<span class="site-counter__affix">{$c['suffix']}</span>{/if}
+                </strong>
+                <span class="site-counter__label">{$c['label']|default=''}</span>
+            </div>
+            {/volist}
+        </div>
+    </div>
+</section>

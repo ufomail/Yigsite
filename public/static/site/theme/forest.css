@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：森野自然（forest）
+   设计参考：可持续 / 环保品牌
+   用法：cd_site.theme_code = 'forest'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #2f7d4f;
+    --color-brand-strong: #215c3a;
+    --color-brand-soft: #e8f5ec;
+    --color-text: #16231b;
+    --color-text-muted: #52695b;
+    --color-bg: #ffffff;
+    --color-bg-soft: #f2f8f4;
+    --color-border: #dcebe1;
+    --color-footer-bg: #12211a;
+    --color-footer-text: #bcd2c4;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #2f7d4f;
+    --color-btn-bg-strong: #215c3a;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #2f7d4f;
+
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

@@ -1,0 +1,476 @@
+{extend name="common/_container"}
+{block name="title"}内容管理{/block}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <div class="form-horizontal layui-form" id="SiteContentInfoForm" data-gtsys-form data-url="SiteContent/update">
+            <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+            
+            <div class="row">
+                <div class="col-sm-12">
+                    <!-- tabform 骨架：下方为 ViewGenerator 生成的 layui-tab 分组面板结构
+                         （按 cd_field.tab_menu_name 分 Tab；无用户分组时回退常规平铺产物）。
+                         注意：本说明内严禁写入任何表单面板占位变量，否则 gen 时会代入完整面板导致双份渲染 -->
+                    <div class="layui-tab layui-tab-brief" lay-filter="formTab">
+    <ul class="layui-tab-title">
+        <li class="layui-this">基本信息</li>
+        <li>案例信息</li>
+        <li>新闻信息</li>
+        <li>正文与摘要</li>
+    </ul>
+    <div class="layui-tab-content">
+        <div class="layui-tab-item layui-show">
+<input type="hidden" id="id" name="id"
+       value="{$info.id|default=''}" data-field="id">
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">评分：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="rating"
+               name="rating" value="{$info.rating|default=''}"
+               placeholder="请输入评分" data-field="rating"
+               data-rule='{"integer":{"message":"「评分」请填写数字"}}'               >
+        <span class="text-muted gtsys-field-note">1~5 星，前台案例卡片展示</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">分类：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="category_id" name="category_id" data-field="category_id"
+                lay-ignore                 >
+            <option value="">请选择</option>
+            {volist name="category_options" id="c"}
+            <option value="{$key}" {if condition="$info['category_id'] eq $key"}selected{/if}>{$c}</option>
+            {/volist}
+                    </select>
+        <span class="text-muted gtsys-field-note">来自「内容分类」，前台按分类显示与筛选</span>    </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>站点：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="site_id" name="site_id" data-field="site_id"
+                lay-ignore data-rule='{"notEmpty":{"message":"站点不能为空"}}'                >
+            <option value="">请选择</option>
+                        {sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}" {if condition="$info.site_id eq $sql.id"}selected{/if}>{$sql.name}</option>
+            {/sql}
+                    </select>
+            </div>
+</div>
+    
+    <div class="form-group">
+        <label class="col-xs-12 col-sm-2 control-label">类型：</label>
+        <div class="col-xs-12 col-sm-9">
+                                    <input type="radio" name="type" value="1"
+                               title="案例" data-field="type"                               {if condition="$info.type eq '1'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="2"
+                               title="新闻"                               {if condition="$info.type eq '2'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="3"
+                               title="单页"                               {if condition="$info.type eq '3'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="4"
+                               title="产品"                               {if condition="$info.type eq '4'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="5"
+                               title="服务与方案"                               {if condition="$info.type eq '5'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="6"
+                               title="活动与展会"                               {if condition="$info.type eq '6'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="7"
+                               title="资料下载"                               {if condition="$info.type eq '7'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="8"
+                               title="招聘岗位"                               {if condition="$info.type eq '8'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="9"
+                               title="团队与专家"                               {if condition="$info.type eq '9'"}checked{/if}
+                               >
+                                        <input type="radio" name="type" value="10"
+                               title="公告通知"                               {if condition="$info.type eq '10'"}checked{/if}
+                               >
+                            <span class="text-muted gtsys-field-note">类型清单与频道页见 app/sys/config/sitecontent.php；新增类型时两处同步</span>        </div>
+    </div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>标题：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="title"
+               name="title" value="{$info.title|default=''}"
+               placeholder="请输入标题" data-field="title"
+               data-rule='{"notEmpty":{"message":"标题不能为空"},"stringLength":{"max":150,"message":"「标题」最多 150 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>路径标识：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="slug"
+               name="slug" value="{$info.slug|default=''}"
+               placeholder="请输入路径标识" data-field="slug"
+               data-rule='{"notEmpty":{"message":"路径标识不能为空"},"stringLength":{"max":100,"message":"「路径标识」最多 100 个字"}}'               >
+        <span class="text-muted gtsys-field-note">前台访问：案例/新闻 /c/&#123;slug&#125;，单页 /p/&#123;slug&#125;</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">封面：</label>
+    <div class="col-xs-12 col-sm-6">
+        <div class="input-group" data-popup-url="Picker.Image/select?text_field=filepath" data-title="从图库选择" data-value="filepath" data-display="filepath">
+            <input type="text" class="form-control" id="cover"
+                   name="cover" value="{$info.cover|default=''}"
+                   placeholder="请选择封面" data-field="cover"
+                                      {if condition="config('my.img_show_status') eq true"}onmousemove="showBigPic(this.value)" onmouseout="closeimg()"{/if}>
+            <span class="input-group-btn">
+                                <button type="button" class="btn btn-default" title="从图库选择"
+                        onclick="gtsys.pickUpload('cover','cover_upload','image','{:getUploadServerUrl()}');">
+                    <i class="fa fa-search"></i> 从图库选择                </button>
+                                <span id="cover_upload"></span>
+            </span>
+        </div>
+                <!-- 当前图片预览（2026-12-02）：此前单图字段只有一行路径文本，上传/选图后页面上看不见图，
+             用户只能靠记忆确认「是不是这张」——站点 Logo、内容封面这类高频字段尤其难用。
+             显隐与换图由 public/admin/js/upload.js::initImageFieldPreview 统一接管（按 data-preview-for 定位）。 -->
+        <div class="gtsys-image-preview" data-preview-for="cover" style="margin-top:6px;display:none;">
+            <img src="" alt="当前图片" style="max-width:180px;max-height:120px;border:1px solid #e5e6e7;background:#fff;padding:2px;border-radius:3px;vertical-align:middle;">
+            <a href="javascript:;" class="gtsys-image-preview-clear" style="margin-left:8px;color:#999;font-size:12px;">清除图片</a>
+        </div>
+                <span class="text-muted gtsys-field-note">列表卡片与详情页共用；建议 16:9、宽 1200px 以上；留空则前台不显示封面区</span>
+    </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">状态：</label>
+    <div class="col-xs-12 col-sm-9">
+                <input type="hidden" name="status" value="0">
+        <input type="checkbox" name="status" value="1"
+               lay-skin="switch" lay-text="已发布|草稿" data-field="status"
+                              {if condition="$info.status eq '1'"}checked{/if}
+               >
+            </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">发布时间：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control laydate-icon" id="publish_at"
+               name="publish_at"
+               value="{if condition="$info.publish_at"}{if condition="is_numeric($info.publish_at) && $info.publish_at != 0"}{$info.publish_at|default=''|date='Y-m-d H:i:s'}{else}{$info.publish_at|default=''}{/if}{/if}"
+               data-field="publish_at"
+                              data-date-picker data-date-format="yyyy-MM-dd HH:mm:ss"               placeholder="请选择发布时间" >
+        <span class="text-muted gtsys-field-note">晚于当前时间时前台暂不显示（定时发布）；留空则按创建时间展示</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">排序：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="sortid"
+               name="sortid" value="{$info.sortid|default=''}"
+               placeholder="请输入排序" data-field="sortid"
+               data-rule='{"integer":{"message":"「排序」请填写数字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">附件：</label>
+    <div class="col-xs-12 col-sm-6">
+        <div class="input-group" data-popup-url="Picker.File/select?text_field=filepath" data-title="从媒体库选择" data-value="filepath" data-display="filepath">
+            <input type="text" class="form-control" id="attachment"
+                   name="attachment" value="{$info.attachment|default=''}"
+                   placeholder="请选择附件" data-field="attachment"
+                                      {if condition="config('my.img_show_status') eq true"}onmousemove="showBigPic(this.value)" onmouseout="closeimg()"{/if}>
+            <span class="input-group-btn">
+                                <button type="button" class="btn btn-default" title="从媒体库选择"
+                        onclick="gtsys.pickUpload('attachment','attachment_upload','file','{:getUploadServerUrl()}');">
+                    <i class="fa fa-search"></i> 从媒体库选择                </button>
+                                <span id="attachment_upload"></span>
+            </span>
+        </div>
+                <span class="text-muted gtsys-field-note">资料下载 / 招聘岗位等类型可挂 PDF、压缩包等；前台详情页提供下载链接</span>
+    </div>
+</div>
+    
+        </div>
+        <div class="layui-tab-item">
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">客户名称：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="client"
+               name="client" value="{$info.client|default=''}"
+               placeholder="如：广州市孚瑞汽车零配件有限公司" data-field="client"
+               data-rule='{"stringLength":{"max":100,"message":"「客户名称」最多 100 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">核心成果：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="result"
+               name="result" value="{$info.result|default=''}"
+               placeholder="如：成交率提升 45%" data-field="result"
+               data-rule='{"stringLength":{"max":100,"message":"「核心成果」最多 100 个字"}}'               >
+            </div>
+</div>
+
+        </div>
+        <div class="layui-tab-item">
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">来源：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="source"
+               name="source" value="{$info.source|default=''}"
+               placeholder="如：公司新闻 / 行业媒体" data-field="source"
+               data-rule='{"stringLength":{"max":100,"message":"「来源」最多 100 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">作者：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="author"
+               name="author" value="{$info.author|default=''}"
+               placeholder="请输入作者" data-field="author"
+               data-rule='{"stringLength":{"max":50,"message":"「作者」最多 50 个字"}}'               >
+            </div>
+</div>
+
+        </div>
+        <div class="layui-tab-item">
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">摘要：</label>
+    <div class="col-xs-12 col-sm-9">
+        <textarea class="form-control" id="summary" name="summary"
+                  rows="4" placeholder="请输入摘要" data-field="summary"
+                  data-rule='{"stringLength":{"max":255,"message":"「摘要」最多 255 个字"}}'                  >{$info.summary|default=''}</textarea>
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">正文：</label>
+    <div class="col-xs-12 col-sm-9" >
+        <!-- UEditor 资源按需引入（骨架容器不全局加载编辑器等重型资源，见 2026-09-02-upload-init-scripts 决策；
+            与 markdown.php 的 meditor 同模式；脚本位于字段行、先于页面底部 __tabUploadInit 执行，顺序安全） -->
+        <script src="__PUBLIC__/admin/js/ueditor/ueditor.config.js"></script>
+        <script src="__PUBLIC__/admin/js/ueditor/ueditor.all.min.js"></script>
+        <textarea class="" id="body" name="body"
+                  placeholder="请输入正文"
+                  data-field="body"
+                                    >{$info.body|default=''|htmlspecialchars}</textarea>
+            </div>
+</div>
+            </div>
+    </div>
+</div>
+
+                </div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="row btn-group-m-t">
+                <div class="col-sm-9 col-sm-offset-1">
+                    <button type="button" class="btn btn-primary" data-gtsys-submit data-form-id="SiteContentInfoForm">
+                        <i class="fa fa-check"></i>&nbsp;确认提交
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js?v=1796178508"></script>
+<script>
+    // tabform 骨架：相对 form.html 额外加载 layui element 模块以渲染 layui-tab 页签，
+    // 并在 Tab 切换后重新 render 表单控件（隐藏面板内的开关/单选/下拉等样式在展示时才完善）
+    layui.use(['form', 'element'], function () {
+        var form = layui.form;
+        var element = layui.element;
+        // —— URL hash 快速定位指定页签（2026-09-14）——
+        // hash 携带中文页签名（encodeURIComponent 编码），如 #快输带搜索；解码后按 li 文本精确匹配并
+        // 模拟点击激活目标页签。注意不能使用 element.tabChange('formTab', idx)——layui 2.5.6 的
+        // tabChange 用 >li[lay-id=...] 按属性选择而非索引（本骨架 li 无 lay-id，调用将静默失效）；
+        // li.click() 等价用户点击，走 layui 内部点击事件链并触发下方 tab(formTab) 回调重绘控件。
+        // 空 hash / 无匹配 / 非法编码均保持默认首个页签（现有行为零改动）
+        // 页签/面板选择器统一收窄到本表单的 lay-filter（2026-09-15）：避免同页其它 layui-tab
+        // （如字段模板将来内嵌的分区页签）被误匹配误点击；lay-filter 名与 ViewGenerator 输出一致。
+        var TAB_TITLE = '.layui-tab[lay-filter="formTab"] > .layui-tab-title li';
+        var TAB_ITEM = '.layui-tab[lay-filter="formTab"] > .layui-tab-content > .layui-tab-item';
+        // iframe 真懒加载（字段 config.lazy='tab'，2026-11-25 借镜 baili 产品子表页签写法）：
+        // 地址先存在 data-src 上，只有切到所在面板才赋给 src；赋值后移除标记，切走再切回不会重复请求。
+        // 按本表单 lay-filter 收窄，不碰页面其它 tab 里的 iframe。
+        function loadVisibleLazyIframes(idx) {
+            var $panel = (typeof idx === 'number' && idx >= 0) ? $(TAB_ITEM).eq(idx) : null;
+            if (!$panel || !$panel.length) $panel = $(TAB_ITEM + '.layui-show');
+            $panel.find('iframe[data-src]').each(function () {
+                var src = $(this).attr('data-src');
+                if (!src) return;
+                this.src = src;
+                $(this).removeAttr('data-src');
+            });
+        }
+        function locateTabByHash() {
+            var raw = window.location.hash.slice(1);
+            if (!raw) {
+                return;
+            }
+            var target;
+            try {
+                target = decodeURIComponent(raw);
+            } catch (e) {
+                target = raw;
+            }
+            if (!target) {
+                return;
+            }
+            var found = -1;
+            $(TAB_TITLE).each(function (i) {
+                if ($.trim($(this).text()) === target) {
+                    found = i;
+                    return false;
+                }
+            });
+            if (found < 0) {
+                return;
+            }
+            // 已是当前激活页签则直接返回（2026-09-15 防重入）：
+            // 下方 tab 回调会把激活页签名写回 location.hash，浏览器随即派发 hashchange 又回到本函数；
+            // 而 layui 2.5.6 的 element.js tabClick 不判断"已激活 li"（源码无提前 return），再 click
+            // 一次会让 tab(formTab) 回调整体执行第二遍——form.render()、__tabUploadInit()（上传控件
+            // 重建）、markdown 等编辑器初始化全部翻倍（2026-09-15 浏览器实测：点 1 次页签 uploader()
+            // 被调 8 次而非 4 次）。故此处提前返回，终止 hash 回环。
+            var $target = $(TAB_TITLE).eq(found);
+            if ($target.hasClass('layui-this')) {
+                return;
+            }
+            $target.click();
+        }
+        $(function () {
+            // layui 重新渲染开关/单选/多选等原生 form 控件
+            form.render();
+            // form.render() 对 lay-ignore 的 select 会强制 show()，撤销字段增强模板（如 chosen）
+            // 对原生 select 的隐藏；此处执行字段模板注册的渲染后钩子统一恢复
+            (window.__gtsysAfterFormRender || []).forEach(function (fn) { fn(); });
+            // 渲染 layui-tab 页签（lay-filter 名称与 ViewGenerator 输出的 formTab 保持一致）
+            element.render('tab');
+            // 首屏兜底：若默认展示面板里就有懒加载 iframe（如 hash 未指定时的首页签），此处立即加载
+            loadVisibleLazyIframes();
+            // URL hash 定位页签（须在 element.render 之后执行；tabChange 会触发下方 tab(formTab) 回调重绘控件）
+            locateTabByHash();
+            // hash 直达时 li.click() 早于下方 tab(formTab) 回调注册，懒加载不会随点击触发——
+            // 页签已切到目标面板但 iframe 永远拿不到 src（2026-11-24 实测：需再点一次页签才加载），
+            // 故点击后按 .layui-show 兜底加载一次当前可见面板。
+            loadVisibleLazyIframes();
+            // URL 锚点变化（手改地址栏 / 浏览器前进后退）时重新定位页签；点击写回的 hash 与当前一致时无副作用
+            $(window).on('hashchange', locateTabByHash);
+            // Tab 切换时重绘新展示面板内的 layui 表单控件
+            // 注意（2026-09-15）：layui 2.5.6 的 element.on 是「覆盖式注册」——源码为
+            // n.event[l][c] = [o]（l = element.tab、c = lay-filter），同一 filter 只保留最后一次
+            // 注册的回调。页面内若再出现 element.on('tab(formTab)', ...)，本回调会被静默顶掉
+            // （hash 写回、上传控件重建、校验失败激活 Tab 随之全部失效）。新增同 filter 监听必须先
+            // 并入本回调，勿另起一处注册（审查期实测踩到该机制）。
+            element.on('tab(formTab)', function (data) {
+                // 只加载当前切到面板里的懒加载 iframe（layui 回调 index 为准，取不到再用 layui-show 兜底）
+                loadVisibleLazyIframes(data && typeof data.index === 'number' ? data.index : -1);
+                form.render();
+                (window.__gtsysAfterFormRender || []).forEach(function (fn) { fn(); });
+                // 隐藏面板初始化时 WebUploader 未绑定 pick 点击（实测不弹文件选择框），
+                // 切到目标面板后通过上传初始化器重建上传控件，保证 pick 可点击；
+                // upload.js 已做幂等重建（清空容器重绑），重复调用安全；
+                // 注意：编辑器初始化行同汇于此函数，各自需自带幂等守卫（markdown 见
+                // fragment/markdown_row.php 的 editormdInited 标记）
+                if (window.__tabUploadInit) {
+                    window.__tabUploadInit();
+                }
+                // 反向写回 URL 锚点：把当前激活页签名同步到 location.hash（encodeURIComponent 编码），
+                // 便于复制直达链接 / 浏览器前进后退；值为空时跳过（首个默认页签不强制写 hash）
+                var activeText = $.trim($(TAB_TITLE + '.layui-this').text());
+                if (activeText) {
+                    var nextHash = '#' + encodeURIComponent(activeText);
+                    if (window.location.hash !== nextHash) {
+                        window.location.hash = nextHash;
+                    }
+                }
+            });
+            // —— 全量校验失败时激活首个出错 Tab 并滚动聚焦（2026-09-14）——
+            // bootstrapValidator 的 error.form.bv 仅在 bv.validate()（确认提交触发）整体失败时触发；
+            // live 键入/失焦的单个字段错误不触发本事件，故不会打断用户输入。异常字段所在隐藏面板
+            // 的错误标记不可见，此处自动切到该页签并滚动到第一个错误输入框，让错误提示直接可见。
+            $('#SiteContentInfoForm').on('error.form.bv', function () {
+                var bv = $(this).data('bootstrapValidator');
+                if (!bv) return;
+                var invalid = bv.getInvalidFields();
+                if (!invalid.length) return;
+                // 收集错误字段所在面板序号，取最小值 = 按页签顺序第一个出错的 tab
+                var minIdx = -1;
+                invalid.each(function () {
+                    var $panel = $(this).closest('.layui-tab-item');
+                    if (!$panel.length) return;   // 非面板字段（隐藏域等）跳过
+                    var idx = $(TAB_ITEM).index($panel);
+                    if (minIdx < 0 || idx < minIdx) minIdx = idx;
+                });
+                if (minIdx < 0) return;           // 无字段位于面板内
+                // 同 hash 定位约定：li.click() 而非 element.tabChange（layui 2.5.6 按 lay-id 属性选择会静默失效）
+                $(TAB_TITLE).eq(minIdx).click();
+                // 滚动聚焦第一个错误输入框，使其错误提示在弹窗视口内可见
+                var $first = invalid.first();
+                if ($first.length && $first[0].scrollIntoView) $first[0].scrollIntoView();
+            });
+            // 批量修改/选中操作弹窗：URL 携带 ids 时注入隐藏域（data-field=ids），
+            // 提交时经 gtsys.collectFormData 自动包含，后端 batchUpdate 按 ids 批量定位记录
+            var m = location.search.match(/[?&]ids=([^&]+)/);
+            if (m && !$('#SiteContentInfoForm [name="ids"]').length) {
+                // 解码容错（2026-09-15）：原先此处直接 decodeURIComponent(m[1])，畸形百分号序列
+                // （如 ?ids=%E4）会抛 URIError 并中断整个 $(function(){}) —— 其后的上传/编辑器初始化、
+                // gtsys.initForm、gtsys.initSubmit 全部不执行，表现为"弹窗控件不渲染、点确认提交毫无
+                // 反应"（浏览器实测：validator 未初始化 + 提交按钮无 click 绑定）。解码失败回退原始串。
+                // 注：form / tabform / masterform 三处表单骨架必须保持同源实现（契约测试锁定）。
+                var idsVal = m[1];
+                try {
+                    idsVal = decodeURIComponent(idsVal);
+                } catch (e) {
+                    idsVal = m[1];
+                }
+                // 隐藏域用 DOM 构造而非字符串拼接：值含引号时不会截断属性/注入标签
+                $('#SiteContentInfoForm').append(
+                    $('<input type="hidden">').attr({ name: 'ids', 'data-field': 'ids' }).val(idsVal));
+            }
+            // 上传字段初始化：ViewGenerator 按字段输出 uploader() 调用（无上传字段时为空串，零开销）
+                    window.__tabUploadInit = function () {
+        uploader('cover_upload', 'cover', 'image', false, '{$info.cover|default=''}', '{:getUploadServerUrl()}');
+        // 富文本编辑区显式固定宽高：宽 100% 贴合 col-sm-* 容器防横向溢出；高 320px 防编辑区塌陷/内容溢出
+        // （UEditor 默认宽 1000px，不设高时 autoHeightEnabled=false 下高度异常；与 markdown_row 的 height 参数同源，勿删）
+        if ($('#body').length) { UE.getEditor('body', {
+            initialFrameWidth: '100%',
+            initialFrameHeight: 320,
+            serverUrl: '{:getEditorUploadUrl("uploadUeditor")}',
+            // 2026-09-10：禁用图片点击缩放蓝框（fiximgclick imagescale）。其滚动修正依赖 document.body.scrollTop，
+            // 标准模式（编辑内容带 DOCTYPE）下滚动发生在 documentElement 上、body.scrollTop 恒为0，滚动编辑区后蓝框错位/飞出；
+            // 按产品诉求改为"双击图片打开图片编辑对话框"（onready 内实现），故直接关闭缩放蓝框功能
+            imageScaleEnabled: false,
+            // 2026-09-10：UEditor 1.4.3 无内置"双击图片弹对话框"行为，此处补上：双击编辑区图片打开图片编辑对话框（多图上传/在线管理等4个Tab）
+            onready: function () {
+                var ed = this;
+                ed.document.addEventListener('dblclick', function (e) {
+                    var n = e.target;
+                    while (n && n.nodeType === 1 && n.tagName !== 'IMG') { n = n.parentNode; }
+                    if (n && n.tagName === 'IMG') { var dlg = ed.getDialog('insertimage'); if (dlg) { dlg.open(); } }
+                });
+            }
+        }); }
+        uploader('attachment_upload', 'attachment', 'file', false, '{$info.attachment|default=''}', '{:getUploadServerUrl()}');
+        };
+        window.__tabUploadInit && window.__tabUploadInit();
+            gtsys.initForm($('#SiteContentInfoForm'));
+            gtsys.initSubmit($('[data-gtsys-submit]'));
+        });
+    });
+</script>
+<script src="__PUBLIC__/admin/js/gtsys-type-tabs.js"></script>
+{/block}

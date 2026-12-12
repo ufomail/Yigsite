@@ -1,0 +1,71 @@
+/* ==========================================================================
+   主题包：珊瑚创意（coral）
+   设计参考：创意机构 / 设计工作室
+   用法：cd_site.theme_code = 'coral'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #ff5a5f;
+    --color-brand-strong: #d93a40;
+    --color-brand-soft: #ffecec;
+    --color-text: #1d0f10;
+    --color-text-muted: #7a5254;
+    --color-bg: #ffffff;
+    --color-bg-soft: #fff5f5;
+    --color-border: #f7dedf;
+    --color-footer-bg: #1a0d0e;
+    --color-footer-text: #e4c3c5;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #cc484c;
+    --color-btn-bg-strong: #c3343a;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #ff5a5f;
+
+    --radius-sm: 12px;
+    --radius-md: 20px;
+    --radius-lg: 30px;
+}
+
+/* 强对比营销：超大字号、厚重字重、强调块 */
+.site-hero__title {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 900;
+    letter-spacing: -.04em;
+}
+
+.site-section__title {
+    font-weight: 900;
+    letter-spacing: -.03em;
+}
+
+.site-btn--primary {
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    letter-spacing: .02em;
+}
+
+.site-card {
+    border-width: 2px;
+}
+
+.site-card__title {
+    font-weight: 800;
+}
+
+.site-hero__eyebrow {
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+}
+
+.site-cta {
+    border-radius: var(--radius-md);
+}
+
+.site-cta h2 {
+    font-weight: 900;
+}

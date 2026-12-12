@@ -1,0 +1,863 @@
+{extend name='common/_container'}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <!-- ======= 列表工具条 ======= -->
+        <div class="row" id="glTplToolbar" style="margin-bottom:10px">
+            <div class="col-sm-4">
+                <button type="button" class="btn btn-primary" id="glTplAdd"><i class="fa fa-plus"></i> 新建模板</button>
+                <button type="button" class="btn btn-default" id="glTplReload"><i class="fa fa-refresh"></i> 刷新</button>
+                <button type="button" class="btn btn-default" id="glTplTrash"><i class="fa fa-trash-o"></i> 回收站</button>
+            </div>
+            <div class="col-sm-8 text-right">
+                <span class="help-block" style="display:inline">
+                    <i class="fa fa-info-circle"></i> 模板为菜单级：不建模板时打印按钮走「默认打印」；
+                    打印终端需安装 <b>C-Lodop</b> 控件
+                </span>
+            </div>
+        </div>
+
+        <!-- ======= 列表筛选：只影响显示，不改数据 ======= -->
+        <div class="row" id="glTplFilterRow" style="margin-bottom:8px">
+            <div class="col-sm-12">
+                <input type="search" id="glTplSearch" class="form-control input-sm"
+                       style="width:180px;display:inline-block;vertical-align:middle"
+                       placeholder="搜索模板名">
+                <select id="glTplStatusFilter" class="form-control input-sm"
+                        style="width:120px;display:inline-block;vertical-align:middle;margin-left:6px">
+                    <option value="">全部状态</option>
+                    <option value="1">仅启用</option>
+                    <option value="0">仅停用</option>
+                </select>
+                <span id="glTplCount" class="text-muted" style="margin-left:8px"></span>
+            </div>
+        </div>
+
+        <!-- ======= 模板列表 ======= -->
+        <table class="table table-bordered table-hover" id="glTplTable">
+            <thead>
+            <tr>
+                <th>模板名</th>
+                <th style="width:70px">纸张</th>
+                <th style="width:60px">方向</th>
+                <th style="width:150px">打印机</th>
+                <th style="width:55px">份数</th>
+                <th style="width:85px">方式</th>
+                <th style="width:140px">内容 / 代码 / 样式</th>
+                <th style="width:170px">绑定动作</th>
+                <th style="width:60px">状态</th>
+                <th style="width:180px">操作</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <!-- ======= 回收站（软删模板；可恢复） ======= -->
+        <div id="glTplTrashWrap" style="display:none">
+            <p class="help-block" style="margin:0 0 8px">
+                <i class="fa fa-info-circle"></i> 这里只列未恢复的模板；同名模板已存在时，恢复会失败（需先改名或删除）。
+            </p>
+            <table class="table table-bordered" id="glTplTrashTable">
+                <thead>
+                <tr>
+                    <th>模板名</th>
+                    <th style="width:90px">纸张</th>
+                    <th style="width:170px">删除时间</th>
+                    <th style="width:110px">操作</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- ======= 新建/编辑（左编辑 + 右预览） ======= -->
+        <div id="glTplForm" style="display:none">
+            <div class="row">
+                <!-- 左：编辑区 -->
+                <div class="col-sm-7">
+                    <div class="form-horizontal">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">模板名：</label>
+                            <div class="col-sm-6">
+                                <input type="text" id="glTplName" class="form-control" maxlength="100"
+                                       placeholder="如：物料标签（70×40mm）">
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="checkbox-inline" style="padding-top:7px">
+                                    <input type="checkbox" id="glTplStatus" checked> 启用（出现在打印下拉中）
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">纸张 / 方向：</label>
+                            <div class="col-sm-3">
+                                <select id="glTplPaper" class="form-control">
+                                    <option value="">跟随打印机默认</option>
+                                    <option value="A4">A4</option>
+                                    <option value="A5">A5</option>
+                                    <option value="A3">A3</option>
+                                    <option value="B5">B5</option>
+                                    <option value="Letter">Letter</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select id="glTplOrientation" class="form-control">
+                                    <option value="">纵向（默认）</option>
+                                    <option value="portrait">纵向</option>
+                                    <option value="landscape">横向</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4">
+                                <input type="text" id="glTplRemark" class="form-control" maxlength="500" placeholder="备注（可选）">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">打印机：</label>
+                            <div class="col-sm-7">
+                                <div class="input-group">
+                                    <input type="text" id="glTplPrinter" class="form-control" list="glPrinterList"
+                                           placeholder="留空 = 打印终端默认打印机；也可手填打印机名">
+                                    <span class="input-group-btn">
+                                        <button type="button" class="btn btn-default" id="glDetectPrinter"
+                                                title="需本机已安装 C-Lodop；点击后从控件枚举打印机">
+                                            <i class="fa fa-search"></i> 检测本机
+                                        </button>
+                                    </span>
+                                </div>
+                                <datalist id="glPrinterList"></datalist>
+                                <span class="help-block" style="margin-bottom:0">填本机存在的打印机名；不存在时打印页会提示并回落默认打印机</span>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="input-group">
+                                    <span class="input-group-addon">份数</span>
+                                    <input type="number" id="glTplCopies" class="form-control" min="1" step="1" value="1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">打印方式：</label>
+                            <div class="col-sm-7">
+                                <select id="glTplMode" class="form-control">
+                                    <option value="preview">预览（先看版式，确认后出纸）</option>
+                                    <option value="print">直接打印（按打印机与份数直接出纸）</option>
+                                    <option value="setup">打印维护（进 LODOP 设计器微调，仅本次生效）</option>
+                                </select>
+                                <span class="help-block" style="margin-bottom:0">
+                                    打印页工具栏仍可现场切换；选「直接打印」时点按钮会先二次确认，防误触出纸
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 三段编辑器（tab 切换，避免页面过长） -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">模板正文：</label>
+                            <div class="col-sm-10">
+                                <div class="btn-group btn-group-sm" role="group" style="margin-bottom:6px">
+                                    <button type="button" class="btn btn-primary gl-tab" data-tab="content">打印内容</button>
+                                    <button type="button" class="btn btn-default gl-tab" data-tab="setup">设置代码</button>
+                                    <button type="button" class="btn btn-default gl-tab" data-tab="css">打印样式</button>
+                                </div>
+                                <select id="glTplTokenPick" class="form-control input-sm" style="width:200px;display:inline-block;vertical-align:middle;margin-left:6px">
+                                    <option value="">字段占位符…</option>
+                                </select>
+                                <select id="glTplBuiltinPick" class="form-control input-sm" style="width:170px;display:inline-block;vertical-align:middle">
+                                    <option value="">内置变量…</option>
+                                    <option value="{{__index__}}">行序号 {{__index__}}</option>
+                                    <option value="{{__total__}}">总行数 {{__total__}}</option>
+                                    <option value="{{__date__}}">打印时间 {{__date__}}</option>
+                                    <option value="{{__table__}}">默认表格 {{__table__}}</option>
+                                </select>
+
+                                <div class="gl-pane" data-pane="content">
+                                    <textarea id="glTplContent" class="form-control" rows="14"
+                                              style="font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.5"
+                                              placeholder="留空 = 使用默认打印样式（按导出列渲染表格）。每行一块，行间自动分页。"></textarea>
+                                    <span class="help-block" style="margin:4px 0 0">
+                                        HTML 模板，用 <code>{{字段名}}</code> 取该行字段值；写 <code>{{__table__}}</code>
+                                        则整表一次打印（自动跨页），否则<b>逐行套模板、行间自动分页</b>（标签/单据）。
+                                    </span>
+                                </div>
+                                <div class="gl-pane" data-pane="setup" style="display:none">
+                                    <textarea id="glTplSetup" class="form-control" rows="14"
+                                              style="font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.5"
+                                              placeholder="可选：LODOP 指令（打印设计器导出后粘贴），如 LODOP.ADD_PRINT_TEXT(10,10,150,20,&quot;{{name}}&quot;);"></textarea>
+                                    <span class="help-block" style="margin:4px 0 0">
+                                        每行执行一次，可用 <code>LODOP</code>（控件对象）、<code>row</code>（本行数据）、
+                                        <code>index</code>（行号）；占位符按 <b>JS 字符串内容</b>转义 —— 模板里要自带引号，
+                                        如 <code>"{{name}}"</code>。
+                                    </span>
+                                </div>
+                                <div class="gl-pane" data-pane="css" style="display:none">
+                                    <textarea id="glTplCss" class="form-control" rows="14"
+                                              style="font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.5"
+                                              placeholder="可选：CSS（随每段内容内联下发，LODOP 不继承页面样式）"></textarea>
+                                    <span class="help-block" style="margin:4px 0 0">
+                                        只作用于打印内容片段；可定义 <code>.lb{width:70mm}</code> 等类名供上面的 HTML 引用。
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 字段面板：点一下插入到当前编辑框光标处 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">可用字段：</label>
+                            <div class="col-sm-10">
+                                <input type="search" id="glFieldSearch" class="form-control input-sm"
+                                       style="max-width:220px;margin-bottom:6px"
+                                       placeholder="搜索字段（名称 / 标识）">
+                                <div id="glTplFields" class="gl-fields">加载中…</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-2 col-sm-10">
+                                <button type="button" class="btn btn-primary" id="glTplSave"><i class="fa fa-check"></i> 保存模板</button>
+                                <button type="button" class="btn btn-success" id="glTplSavePreview"><i class="fa fa-eye"></i> 保存并预览</button>
+                                <button type="button" class="btn btn-default" id="glTplCancel"><i class="fa fa-arrow-left"></i> 返回列表</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右：版式预览 -->
+                <div class="col-sm-5">
+                    <div style="border:1px solid #e2e8f0;border-radius:4px;background:#f8fafc">
+                        <div style="padding:6px 10px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:12px">
+                            <b>版式预览</b>
+                            <span id="glPrevMeta" style="margin-left:8px;color:#94a3b8"></span>
+                            <button type="button" class="btn btn-xs btn-default pull-right" id="glPrevRefresh">
+                                <i class="fa fa-refresh"></i> 刷新
+                            </button>
+                        </div>
+                        <iframe id="glTplPreview" sandbox="" title="LODOP 模板版式预览"
+                                style="width:100%;height:600px;border:0;background:#fff;display:block"></iframe>
+                    </div>
+                    <div class="help-block" style="margin-top:6px">
+                        预览只渲染「打印内容 + 打印样式」；「设置代码」是 LODOP 指令，需客户端控件执行，
+                        这里仅显示行数。最终版式请保存后到打印页核对。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<style>
+    .gl-fields { max-height: 150px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 4px;
+                 padding: 6px; background: #fbfdff; }
+    .gl-fields .gl-group-title { color: #94a3b8; font-size: 11px; margin: 2px 0 4px; }
+    .gl-fields .gl-token { display: inline-block; margin: 0 4px 4px 0; padding: 1px 6px;
+                           border: 1px solid #cbd5e1; border-radius: 3px; background: #fff;
+                           color: #1e6fd9; font-family: Consolas, Monaco, monospace; font-size: 12px;
+                           cursor: pointer; }
+    .gl-fields .gl-token:hover { background: #e8f2ff; border-color: #1e9fff; }
+    .gl-fields .gl-token small { color: #94a3b8; font-family: inherit; margin-left: 3px; }
+    .gl-fields .gl-token.is-off { border-style: dashed; color: #64748b; }
+    .gl-fields .gl-sys-fields { margin-top: 6px; border-top: 1px dashed #e2e8f0; padding-top: 4px; }
+    .gl-fields .gl-sys-fields > summary { cursor: pointer; color: #94a3b8; font-size: 11px; margin-bottom: 4px; }
+</style>
+<script>
+/* LODOP 打印模板管理页（菜单级；入口 Lodopout::manage?src_menu_id=…，assign 为 lodopMenuId）
+ * 依赖 base\LodopService + 各应用 controller\Lodopout 公共 API
+ *   （templates / fields?scope=all / preview / save / duplicate / delete）。
+ *
+ * 2026-11-22 打印功能优化（本页）：
+ *   ① 修复：菜单主键为 ULID —— 原代码请求 `menu_id` 而控制器读 `src_menu_id` ⇒ 管理页恒报"缺少菜单参数"；
+ *   ② 新增：右侧版式预览（preview 接口）、三段编辑器 tab、字段/变量插入光标、复制模板；
+ *   ③ 新增：「检测本机」从 C-Lodop 控件枚举打印机，填入下拉候选（未装控件时保留手输）。
+ * 与 type25 的打印模板（Printout/manage）是**两套独立资产**：那边的模板产出可打印 HTML 走 window.print，
+ * 这边的模板产出 LODOP 指令走客户端控件。
+ */
+var GL_MENU_ID = (function () {
+    // 主键原生类型透传：菜单主键可为 ULID（26 位字符串），勿 parseInt（会截成数字前缀）
+    // 2026-11-24：模板总表行内「可视化编辑」用 `menu=` 传目标菜单（生成器会给跳转地址补
+    // 自己的 `src_menu_id=<模板总表菜单>`，同名会把目标指错），故 menu 优先。
+    var q = window.location.search || '';
+    var m = q.match(/[?&]menu=([^&]+)/);
+    if (m) { return decodeURIComponent(m[1]); }
+    m = q.match(/[?&]src_menu_id=([^&]+)/);
+    if (m) { return decodeURIComponent(m[1]); }
+    return String('{$lodopMenuId|default=0}');
+})();
+if (GL_MENU_ID === '0') { GL_MENU_ID = ''; }
+
+var __glFields = [];
+/* 系统字段：模板作者一般用不到，字段池里默认折叠 */
+var __GL_SYS_FIELDS = { id: 1, create_time: 1, update_time: 1, delete_time: 1, f_keyword: 1 };
+var __glPreviewSeq = 0;
+var __glPreviewTimer = null;
+var __glDirty = false;
+var __glActiveEditor = 'content';   // 当前激活的编辑框（插字段的目标）
+var __glDirtyId = '';
+
+/* 主键 ULID 兼容：一律按字符串比对 */
+function glSameId(a, b) { return String(a) === String(b); }
+function glErr(msg) { Feng.error(msg || '操作失败'); }
+function glEsc(s) { return $('<span>').text(s === null || s === undefined ? '' : s).html(); }
+function glMsg(msg) { layer.msg(msg, { icon: 0, time: 2600 }); }
+
+/* ================= 列表 ================= */
+var __glTplList = [];
+/* 本菜单的 LODOP 动作（绑定用） */
+var __glActions = [];
+/* 当前是否在「回收站」页签 */
+var __glTrash = false;
+
+function loadTemplates() {
+    if (!GL_MENU_ID) { glErr('缺少菜单参数'); return; }
+    $.getJSON(Feng.ctxPath + '/Lodopout/templates?src_menu_id=' + encodeURIComponent(GL_MENU_ID), function (res) {
+        if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+        __glTplList = res.data || [];
+        __glActions = res.actions || [];
+        renderTplRows();
+    });
+}
+
+/** 按名称 / 状态过滤后渲染（纯前端，不重新请求） */
+function renderTplRows() {
+    var kw = ($('#glTplSearch').val() || '').trim().toLowerCase();
+    var st = $('#glTplStatusFilter').val();
+    var list = [], i, t;
+    for (i = 0; i < __glTplList.length; i++) {
+        t = __glTplList[i];
+        if (kw && String(t.name || '').toLowerCase().indexOf(kw) < 0) { continue; }
+        if (st !== '' && String(parseInt(t.status, 10) ? 1 : 0) !== String(st)) { continue; }
+        list.push(t);
+    }
+    var rows = [];
+    if (!__glTplList.length) {
+        rows.push('<tr><td colspan="10" class="text-center text-muted">'
+            + '暂无模板：打印按钮将走「默认打印」（按导出列渲染表格）。点左上「新建模板」开始配置。</td></tr>');
+    } else if (!list.length) {
+        rows.push('<tr><td colspan="10" class="text-center text-muted">'
+            + '没有匹配的模板，换个关键词或把状态筛清空。</td></tr>');
+    }
+    for (i = 0; i < list.length; i++) {
+        t = list[i];
+        var modeText = t.print_mode === 'print' ? '直接打印' : (t.print_mode === 'setup' ? '打印维护' : '预览');
+        var seg = '内容 ' + (t.content_len > 0 ? t.content_len + ' 字' : '（默认）')
+            + ' / 代码 ' + (t.setup_len > 0 ? t.setup_len + ' 字' : '—')
+            + ' / 样式 ' + (t.css_len > 0 ? t.css_len + ' 字' : '—');
+        // 绑定动作：动作 config 里按模板名绑定（谁在用），无绑定时给破折号
+        var bound = (t.bound && t.bound.length)
+            ? t.bound.map(function (n) {
+                return '<span class="label label-info" style="margin:0 3px 2px 0;display:inline-block">' + glEsc(n) + '</span>';
+            }).join('')
+            : '<span class="text-muted">—</span>';
+        // 绑定入口：管理页直接改动作 config，不必再进动作管理翻 JSON（独占一行，窄列不折行）
+        bound += '<div style="margin-top:2px"><a href="javascript:;" class="gl-tpl-bind" data-id="' + glEsc(t.id) + '">'
+            + ((t.bound && t.bound.length) ? '改绑定' : '绑定') + '</a></div>';
+        rows.push('<tr>'
+            + '<td>' + glEsc(t.name) + '</td>'
+            + '<td>' + glEsc(t.paper || '默认') + '</td>'
+            + '<td>' + (t.orientation === 'landscape' ? '横向' : '纵向') + '</td>'
+            + '<td>' + glEsc(t.printer || '默认') + '</td>'
+            + '<td>' + (parseInt(t.copies, 10) || 1) + '</td>'
+            + '<td>' + (t.print_mode === 'print' ? '<span class="label label-warning">直接打印</span>' : modeText) + '</td>'
+            + '<td>' + seg + '</td>'
+            + '<td>' + bound + '</td>'
+            + '<td>' + (parseInt(t.status, 10) ? '<span class="label label-success">启用</span>' : '<span class="label label-default">停用</span>') + '</td>'
+            + '<td>'
+            +   '<button type="button" class="btn btn-xs btn-info gl-tpl-edit" data-id="' + glEsc(t.id) + '">编辑</button> '
+            +   '<button type="button" class="btn btn-xs btn-default gl-tpl-dup" data-id="' + glEsc(t.id) + '">复制</button> '
+            +   '<button type="button" class="btn btn-xs btn-danger gl-tpl-del" data-id="' + glEsc(t.id) + '">删除</button>'
+            + '</td>'
+            + '</tr>');
+    }
+    $('#glTplTable tbody').html(rows.join(''));
+    $('#glTplCount').text('共 ' + __glTplList.length + ' 个模板'
+        + (list.length !== __glTplList.length ? '，当前显示 ' + list.length + ' 个' : ''));
+}
+
+/* ================= 回收站 ================= */
+function showTrash(on) {
+    __glTrash = on;
+    $('#glTplTable, #glTplFilterRow').toggle(!on);
+    $('#glTplTrashWrap').toggle(on);
+    $('#glTplTrash').toggleClass('btn-primary', on).toggleClass('btn-default', !on);
+    if (on) { loadTrash(); } else { loadTemplates(); }
+}
+
+function loadTrash() {
+    if (!GL_MENU_ID) { glErr('缺少菜单参数'); return; }
+    $.getJSON(Feng.ctxPath + '/Lodopout/templates?scope=trash&src_menu_id=' + encodeURIComponent(GL_MENU_ID), function (res) {
+        if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+        var list = res.data || [], rows = [], i;
+        if (!list.length) {
+            rows.push('<tr><td colspan="4" class="text-center text-muted">回收站为空：删除模板后会出现在这里，可恢复。</td></tr>');
+        }
+        for (i = 0; i < list.length; i++) {
+            var t = list[i];
+            rows.push('<tr>'
+                + '<td>' + glEsc(t.name) + '</td>'
+                + '<td>' + glEsc(t.paper || '默认') + '</td>'
+                + '<td>' + glEsc(t.deleted_at || '—') + '</td>'
+                + '<td><button type="button" class="btn btn-xs btn-success gl-tpl-restore" data-id="' + glEsc(t.id) + '">恢复</button> '
+                + '<button type="button" class="btn btn-xs btn-danger gl-tpl-purge" data-id="' + glEsc(t.id) + '">彻底删除</button></td>'
+                + '</tr>');
+        }
+        $('#glTplTrashTable tbody').html(rows.join(''));
+    });
+}
+
+/* ================= 字段池 ================= */
+function loadFields() {
+    if (!GL_MENU_ID) { return; }
+    $.getJSON(Feng.ctxPath + '/Lodopout/fields?scope=all&src_menu_id=' + encodeURIComponent(GL_MENU_ID), function (res) {
+        if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+        __glFields = res.data || [];
+        renderFields();
+        renderTokenPick();
+    });
+}
+
+/** 是否在默认打印列：以接口 in_default 为准（旧接口缺该键时回退 export_show 推断） */
+function glInDefault(f) {
+    if (typeof f.in_default !== 'undefined') { return f.in_default === 1; }
+    return f.export_show === 1 || f.export_show === -1;
+}
+
+function renderFields() {
+    if (!__glFields.length) {
+        $('#glTplFields').html('<span class="text-muted">（该菜单未登记业务字段，默认打印将回退主键列）</span>');
+        return;
+    }
+    var kw = ($('#glFieldSearch').val() || '').trim().toLowerCase();
+    var main = [], other = [], sys = [], i, f;
+    for (i = 0; i < __glFields.length; i++) {
+        f = __glFields[i];
+        // 搜索：字段标识与中文名任一命中即保留
+        if (kw && (String(f.field) + ' ' + String(f.name)).toLowerCase().indexOf(kw) < 0) { continue; }
+        // 系统字段（主键/时间戳/软删/关键字）默认折叠：模板作者一般用不到，但保留可点
+        if (__GL_SYS_FIELDS[f.field]) { sys.push(f); }
+        else if (glInDefault(f)) { main.push(f); }
+        else { other.push(f); }
+    }
+    var html = [];
+    if (main.length) {
+        html.push('<div class="gl-group-title">默认打印列（导出显示）</div>');
+        for (i = 0; i < main.length; i++) { html.push(tokenBtn(main[i], false)); }
+    }
+    if (other.length) {
+        html.push('<div class="gl-group-title" style="margin-top:6px">其他字段（模板可直接用）</div>');
+        for (i = 0; i < other.length; i++) { html.push(tokenBtn(other[i], true)); }
+    }
+    if (sys.length) {
+        html.push('<details class="gl-sys-fields"><summary>系统字段（' + sys.length + ' 个，点击展开）</summary>');
+        for (i = 0; i < sys.length; i++) { html.push(tokenBtn(sys[i], true)); }
+        html.push('</details>');
+    }
+    if (!main.length && !other.length && !sys.length) {
+        html.push('<span class="text-muted">没有匹配的字段，换个关键词试试。</span>');
+    }
+    $('#glTplFields').html(html.join(''));
+}
+
+function tokenBtn(f, off) {
+    return '<a href="javascript:;" class="gl-token' + (off ? ' is-off' : '') + '" data-token="{{' + glEsc(f.field) + '}}">'
+        + glEsc(f.field) + '<small>' + glEsc(f.name) + '</small></a>';
+}
+
+function renderTokenPick() {
+    var main = [], other = [], i;
+    for (i = 0; i < __glFields.length; i++) {
+        if (glInDefault(__glFields[i])) { main.push(__glFields[i]); }
+        else { other.push(__glFields[i]); }
+    }
+    var html = ['<option value="">字段占位符…</option>'];
+    if (main.length) {
+        html.push('<optgroup label="默认打印列">');
+        for (i = 0; i < main.length; i++) {
+            html.push('<option value="{{' + glEsc(main[i].field) + '}}">' + glEsc(main[i].name) + '（' + glEsc(main[i].field) + '）</option>');
+        }
+        html.push('</optgroup>');
+    }
+    if (other.length) {
+        html.push('<optgroup label="其他字段">');
+        for (i = 0; i < other.length; i++) {
+            html.push('<option value="{{' + glEsc(other[i].field) + '}}">' + glEsc(other[i].name) + '（' + glEsc(other[i].field) + '）</option>');
+        }
+        html.push('</optgroup>');
+    }
+    $('#glTplTokenPick').html(html.join(''));
+}
+
+/* ================= 编辑器 ================= */
+function glActiveEl() {
+    if (__glActiveEditor === 'setup') { return document.getElementById('glTplSetup'); }
+    if (__glActiveEditor === 'css') { return document.getElementById('glTplCss'); }
+    return document.getElementById('glTplContent');
+}
+
+function glInsert(text) {
+    var ta = glActiveEl();
+    if (!ta) { return; }
+    var s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+    ta.value = v.slice(0, s) + text + v.slice(e);
+    var pos = s + text.length;
+    ta.focus();
+    if (ta.setSelectionRange) { ta.setSelectionRange(pos, pos); }
+    glMarkDirty();
+    glPreviewSoon();
+}
+
+function glMarkDirty() { __glDirty = true; }
+
+function glSwitchTab(tab) {
+    __glActiveEditor = tab;
+    $('.gl-tab').each(function () {
+        var on = $(this).attr('data-tab') === tab;
+        $(this).toggleClass('btn-primary', on).toggleClass('btn-default', !on);
+    });
+    $('.gl-pane').each(function () {
+        $(this).toggle($(this).attr('data-pane') === tab);
+    });
+}
+
+/* ================= 预览 ================= */
+function glPreviewSoon() {
+    if (__glPreviewTimer) { clearTimeout(__glPreviewTimer); }
+    __glPreviewTimer = setTimeout(glPreview, 650);
+}
+
+function glPreview() {
+    if (!GL_MENU_ID) { return; }
+    if ($('#glTplForm').is(':hidden')) { return; }
+    var seq = ++__glPreviewSeq;
+    $('#glPrevMeta').text('渲染中…');
+    $.post(Feng.ctxPath + '/Lodopout/preview', {
+        menu_id: GL_MENU_ID,
+        content: $('#glTplContent').val(),
+        setup_code: $('#glTplSetup').val(),
+        print_css: $('#glTplCss').val()
+    }, function (res) {
+        if (seq !== __glPreviewSeq) { return; }
+        if (!res || res.status !== '00') {
+            $('#glPrevMeta').text('预览失败').css('color', '#c0392b');
+            return;
+        }
+        var d = res.data || {};
+        var frame = document.getElementById('glTplPreview');
+        if (frame) { frame.srcdoc = d.html || '<p style="color:#c0392b;padding:16px">预览为空</p>'; }
+        var srcText = d.source === 'data' ? '真实数据' : (d.source === 'sample' ? '样例数据（表内暂无记录）' : '无可用字段');
+        $('#glPrevMeta').text(srcText + ' · ' + (d.rows || 0) + ' 行').css('color', d.source === 'sample' ? '#b45309' : '#64748b');
+    }, 'json').fail(function () {
+        if (seq !== __glPreviewSeq) { return; }
+        $('#glPrevMeta').text('预览失败').css('color', '#c0392b');
+    });
+}
+
+/* ================= 打印机枚举（可选：需本机已装 C-Lodop） ================= */
+function glDetectPrinters() {
+    if (typeof window.getLodop === 'function') { glFillPrinters(); return; }
+    // 官方脚本在控件未就绪时会 window.alert（2026-11-23）：加载期间先静默记录，枚举/失败后恢复，
+    // 否则点「检测本机」会先弹一个系统对话框。
+    var origAlert = window.alert;
+    var restore = function () { window.alert = origAlert; };
+    window.__GL_DETECT_ALERTS__ = [];
+    window.alert = function (m) { window.__GL_DETECT_ALERTS__.push(String(m || '')); };
+    var s = document.createElement('script');
+    s.src = '/admin/js/lodop/LodopFuncs.js';
+    s.onload = function () {
+        // CLodopfuncs.js 由官方脚本动态注入，枚举前给一点就绪时间
+        window.setTimeout(function () {
+            try { glFillPrinters(); } finally { restore(); }
+        }, 1200);
+    };
+    s.onerror = function () {
+        restore();
+        glMsg('加载 LODOP 控件脚本失败，请手动填写打印机名');
+    };
+    document.head.appendChild(s);
+}
+
+function glFillPrinters() {
+    var list = [], L = null;
+    try {
+        L = window.getLodop();
+        var count = L ? (parseInt(L.GET_PRINTER_COUNT(), 10) || 0) : 0;
+        for (var i = 0; i < count; i++) {
+            var name = '';
+            try { name = L.GET_PRINTER_NAME(i) || ''; } catch (e) { continue; }
+            if (name) { list.push(name); }
+        }
+    } catch (e) {
+        glMsg('未能连接 LODOP 控件：' + (e && e.message ? e.message : e));
+        return;
+    }
+    if (!list.length) {
+        glMsg('未枚举到打印机：请确认本机已安装并启动 C-Lodop');
+        return;
+    }
+    var html = [];
+    for (var j = 0; j < list.length; j++) { html.push('<option value="' + glEsc(list[j]) + '"></option>'); }
+    $('#glPrinterList').html(html.join(''));
+    glMsg('已枚举 ' + list.length + ' 台打印机，可点输入框选择');
+}
+
+/* ================= 表单 ================= */
+function showForm(show) {
+    $('#glTplToolbar, #glTplFilterRow, #glTplTable').toggle(!show);
+    $('#glTplTrashWrap').toggle(false);
+    $('#glTplForm').toggle(show);
+    if (show) { window.setTimeout(function () { glPreview(); }, 80); }
+}
+
+function glSetId(id) { $('#glTplForm').attr('data-id', id ? String(id) : ''); }
+function glGetId() { return $('#glTplForm').attr('data-id') || ''; }
+
+function openAdd() {
+    $('#glTplName').val('');
+    $('#glTplPaper').val('');
+    $('#glTplOrientation').val('');
+    $('#glTplPrinter').val('');
+    $('#glTplCopies').val(1);
+    $('#glTplMode').val('preview');
+    $('#glTplContent').val('');
+    $('#glTplSetup').val('');
+    $('#glTplCss').val('');
+    $('#glTplRemark').val('');
+    $('#glTplStatus').prop('checked', true);
+    glSetId('');
+    __glDirty = false;
+    glSwitchTab('content');
+    loadFields();
+    showForm(true);
+}
+
+function openEdit(id) {
+    $.getJSON(Feng.ctxPath + '/Lodopout/templates?src_menu_id=' + encodeURIComponent(GL_MENU_ID), function (res) {
+        if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+        var list = res.data || [], t = null;
+        for (var i = 0; i < list.length; i++) {
+            if (glSameId(list[i].id, id)) { t = list[i]; break; }
+        }
+        if (!t) { glErr('模板不存在（可能已被删除）'); return; }
+        $('#glTplName').val(t.name || '');
+        $('#glTplPaper').val(t.paper || '');
+        $('#glTplOrientation').val(t.orientation || '');
+        $('#glTplPrinter').val(t.printer || '');
+        $('#glTplCopies').val(parseInt(t.copies, 10) || 1);
+        // print_mode 历史空值 = 预览（与 LodopService::resolvePlan 的回落口径一致）
+        $('#glTplMode').val(t.print_mode === 'print' || t.print_mode === 'setup' ? t.print_mode : 'preview');
+        $('#glTplContent').val(t.content || '');
+        $('#glTplSetup').val(t.setup_code || '');
+        $('#glTplCss').val(t.print_css || '');
+        $('#glTplRemark').val(t.remark || '');
+        $('#glTplStatus').prop('checked', parseInt(t.status, 10) !== 0);
+        glSetId(t.id);
+        __glDirty = false;
+        glSwitchTab('content');
+        loadFields();
+        showForm(true);
+    });
+}
+
+/* ================= 保存 ================= */
+function glPayload() {
+    var mode = $('#glTplMode').val();
+    // 预览是默认口径：与 'preview' 等价地存 preview，避免库里出现空值二义
+    if (mode !== 'print' && mode !== 'setup') { mode = 'preview'; }
+    return {
+        menu_id: GL_MENU_ID,
+        id: glGetId() || '0',
+        name: $.trim($('#glTplName').val()),
+        paper: $('#glTplPaper').val(),
+        orientation: $('#glTplOrientation').val(),
+        printer: $.trim($('#glTplPrinter').val()),
+        copies: parseInt($('#glTplCopies').val(), 10) || 1,
+        print_mode: mode,
+        content: $('#glTplContent').val(),
+        setup_code: $('#glTplSetup').val(),
+        print_css: $('#glTplCss').val(),
+        remark: $('#glTplRemark').val(),
+        status: $('#glTplStatus').is(':checked') ? 1 : 0
+    };
+}
+
+function glSave(keepOpen) {
+    if (!GL_MENU_ID) { glErr('缺少菜单参数'); return; }
+    var data = glPayload();
+    if (!data.name) { Feng.info('请填写模板名'); return; }
+    // 直接打印 + 未指定打印机：不阻断（终端默认打印机是合法配置），只提醒一句
+    if (data.print_mode === 'print' && !data.printer) {
+        glMsg('未指定打印机：打印时将使用终端默认打印机');
+    }
+    var $btn = keepOpen ? $('#glTplSavePreview') : $('#glTplSave');
+    $btn.prop('disabled', true);
+    $.post(Feng.ctxPath + '/Lodopout/save', data, function (res) {
+        if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+        Feng.success('保存成功');
+        if (res.data && res.data.id) { glSetId(res.data.id); }
+        __glDirty = false;
+        loadTemplates();
+        if (keepOpen) { glPreview(); } else { showForm(false); }
+    }, 'json').fail(function () { glErr('保存请求失败'); }).always(function () {
+        $btn.prop('disabled', false);
+    });
+}
+
+/* ================= 事件 ================= */
+$('#glTplAdd').on('click', function () { openAdd(); });
+$('#glTplReload').on('click', function () { loadTemplates(); });
+/* 回收站页签：在列表与软删模板之间切换 */
+$('#glTplTrash').on('click', function () { showTrash(!__glTrash); });
+$('#glTplTrashTable').on('click', '.gl-tpl-restore', function () {
+    var id = String($(this).attr('data-id'));
+    layer.confirm('恢复该模板？恢复后重新出现在打印下拉里。', { icon: 3 }, function (idx) {
+        layer.close(idx);
+        $.post(Feng.ctxPath + '/Lodopout/restore', { menu_id: GL_MENU_ID, id: id }, function (res) {
+            if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+            Feng.success(res.msg || '已恢复');
+            loadTrash();
+        }, 'json').fail(function () { glErr('恢复请求失败'); });
+    });
+});
+/* 彻底删除：物理删除，不可恢复（只对回收站里的模板生效） */
+$('#glTplTrashTable').on('click', '.gl-tpl-purge', function () {
+    var id = String($(this).attr('data-id'));
+    layer.confirm('彻底删除后不可恢复，确定删除该模板？', { icon: 3, title: '彻底删除' }, function (idx) {
+        layer.close(idx);
+        $.post(Feng.ctxPath + '/Lodopout/purge', { menu_id: GL_MENU_ID, id: id }, function (res) {
+            if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+            Feng.success(res.msg || '已彻底删除');
+            loadTrash();
+        }, 'json').fail(function () { glErr('彻底删除请求失败'); });
+    });
+});
+/* 列表筛选：纯前端过滤，输入即时生效 */
+$('#glTplSearch').on('input', renderTplRows);
+$('#glTplStatusFilter').on('change', renderTplRows);
+/* 字段池搜索 */
+$('#glFieldSearch').on('input', renderFields);
+/* 未保存离开提醒：只在编辑态且 dirty 时拦一下（保存成功会清 dirty） */
+window.addEventListener('beforeunload', function (e) {
+    if (!__glDirty) { return; }
+    e.preventDefault();
+    e.returnValue = '';
+});
+/* Ctrl/Cmd+S 保存：编辑态拦截浏览器默认"保存网页" */
+$(document).on('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 's' && $('#glTplForm').is(':visible')) {
+        e.preventDefault();
+        $('#glTplSave').trigger('click');
+    }
+});
+$('#glTplCancel').on('click', function () {
+    var back = function () { showForm(false); loadTemplates(); };
+    if (__glDirty) {
+        layer.confirm('有未保存的修改，确定返回列表吗？', { icon: 3 }, function (idx) {
+            layer.close(idx); back();
+        });
+        return;
+    }
+    back();
+});
+
+$('#glTplTable').on('click', '.gl-tpl-edit', function () { openEdit($(this).attr('data-id')); });
+$('#glTplTable').on('click', '.gl-tpl-dup', function () {
+    var id = $(this).attr('data-id');
+    layer.confirm('复制该模板为「原名（副本）」？', { icon: 3 }, function (idx) {
+        layer.close(idx);
+        $.post(Feng.ctxPath + '/Lodopout/duplicate', { menu_id: GL_MENU_ID, id: id }, function (res) {
+            if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+            Feng.success('已复制，可在列表里编辑副本');
+            loadTemplates();
+        }, 'json');
+    });
+});
+$('#glTplTable').on('click', '.gl-tpl-del', function () {
+    var id = $(this).attr('data-id');
+    layer.confirm('确认删除该 LODOP 打印模板？', { icon: 3 }, function (idx) {
+        layer.close(idx);
+        $.post(Feng.ctxPath + '/Lodopout/delete', { menu_id: GL_MENU_ID, id: id }, function (res) {
+            if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+            Feng.success('删除成功');
+            loadTemplates();
+        }, 'json');
+    });
+});
+
+/* 绑定到动作：勾选本菜单的 LODOP 动作，写 cd_action.config.lodop_template */
+$('#glTplTable').on('click', '.gl-tpl-bind', function () {
+    var id = String($(this).attr('data-id'));
+    var t = null, i;
+    for (i = 0; i < __glTplList.length; i++) {
+        if (glSameId(__glTplList[i].id, id)) { t = __glTplList[i]; break; }
+    }
+    if (!t) { return; }
+    if (!__glActions.length) {
+        glMsg('本菜单没有 LODOP 打印动作，先到「动作管理」加一个 type28 按钮');
+        return;
+    }
+    var rowsHtml = [];
+    for (i = 0; i < __glActions.length; i++) {
+        var a = __glActions[i];
+        var on = String(a.bound || '') === String(t.name);
+        var other = (a.bound && !on) ? ' <span class="text-muted">（当前绑：' + glEsc(a.bound) + '）</span>' : '';
+        rowsHtml.push('<label style="display:block;margin:5px 0;font-weight:400">'
+            + '<input type="checkbox" class="gl-bind-act" value="' + glEsc(a.id) + '"' + (on ? ' checked' : '') + '> '
+            + glEsc(a.name) + other + '</label>');
+    }
+    layer.open({
+        type: 1,
+        title: '绑定到动作：' + glEsc(t.name),
+        area: ['470px', 'auto'],
+        content: '<div style="padding:12px 18px">'
+            + '<p class="help-block" style="margin:0 0 6px">勾选后这些按钮的打印弹窗默认选中本模板；取消勾选 = 解绑。</p>'
+            + rowsHtml.join('') + '</div>',
+        btn: ['保存', '取消'],
+        yes: function (index) {
+            var ids = [];
+            $('.gl-bind-act:checked').each(function () { ids.push($(this).val()); });
+            $.post(Feng.ctxPath + '/Lodopout/bind',
+                { menu_id: GL_MENU_ID, id: id, action_ids: ids.join(',') },
+                function (res) {
+                    if (!res || res.status !== '00') { glErr(res && res.msg); return; }
+                    layer.close(index);
+                    Feng.success(res.msg || '已保存');
+                    loadTemplates();
+                }, 'json').fail(function () { glErr('绑定请求失败'); });
+        }
+    });
+});
+
+$('.gl-tab').on('click', function () { glSwitchTab($(this).attr('data-tab')); });
+$('#glTplFields').on('click', '.gl-token', function () { glInsert($(this).attr('data-token')); });
+$('#glTplTokenPick').on('change', function () {
+    var v = $(this).val();
+    if (v) { glInsert(v); $(this).val(''); }
+});
+$('#glTplBuiltinPick').on('change', function () {
+    var v = $(this).val();
+    if (v) {
+        if (v === '{{__table__}}' && __glActiveEditor !== 'content') {
+            glMsg('{{__table__}} 只在「打印内容」里有效，已切换到打印内容');
+            glSwitchTab('content');
+        }
+        glInsert(v);
+        $(this).val('');
+    }
+});
+$('#glTplContent, #glTplSetup, #glTplCss').on('input', function () { glMarkDirty(); glPreviewSoon(); });
+$('#glTplSetup, #glTplCss').on('focus', function () {
+    var id = $(this).attr('id');
+    glSwitchTab(id === 'glTplSetup' ? 'setup' : 'css');
+});
+$('#glTplPaper, #glTplOrientation').on('change', function () { glMarkDirty(); glPreviewSoon(); });
+$('#glPrevRefresh').on('click', function () { glPreview(); });
+$('#glDetectPrinter').on('click', function () { glDetectPrinters(); });
+$('#glTplSave').on('click', function () { glSave(false); });
+$('#glTplSavePreview').on('click', function () { glSave(true); });
+
+/* ================= 启动 ================= */
+if (GL_MENU_ID) {
+    loadFields();
+    loadTemplates();
+} else {
+    $('#glTplTable tbody').html('<tr><td colspan="9" class="text-center text-muted">'
+        + '缺少 src_menu_id 参数（请从「LODOP打印」按钮下拉的「管理模板」进入）</td></tr>');
+}
+</script>
+{/block}

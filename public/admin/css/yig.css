@@ -1,0 +1,596 @@
+/*!
+ * 艺个站 Yigsite · 后台皮肤 yig.css（原创 MIT，自有版权）
+ * ----------------------------------------------------------------------------
+ * 本文件是「艺个站」开源后台的原创皮肤表，与历史 H+ 4.1 商业皮肤（style.css）无代码血缘。
+ * 设计：现代 flex 外壳 + 靛蓝主色 + 浅色卡片；保留 Bootstrap3 / bootstrap-table / layer /
+ *       layui / FontAwesome 等 MIT 组件的类名契约，仅覆盖「外壳布局 + 卡片 + 主色 + 轻动效」。
+ *
+ * 适配的 DOM 契约（HTML 不改）：
+ *   body.fixed-sidebar.full-height-layout.gray-bg[.mini-navbar]
+ *     #wrapper
+ *       nav.navbar-static-side > .nav-close + .sidebar-collapse > ul#side-menu
+ *       #page-wrapper.gray-bg
+ *         .gt-topbar > nav.J_menuTabs（.roll-nav / .page-tabs-content > li.J_menuTab）+ ul.navbar-right
+ *         .J_mainContent#content-main > iframe.J_iframe
+ *   内页：.wrapper.wrapper-content.animated.fadeInRight > .ibox(.ibox-title/.ibox-content)
+ *
+ * @author guangtui
+ */
+
+/* ==========================================================================
+   0. 设计变量
+   ========================================================================== */
+:root {
+    --yig-primary: #4f46e5;          /* 品牌主色：靛蓝 */
+    --yig-primary-hover: #4338ca;
+    --yig-primary-soft: #eef2ff;     /* 主色浅底 */
+    --yig-sidebar-bg: #1e293b;       /* 侧栏深底 slate-800 */
+    --yig-sidebar-bg-2: #162032;     /* 侧栏更深（头部/分组） */
+    --yig-sidebar-text: #cbd5e1;     /* 侧栏未选中文字 slate-300 */
+    --yig-sidebar-active: #ffffff;
+    --yig-bg: #f1f5f9;               /* 内容区底色 slate-100 */
+    --yig-card: #ffffff;
+    --yig-border: #e2e8f0;           /* slate-200 */
+    --yig-text: #1e293b;             /* slate-800 */
+    --yig-text-muted: #64748b;       /* slate-500 */
+    --yig-sidebar-w: 220px;
+    --yig-sidebar-collapse-w: 64px;
+    --yig-topbar-h: 48px;
+    --yig-radius: 8px;
+    --yig-shadow-card: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+}
+
+/* ==========================================================================
+   1. 基础
+   ========================================================================== */
+body.gray-bg,
+body {
+    background-color: var(--yig-bg);
+    color: var(--yig-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+}
+
+a { color: var(--yig-primary); }
+a:hover, a:focus { color: var(--yig-primary-hover); }
+
+.text-primary, a.text-primary { color: var(--yig-primary) !important; }
+.text-success { color: #16a34a !important; }
+.text-info { color: #0ea5e9 !important; }
+.text-warning { color: #d97706 !important; }
+.text-danger { color: #dc2626 !important; }
+
+/* ==========================================================================
+   2. 外壳布局（flex，替代 H+ 的绝对定位）
+   ========================================================================== */
+.full-height-layout #wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* 左侧导航容器 */
+.navbar-static-side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--yig-sidebar-w);
+    z-index: 20;
+    background: var(--yig-sidebar-bg);
+    transition: width .2s ease;
+    overflow: hidden;
+}
+
+#page-wrapper {
+    flex: 1 1 auto;
+    position: relative;
+    margin-left: var(--yig-sidebar-w);
+    min-height: 100vh;
+    background: var(--yig-bg);
+    transition: margin-left .2s ease;
+}
+
+/* 折叠态（桌面 mini-navbar） */
+body.mini-navbar .navbar-static-side {
+    width: var(--yig-sidebar-collapse-w);
+}
+body.mini-navbar #page-wrapper {
+    margin-left: var(--yig-sidebar-collapse-w);
+}
+
+/* ==========================================================================
+   3. 侧栏
+   ========================================================================== */
+.sidebar-collapse {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+.sidebar-collapse::-webkit-scrollbar { width: 6px; }
+.sidebar-collapse::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .35); border-radius: 3px; }
+
+/* 顶部品牌/用户区：纵向排布（品牌图在上、用户名在下），高度独立于顶栏，
+   避免 48px 高度里 logo 与用户名互相压住（2026-12-12 首屏实测） */
+.nav-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    height: 78px;
+    padding: 10px 16px;
+    background: var(--yig-sidebar-bg-2);
+    overflow: hidden;
+}
+.nav-header .profile-element { width: 100%; }
+.nav-header .profile-element > span { display: block; line-height: 0; }
+.nav-header .profile-element img {
+    max-width: 140px;
+    max-height: 32px;
+    object-fit: contain;
+}
+.nav-header .profile-element .dropdown-toggle {
+    display: block;
+    padding: 0;
+    color: var(--yig-sidebar-text);
+    font-size: 12px;
+    line-height: 1.4;
+}
+/* 用户名左侧不再需要缩进（原 H+ 用 text-indent 让位于 logo） */
+.nav-header .profile-element .block { text-indent: 0 !important; }
+.nav-header .profile-element .clear { display: block; }
+.nav-header .logo-element {
+    display: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    width: 100%;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+/* 折叠态：隐藏长信息，显示短 logo */
+body.mini-navbar .profile-element { display: none; }
+body.mini-navbar .logo-element { display: block; }
+
+/* 菜单树 */
+#side-menu { margin: 8px 0; padding: 0; list-style: none; }
+#side-menu ul { list-style: none; padding: 0; margin: 0; }
+
+#side-menu > li > a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 18px;
+    color: var(--yig-sidebar-text);
+    font-size: 13px;
+    border-left: 3px solid transparent;
+    transition: background .15s ease, color .15s ease;
+}
+#side-menu > li > a:hover,
+#side-menu > li > a:focus {
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+}
+#side-menu > li > a > i,
+#side-menu > li > a .nav-icon {
+    width: 18px;
+    text-align: center;
+    font-size: 15px;
+    flex: 0 0 18px;
+}
+#side-menu > li > a .nav-label { flex: 1 1 auto; white-space: nowrap; }
+
+/* 展开箭头 */
+#side-menu .arrow {
+    width: auto;
+    flex: 0 0 auto;
+    transition: transform .2s ease;
+}
+#side-menu li.active > a > .fa.arrow:before { content: "\f107"; }
+
+/* 二、三级菜单 */
+#side-menu ul.nav-second-level,
+#side-menu ul.nav-third-level {
+    background: rgba(0, 0, 0, .18);
+}
+#side-menu ul.nav-second-level > li > a,
+#side-menu ul.nav-third-level > li > a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding-left: 46px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+#side-menu ul.nav-third-level > li > a { padding-left: 60px; }
+#side-menu ul.nav-second-level > li > a:hover,
+#side-menu ul.nav-third-level > li > a:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .05);
+}
+
+/* 激活态（metisMenu 维护 li.active；叶子高亮 .tab-menu-selected） */
+#side-menu > li.active > a,
+#side-menu a.tab-menu-selected,
+#side-menu ul.nav-second-level > li.active > a,
+#side-menu ul.nav-third-level > li.active > a {
+    color: var(--yig-sidebar-active);
+    background: var(--yig-primary);
+    border-left-color: #a5b4fc;
+}
+#side-menu ul.nav-second-level > li.active > a,
+#side-menu ul.nav-third-level > li.active > a {
+    background: rgba(79, 70, 229, .55);
+}
+
+/* 折叠态只显示图标，隐藏文字/子菜单/箭头 */
+body.mini-navbar #side-menu > li > a {
+    justify-content: center;
+    padding: 0;
+    border-left-color: transparent;
+}
+body.mini-navbar #side-menu .nav-label,
+body.mini-navbar #side-menu .arrow { display: none; }
+body.mini-navbar #side-menu ul.nav-second-level,
+body.mini-navbar #side-menu ul.nav-third-level { display: none !important; }
+
+/* 手机端关闭叉（桌面隐藏，由 gtsys-mobile 控制显示） */
+.nav-close { display: none; }
+
+/* ==========================================================================
+   4. 顶栏与多标签页
+   ========================================================================== */
+#page-wrapper .gt-topbar,
+.row.border-bottom.gt-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: var(--yig-topbar-h);
+    margin: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--yig-border);
+    display: flex;
+    align-items: center;
+}
+
+.navbar-static-top.page-tab {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    background: #fff;
+    border: 0;
+    border-radius: 0;
+}
+
+/* 左侧操作区（汉堡/左右滚动）绝对定位在 tab 条内 */
+.navbar-static-top > .navbar-top-links.pull-left {
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+.navbar-top-links > li > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: var(--yig-topbar-h);
+    padding: 0 10px;
+    color: var(--yig-text-muted);
+}
+.navbar-top-links > li > a:hover {
+    color: var(--yig-primary);
+    background: var(--yig-primary-soft);
+}
+
+/* tab 条：横向排列 + 裁切滚动（左右让位用 contabs/yig-shell 写入的 CSS 变量） */
+.page-tabs-content {
+    position: absolute;
+    top: 0;
+    left: var(--gt-topbar-left-w, 120px);
+    right: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+    transition: margin-left .18s ease;
+}
+li.J_menuTab {
+    flex: 0 0 auto;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+li.J_menuTab > a.top-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 14px;
+    margin: 0 2px;
+    border: 1px solid var(--yig-border);
+    border-radius: 15px;
+    color: var(--yig-text-muted);
+    background: #f8fafc;
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+li.J_menuTab > a.top-menu:hover { color: var(--yig-primary); border-color: #c7d2fe; }
+li.J_menuTab > a.top-menu i { font-size: 11px; opacity: .7; }
+li.J_menuTab.active > a.top-menu {
+    color: #fff;
+    background: var(--yig-primary);
+    border-color: var(--yig-primary);
+}
+li.J_menuTab.active > a.top-menu i { opacity: .9; }
+
+/* 右侧工具区 */
+ul.nav.navbar-top-links.navbar-right {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    margin: 0;
+    padding-right: 8px;
+}
+.user-name-area { color: var(--yig-text); font-size: 13px; padding: 0 6px; }
+.user-name-area:hover { color: var(--yig-primary); }
+
+/* ==========================================================================
+   5. 内容区 / iframe
+   --------------------------------------------------------------------------
+   定位上下文是 #page-wrapper（已 position:relative 且用 margin 让出侧栏），
+   所以内容区 left:0 即可，**不要**再写侧栏宽度——否则会双重右移。
+   ========================================================================== */
+.J_mainContent, #content-main {
+    position: absolute;
+    top: var(--yig-topbar-h);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    background: var(--yig-bg);
+}
+
+.J_iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--yig-bg);
+}
+
+/* 外壳页页脚不占位（内容区已铺满）；内页若有 .footer 仍正常显示 */
+#page-wrapper > .footer { display: none; }
+
+/* ==========================================================================
+   6. 内页容器 + 卡片（ibox 是 74 个视图共用的卡片类，必须保留契约）
+   ========================================================================== */
+.wrapper-content {
+    padding: 18px 20px 40px;
+}
+
+.ibox {
+    background: var(--yig-card);
+    border: 1px solid var(--yig-border);
+    border-radius: var(--yig-radius);
+    box-shadow: var(--yig-shadow-card);
+    margin-bottom: 18px;
+    clear: both;
+}
+.ibox:after { content: ""; display: table; clear: both; }
+.ibox-title {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--yig-border);
+    border-radius: var(--yig-radius) var(--yig-radius) 0 0;
+    background: #fff;
+}
+.ibox-title h5, .ibox-title h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--yig-text);
+}
+.ibox-title h5:before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 13px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    border-radius: 2px;
+    background: var(--yig-primary);
+}
+.ibox-content {
+    padding: 16px;
+    border-radius: 0 0 var(--yig-radius) var(--yig-radius);
+    background: #fff;
+}
+.ibox.float-e-margins { margin: 0 0 18px; }
+.ibox-title .ibox-tools { margin-left: auto; }
+.ibox-title .ibox-tools a { color: var(--yig-text-muted); margin-left: 10px; }
+.ibox-title .ibox-tools a:hover { color: var(--yig-primary); }
+
+/* 弹窗 iframe 内：去掉外层灰底双层留白（gt-in-dialog 标记由容器头脚本写入） */
+html.gt-in-dialog body { background: #fff; }
+html.gt-in-dialog .wrapper-content { padding: 14px 16px; }
+
+/* 右上角浮动工具（刷新 / 新窗口，容器头 #gtsysTopTools）：
+   H+ 里靠 style.css 的 btn-outline 撑起，yig 下需自带底色，否则会变成一块突兀的大白块 */
+#gtsysTopTools { padding: 4px !important; line-height: 0; }
+#gtsysTopTools .btn {
+    padding: 4px 8px;
+    margin-left: 4px;
+    line-height: 1.4;
+    border-radius: 6px;
+    border: 1px solid var(--yig-border);
+    background: rgba(255, 255, 255, .92);
+    color: var(--yig-text-muted);
+    box-shadow: var(--yig-shadow-card);
+}
+#gtsysTopTools .btn:hover {
+    color: var(--yig-primary);
+    border-color: #c7d2fe;
+    background: var(--yig-primary-soft);
+}
+
+/* ==========================================================================
+   7. 按钮主色（覆盖 Bootstrap 默认蓝为品牌靛蓝）
+   ========================================================================== */
+.btn-primary {
+    background-color: var(--yig-primary);
+    border-color: var(--yig-primary);
+}
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary.focus,
+.btn-primary:active,
+.btn-primary.active,
+.open > .dropdown-toggle.btn-primary {
+    background-color: var(--yig-primary-hover);
+    border-color: var(--yig-primary-hover);
+}
+.btn-outline.btn-primary {
+    color: var(--yig-primary);
+    background: transparent;
+    border-color: var(--yig-primary);
+}
+.btn-outline.btn-primary:hover {
+    color: #fff;
+    background: var(--yig-primary);
+    border-color: var(--yig-primary);
+}
+/* 列表主操作/分页/选中态沿用主色 */
+.page-item.active .page-link,
+.pagination > .active > a,
+.pagination > .active > a:focus,
+.pagination > .active > a:hover,
+.pagination > .active > span {
+    background-color: var(--yig-primary);
+    border-color: var(--yig-primary);
+}
+a:hover .pagination > li > a { color: var(--yig-primary); }
+
+/* ==========================================================================
+   8. 表单 / 表格（bootstrap-table 微调，主色聚焦）
+   ========================================================================== */
+.form-control:focus,
+.single-line:focus {
+    border-color: #a5b4fc;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, .12);
+}
+.bootstrap-table .fixed-table-container .table thead th {
+    background: #f8fafc;
+    color: var(--yig-text);
+    border-bottom: 1px solid var(--yig-border);
+}
+.table > thead > tr > th { border-bottom: 1px solid var(--yig-border); }
+.table > tbody > tr > td, .table > tfoot > tr > td { border-top: 1px solid #f1f5f9; }
+.table-hover > tbody > tr:hover { background-color: var(--yig-primary-soft); }
+
+/* 标签 / 徽章主色 */
+.label-primary, .badge-primary { background: var(--yig-primary); }
+.nav-pills > li.active > a, .nav-pills > li.active > a:hover {
+    background: var(--yig-primary);
+}
+
+/* layui 原生按钮（改密页、layer 弹窗里的确认/取消等）：默认是 layui 的青色 #009688，
+   与 yig 靛蓝不一致。只改「实心按钮」，`.layui-btn-primary`（白底描边）保持原样。 */
+.layui-btn:not(.layui-btn-primary) {
+    background-color: var(--yig-primary);
+}
+.layui-btn:not(.layui-btn-primary):hover {
+    background-color: var(--yig-primary-hover);
+}
+.layui-btn.layui-btn-primary {
+    background-color: #fff;
+    color: var(--yig-text);
+    border: 1px solid var(--yig-border);
+}
+.layui-btn.layui-btn-primary:hover {
+    color: var(--yig-primary);
+    border-color: #c7d2fe;
+}
+
+/* ==========================================================================
+   9. 轻动效（替代 animate.css 中本皮肤实际用到的入场）
+   ========================================================================== */
+@keyframes yigFadeInRight {
+    from { opacity: 0; transform: translate3d(12px, 0, 0); }
+    to   { opacity: 1; transform: none; }
+}
+.animated.fadeInRight { animation: yigFadeInRight .28s ease both; }
+@keyframes yigFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.animated.fadeIn, .dropdown-menu.animated.fadeInRight { animation: yigFadeIn .18s ease both; }
+
+/* ==========================================================================
+   10. 右侧主题抽屉（_theme.html 的 #right-sidebar）
+   ========================================================================== */
+#right-sidebar {
+    position: fixed;
+    top: 0;
+    right: -300px;
+    width: 300px;
+    height: 100%;
+    z-index: 30;
+    background: #fff;
+    box-shadow: -4px 0 18px rgba(15, 23, 42, .12);
+    transition: right .25s ease;
+}
+#right-sidebar.sidebar-open { right: 0; }
+.sidebar-open .sidebar-container { padding: 16px; }
+
+/* ==========================================================================
+   11. 登录页（login 视图结构简单，居中卡片 + 品牌渐变）
+   ========================================================================== */
+.gray-bg.login-bg, body.login-body {
+    background: linear-gradient(135deg, #eef2ff 0%, #f1f5f9 55%, #e0e7ff 100%);
+}
+.signinpanel, .loginColumns {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.loginscreen .loginColumns, .middle-box { max-width: 420px; }
+.middle-box {
+    width: 100%;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(30, 41, 59, .12);
+    padding: 34px 32px;
+}
+
+/* ==========================================================================
+   12. 窄屏（≤768px）
+   --------------------------------------------------------------------------
+   侧栏抽屉的滑入滑出、遮罩、菜单文字还原**全部由共用的 gtsys-mobile.css 处理**
+   （body.gt-drawer-open + .gt-side，两套皮肤共用、MIT 自有），此处不重复造抽屉，
+   只负责把 yig 桌面布局（#page-wrapper 的左 margin）在手机端归零，并校正内容区高度。
+   ========================================================================== */
+@media (max-width: 768px) {
+    #page-wrapper,
+    body.mini-navbar #page-wrapper { margin-left: 0; }
+
+    /* gtsys-mobile.css 为 H+ 流式定位写了 height:calc(100% - 57px)；
+       yig 的内容区是相对 #page-wrapper 的 absolute 铺满，这里改回 top/bottom 定位，避免底部空 57px */
+    body #content-main.J_mainContent,
+    body #content-main {
+        top: var(--yig-topbar-h);
+        bottom: 0;
+        height: auto;
+    }
+}

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>区块总览 · {$siteName}</title>
+    {/* 区块要"真实渲染"，所以必须加载站点 tokens 与当前主题；页面外壳另用 bg- 前缀，互不干扰 */}
+    <link rel="stylesheet" href="/static/site/css/tokens.css">
+    {if condition="!empty($themeCode) and $themeCode neq 'default'"}
+    <link rel="stylesheet" href="/static/site/theme/{$themeCode}.css">
+    {/if}
+    <link rel="stylesheet" href="/static/site/css/block-gallery.css">
+    {/* 动效预设样式（2026-12-08）：本页的动效专区与每块预览的动效条都靠它 */}
+    <link rel="stylesheet" href="/static/site/css/motion.css">
+</head>
+<body class="site-body site-theme-{$themeCode|default='default'} bg-body">
+
+<header class="bg-top">
+    <div class="bg-top__inner">
+        <div class="bg-top__title">
+            <h1>区块总览</h1>
+            <p>
+                共 <strong>{$block_count}</strong> 种区块 · <strong>{$group_count}</strong> 组
+                · 契约漂移 <strong>{$drift_count}</strong> 处
+                · 当前站点 <strong>{$siteName}</strong>（主题 {$themeCode}）
+            </p>
+        </div>
+        <a class="bg-top__link" href="{$base}/themes{$site_query}">看主题预览墙 →</a>
+        <a class="bg-top__link" href="#b-motion">看区块动效 →</a>
+        <div class="bg-top__search">
+            <input id="bg-search" type="search" placeholder="搜索区块 / 字段 / 键名…" autocomplete="off">
+            <span id="bg-count" class="bg-top__count"></span>
+        </div>
+    </div>
+    <p class="bg-tip">
+        左侧目录跳转；每块右侧是<strong>用真实模板渲染</strong>的效果，左侧是参数契约与可复制的示例 JSON。
+        标「契约漂移」表示契约声明的键与模板实际读取的键不一致（后台填了不显示，或模板读了但后台填不了）。
+    </p>
+</header>
+
+<div class="bg-layout">
+    <nav class="bg-toc" aria-label="区块目录">
+        <div class="bg-toc__title">目录</div>
+        {volist name="groups" id="g"}
+        <div class="bg-toc__group" data-group="{$g.name}">
+            <div class="bg-toc__group-title">{$g.name}</div>
+            {volist name="g.blocks" id="b"}
+            <a class="bg-toc__item" href="#{$b.anchor}" data-jump="{$b.type}">
+                <span class="bg-toc__name">{$b.label}</span>
+                <code class="bg-toc__type">{$b.type}</code>
+            </a>
+            {/volist}
+        </div>
+        {/volist}
+    </nav>
+
+    <main class="bg-main">
+        {/* 动效专区（2026-12-08）：预设清单读 sysblockmotion.php，演示改的是本页 DOM，不写库 */}
+        <section class="bg-motionsec" id="b-motion">
+            <h2 class="bg-group__title">
+                动效
+                <span class="bg-group__count">{$motion_total} 种预设 · 绑定到区块</span>
+            </h2>
+            <p class="bg-motionsec__tip">
+                动效是区块的<strong>附加配置</strong>：后台「区块管理 → 区块参数」顶部选好，写进
+                <code>config.motion</code>，渲染时变成 <code>.site-motion[data-motion]</code>，
+                由 <code>motion.css</code> 播动画、<code>site.js</code> 决定何时触发。
+                本页下面的演示<strong>只改预览 DOM，不会写库</strong>；内容不靠动效显示，
+                禁用 JS 或减动效偏好下依旧完整可读。
+            </p>
+
+            <div class="bg-play">
+                <div class="bg-play__panel">
+                    <div class="bg-play__grid">
+                        <label class="bg-play__field">预设
+                            <select id="bg-play-preset">
+                                {volist name="motion_groups" id="mg"}
+                                <optgroup label="{$mg.name}">
+                                    {volist name="mg.presets" id="p"}
+                                    <option value="{$p.key}"{if condition="$p['key'] eq 'fade-up'"} selected{/if}>{$p.label}</option>
+                                    {/volist}
+                                </optgroup>
+                                {/volist}
+                            </select>
+                        </label>
+                        <label class="bg-play__field">触发
+                            <select id="bg-play-trigger">
+                                {volist name="motion_triggers" id="tg"}
+                                <option value="{$tg.key}">{$tg.label}</option>
+                                {/volist}
+                            </select>
+                        </label>
+                        <label class="bg-play__field">时长 (ms)
+                            <select id="bg-play-duration">
+                                {volist name="motion_durations" id="d"}
+                                <option value="{$d}"{if condition="$d eq 700"} selected{/if}>{$d}</option>
+                                {/volist}
+                            </select>
+                        </label>
+                        <label class="bg-play__field">延迟 (ms)
+                            <input id="bg-play-delay" type="number" min="0" max="3000" step="50" value="0">
+                        </label>
+                        <label class="bg-play__field">缓动
+                            <select id="bg-play-easing">
+                                {volist name="motion_easings" id="es"}
+                                <option value="{$es.key}"{if condition="$es['key'] eq 'expo'"} selected{/if}>{$es.label}</option>
+                                {/volist}
+                            </select>
+                        </label>
+                        <label class="bg-play__field">距离 (px)
+                            <input id="bg-play-distance" type="number" min="0" max="120" step="4" value="24">
+                        </label>
+                        <label class="bg-play__field">子项错峰 (ms)
+                            <input id="bg-play-stagger" type="number" min="0" max="400" step="10" value="80">
+                        </label>
+                        <label class="bg-play__field bg-play__field--check">
+                            <input id="bg-play-once" type="checkbox" checked>
+                            只播放一次
+                        </label>
+                    </div>
+                    <div class="bg-play__actions">
+                        <button type="button" id="bg-play-run" class="bg-btn bg-btn--primary">▶ 播放动效</button>
+                        <button type="button" id="bg-play-reset" class="bg-btn">复位</button>
+                    </div>
+                    <details class="bg-play__code" open>
+                        <summary>区块参数里的写法（可整段复制）</summary>
+                        <pre id="bg-play-json">{$motion_json|raw}</pre>
+                    </details>
+                </div>
+
+                <div class="bg-play__stage">
+                    <div class="bg-play__bar">
+                        <span class="bg-preview__tag">真实区块 + 动效</span>
+                        <em class="bg-play__hint">示例区块：功能网格（与右侧同源渲染）</em>
+                    </div>
+                    <div class="bg-play__demo" id="bg-play-demo">{$motion_demo|raw}</div>
+                </div>
+            </div>
+
+            <div class="bg-motion-wall">
+                {volist name="motion_groups" id="mg"}
+                <h3 class="bg-motion-wall__title">{$mg.name}</h3>
+                <div class="bg-motion-wall__grid">
+                    {volist name="mg.presets" id="p"}
+                    <article class="bg-motion-card" data-preset="{$p.key}">
+                        <div class="bg-motion-card__stage" data-wall-stage><span>动效预览</span></div>
+                        <div class="bg-motion-card__meta">
+                            <strong>{$p.label}</strong>
+                            <code>{$p.key}</code>
+                            {if condition="$p.loop"}<span class="bg-motion-card__loop">循环</span>{/if}
+                            <p>{$p.note}</p>
+                            <button type="button" class="bg-btn bg-btn--sm" data-wall-play>播放</button>
+                        </div>
+                    </article>
+                    {/volist}
+                </div>
+                {/volist}
+            </div>
+        </section>
+
+        <section class="bg-layouts" id="b-layouts">
+            <h2 class="bg-group__title">
+                骨架
+                <span class="bg-group__count">{$layouts|count} 套</span>
+            </h2>
+            <p class="bg-layouts__tip">
+                骨架决定一页有哪几块区域（页头 / 主区 / 侧栏 / 页脚）。点「看真实渲染」会用本站首页内容套这套骨架跑一遍——
+                与真实访问同一条渲染链，不是示意图。
+            </p>
+            <div class="bg-layouts__grid">
+                {volist name="layouts" id="l"}
+                <article class="bg-layout-card" data-layout="{$l.key}">
+                    <div class="bg-wire" aria-hidden="true">
+                        {if condition="$l.has_header"}<span class="bg-wire__bar bg-wire__bar--header">页头</span>{/if}
+                        <div class="bg-wire__mid">
+                            {if condition="$l.has_aside"}<span class="bg-wire__bar bg-wire__bar--aside">栏</span>{/if}
+                            {if condition="$l.has_main"}<span class="bg-wire__bar bg-wire__bar--main">主区</span>{/if}
+                            {if condition="$l.has_aside"}<span class="bg-wire__bar bg-wire__bar--aside">栏</span>{/if}
+                        </div>
+                        {if condition="$l.has_footer"}<span class="bg-wire__bar bg-wire__bar--footer">页脚</span>{/if}
+                    </div>
+                    <h3 class="bg-layout-card__title">{$l.label}</h3>
+                    <code class="bg-layout-card__key">{$l.key}</code>
+                    {if condition="!empty($l['note'])"}
+                    <p class="bg-layout-card__note">{$l.note}</p>
+                    {/if}
+                    <a class="bg-layout-card__link" href="{$base}/layout-preview/{$l.key}{$site_query}" target="_blank" rel="noopener">看真实渲染 →</a>
+                </article>
+                {/volist}
+            </div>
+        </section>
+        {volist name="groups" id="g"}
+        <section class="bg-group" data-group="{$g.name}">
+            <h2 class="bg-group__title">
+                {$g.name}
+                <span class="bg-group__count">{$g.blocks|count} 种</span>
+            </h2>
+            {volist name="g.blocks" id="b"}
+        <section class="bg-block" id="{$b.anchor}" data-search="{$b.search|strtolower}">
+            <div class="bg-block__hd">
+                <h2 class="bg-block__title">{$b.label}</h2>
+                <code class="bg-block__type">{$b.type}</code>
+                {if condition="$b.handmade"}
+                <span class="bg-flag">手工示例</span>
+                {else /}
+                <span class="bg-flag bg-flag--auto">自动生成</span>
+                {/if}
+                {if condition="!empty($b['contract_only']) or !empty($b['template_only'])"}
+                <span class="bg-flag bg-flag--warn">契约漂移</span>
+                {/if}
+            </div>
+
+            <div class="bg-block__body">
+                <div class="bg-spec">
+                    {if condition="!empty($b['fields'])"}
+                    <table class="bg-table">
+                        <thead>
+                        <tr><th>键</th><th>说明</th><th>控件</th><th>必填</th></tr>
+                        </thead>
+                        <tbody>
+                        {volist name="b.fields" id="f"}
+                        <tr>
+                            <td>
+                                <code>{$f.key}</code>
+                                {if condition="$f.scope neq '字段'"}
+                                <span class="bg-table__scope">{$f.scope}</span>
+                                {/if}
+                            </td>
+                            <td>
+                                {$f.label}
+                                {if condition="!empty($f['note'])"}
+                                <span class="bg-table__note">{$f.note}</span>
+                                {/if}
+                            </td>
+                            <td><span class="bg-table__type">{$f.type}</span></td>
+                            <td>{if condition="$f.required"}是{else /}—{/if}</td>
+                        </tr>
+                        {/volist}
+                        </tbody>
+                    </table>
+                    {else /}
+                    <p class="bg-spec__empty">该区块没有标量参数，内容全部来自条目列表。</p>
+                    {/if}
+
+                    {if condition="!empty($b['contract_only']) or !empty($b['template_only'])"}
+                    <div class="bg-drift">
+                        <strong>契约漂移</strong>
+                        {if condition="!empty($b['contract_only'])"}
+                        <p>契约声明、模板不读（后台填了页面不显示）：
+                            {volist name="b.contract_only" id="k"}<code>{$k}</code> {/volist}
+                        </p>
+                        {/if}
+                        {if condition="!empty($b['template_only'])"}
+                        <p>模板读取、契约没声明（后台填不了）：
+                            {volist name="b.template_only" id="k"}<code>{$k}</code> {/volist}
+                        </p>
+                        {/if}
+                    </div>
+                    {/if}
+
+                    <details class="bg-json">
+                        <summary>示例 JSON（可整段复制到「区块管理 → 区块参数」）</summary>
+                        <pre class="bg-json__code">{$b.json|raw}</pre>
+                    </details>
+                </div>
+
+                <div class="bg-preview">
+                    <div class="bg-preview__bar">
+                        <span class="bg-preview__tag">真实渲染</span>
+                        {if condition="!empty($b['hint'])"}
+                        <em class="bg-preview__hint">{$b.hint}</em>
+                        {/if}
+                        {/* 动效条（2026-12-08）：选预设即在本块预览上重播，不写库 */}
+                        <div class="bg-preview__motion">
+                            <select class="bg-preview__preset" data-block-motion aria-label="给本区块加动效演示">
+                                <option value="">动效：无</option>
+                                {volist name="motion_groups" id="mg"}
+                                <optgroup label="{$mg.name}">
+                                    {volist name="mg.presets" id="p"}
+                                    <option value="{$p.key}">{$p.label}</option>
+                                    {/volist}
+                                </optgroup>
+                                {/volist}
+                            </select>
+                            <button type="button" class="bg-preview__replay" data-block-replay title="重播本块动效" aria-label="重播本块动效">↻</button>
+                        </div>
+                    </div>
+                    {$b.html|raw}
+                </div>
+            </div>
+        </section>
+            {/volist}
+        </section>
+        {/volist}
+
+        <p class="bg-empty" id="bg-empty" hidden>没有匹配的区块。</p>
+    </main>
+</div>
+
+<script src="/static/site/js/site.js" defer></script>
+<script>window.BG_MOTION = {$motion_config|raw};</script>
+<script>
+    (function () {
+        // 搜索过滤：命中区块类型、中文名或任一参数键名；分组与目录同步隐藏空组
+        var input = document.getElementById('bg-search');
+        var count = document.getElementById('bg-count');
+        var empty = document.getElementById('bg-empty');
+        var items = Array.prototype.slice.call(document.querySelectorAll('.bg-block'));
+        var links = Array.prototype.slice.call(document.querySelectorAll('.bg-toc__item'));
+        var groups = Array.prototype.slice.call(document.querySelectorAll('.bg-group'));
+
+        function apply() {
+            var q = (input.value || '').trim().toLowerCase();
+            var hit = 0;
+
+            items.forEach(function (el) {
+                var ok = q === '' || (el.getAttribute('data-search') || '').indexOf(q) !== -1;
+                el.hidden = !ok;
+                if (ok) { hit++; }
+            });
+
+            // 分组标题：组内一个可见块都没有就整组隐藏
+            groups.forEach(function (g) {
+                var any = Array.prototype.slice.call(g.querySelectorAll('.bg-block')).some(function (b) {
+                    return !b.hidden;
+                });
+                g.hidden = !any;
+            });
+
+            // 目录：条目与分组标题同步
+            links.forEach(function (el) {
+                var target = document.querySelector('#b-' + el.getAttribute('data-jump'));
+                el.hidden = !!(target && target.hidden);
+            });
+            Array.prototype.slice.call(document.querySelectorAll('.bg-toc__group')).forEach(function (g) {
+                var any = Array.prototype.slice.call(g.querySelectorAll('.bg-toc__item')).some(function (a) {
+                    return !a.hidden;
+                });
+                g.hidden = !any;
+            });
+
+            count.textContent = q === '' ? '' : hit + ' / ' + items.length;
+            empty.hidden = !(q !== '' && hit === 0);
+        }
+
+        input.addEventListener('input', apply);
+        apply();
+    })();
+</script>
+<script>
+    /**
+     * 动效演示（2026-12-08）
+     * ============================================================================
+     * 三处共用一套 apply()：
+     *   ① 顶部「动效」专区：选预设/参数 → 套到真实渲染的功能网格上重播；
+     *   ② 预设墙：每张卡的「播放」按卡上的预设演示一次；
+     *   ③ 每块右侧预览的动效条：选中即在**本块**上重播。
+     *
+     * 全部只改本页 DOM，不写库；触发方式也照契约走（scroll/load/hover/click），
+     * 所以演示页能直接看出四种触发的手感差异。
+     * site.js 是 defer，本脚本等 DOMContentLoaded（此时 SiteMotion 已就绪）。
+     */
+    (function () {
+        'use strict';
+
+        function onReady(fn) {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', fn);
+            } else {
+                fn();
+            }
+        }
+
+        onReady(function () {
+            var motion = window.SiteMotion;
+            var cfg = window.BG_MOTION || {};
+            if (!motion) {
+                return;
+            }
+
+            var defaults = cfg.defaults || {};
+            var easings = cfg.easings || {};
+
+            function num(value, fallback) {
+                var n = parseFloat(value);
+                return isFinite(n) ? n : fallback;
+            }
+
+            /** 预设的默认参数（契约里每个预设可覆盖时长），再叠加页面默认值 */
+            function presetDefaults(key) {
+                var preset = (cfg.presets || {})[key] || {};
+                return Object.assign({}, defaults, preset.defaults || {});
+            }
+
+            /** 把一块内容包进动效舞台（motion.css 只对 .site-motion > * 播动画） */
+            function wrapStage(box, skipFirst) {
+                var stage = document.createElement('div');
+                stage.className = 'site-motion bg-preview__stage';
+                var children = Array.prototype.slice.call(box.children);
+                children.forEach(function (child, i) {
+                    if (skipFirst && i === 0) {
+                        return;
+                    }
+                    stage.appendChild(child);
+                });
+                box.appendChild(stage);
+                return stage;
+            }
+
+            /**
+             * 应用一组动效参数
+             *
+             * 先清掉旧属性/类，再按 preset 重建：切换预设时不会残留上一个的变量。
+             * trigger 也重新绑定（attach 用 data-motion-bound 防重复，
+             * 所以换触发方式时必须先删掉这个标记）。
+             */
+            function apply(stage, opts) {
+                ['data-motion', 'data-motion-trigger', 'data-motion-once', 'data-motion-loop', 'data-motion-bound']
+                    .forEach(function (attr) { stage.removeAttribute(attr); });
+                stage.classList.remove('is-motion-in');
+
+                if (!opts.preset) {
+                    stage.classList.remove('site-motion');
+                    return;
+                }
+
+                stage.classList.add('site-motion');
+                stage.setAttribute('data-motion', opts.preset);
+                stage.setAttribute('data-motion-trigger', opts.trigger || 'click');
+                stage.setAttribute('data-motion-once', opts.once ? '1' : '0');
+
+                // 循环预设（呼吸/漂浮）：site.js 见到它就"进出视口才播/停"，不按 once 收尾
+                var presetDef = (cfg.presets || {})[opts.preset] || {};
+                if (presetDef.loop) {
+                    stage.setAttribute('data-motion-loop', '1');
+                }
+
+                stage.style.setProperty('--motion-duration', num(opts.duration, 700) + 'ms');
+                stage.style.setProperty('--motion-delay', num(opts.delay, 0) + 'ms');
+                stage.style.setProperty('--motion-distance', num(opts.distance, 24) + 'px');
+                stage.style.setProperty('--motion-stagger', num(opts.stagger, 80) + 'ms');
+                stage.style.setProperty(
+                    '--motion-ease',
+                    easings[opts.easing] ? easings[opts.easing].css : 'var(--ease-out-expo)'
+                );
+
+                var trigger = opts.trigger || 'click';
+                if (trigger === 'load') {
+                    motion.play(stage);
+                } else if (trigger === 'scroll' || trigger === 'hover' || trigger === 'click') {
+                    // 交给 site.js 绑触发（scroll 的 IntersectionObserver / hover / click）
+                    motion.attach(stage);
+                }
+            }
+
+            /* —— ① 顶部动效专区 —— */
+            var playPreset = document.getElementById('bg-play-preset');
+            var playTrigger = document.getElementById('bg-play-trigger');
+            var playDuration = document.getElementById('bg-play-duration');
+            var playDelay = document.getElementById('bg-play-delay');
+            var playEasing = document.getElementById('bg-play-easing');
+            var playDistance = document.getElementById('bg-play-distance');
+            var playStagger = document.getElementById('bg-play-stagger');
+            var playOnce = document.getElementById('bg-play-once');
+            var playJson = document.getElementById('bg-play-json');
+            var playDemo = document.getElementById('bg-play-demo');
+            var playStage = playDemo ? wrapStage(playDemo) : null;
+
+            function playgroundOpts() {
+                return {
+                    preset: playPreset ? playPreset.value : '',
+                    trigger: playTrigger ? playTrigger.value : 'click',
+                    duration: num(playDuration && playDuration.value, 700),
+                    delay: num(playDelay && playDelay.value, 0),
+                    easing: playEasing ? playEasing.value : 'expo',
+                    distance: num(playDistance && playDistance.value, 24),
+                    stagger: num(playStagger && playStagger.value, 80),
+                    once: !!(playOnce && playOnce.checked)
+                };
+            }
+
+            /** JSON 预览：与真实渲染读同一份参数，复制到后台即可用 */
+            function renderJson(opts) {
+                if (!playJson) {
+                    return;
+                }
+                var out = {
+                    preset: opts.preset,
+                    trigger: opts.trigger,
+                    duration: opts.duration,
+                    delay: opts.delay,
+                    easing: opts.easing,
+                    distance: opts.distance,
+                    stagger: opts.stagger,
+                    once: opts.once ? 1 : 0
+                };
+                playJson.textContent = JSON.stringify({ motion: out }, null, 2);
+            }
+
+            function runPlayground() {
+                if (!playStage) {
+                    return;
+                }
+                var opts = playgroundOpts();
+                apply(playStage, opts);
+                renderJson(opts);
+                // load / scroll 已由 attach 自动播；其余（hover/click）也给一次即时反馈
+                if (opts.trigger === 'hover' || opts.trigger === 'click') {
+                    motion.play(playStage);
+                }
+            }
+
+            if (playStage) {
+                // 首屏默认套 fade-up，进页面就能看到"动效装在真实区块上"的样子
+                runPlayground();
+                [playPreset, playTrigger, playDuration, playEasing].forEach(function (el) {
+                    if (el) { el.addEventListener('change', runPlayground); }
+                });
+                [playDelay, playDistance, playStagger, playOnce].forEach(function (el) {
+                    if (el) { el.addEventListener('input', runPlayground); el.addEventListener('change', runPlayground); }
+                });
+                var runBtn = document.getElementById('bg-play-run');
+                if (runBtn) {
+                    runBtn.addEventListener('click', function () {
+                        runPlayground();
+                        motion.play(playStage);
+                    });
+                }
+                var resetBtn = document.getElementById('bg-play-reset');
+                if (resetBtn) {
+                    resetBtn.addEventListener('click', function () {
+                        motion.reset(playStage);
+                    });
+                }
+            }
+
+            /* —— ② 预设墙 —— */
+            Array.prototype.slice.call(document.querySelectorAll('.bg-motion-card')).forEach(function (card) {
+                var stage = card.querySelector('[data-wall-stage]');
+                if (!stage) {
+                    return;
+                }
+                stage.classList.add('site-motion');
+
+                var play = function () {
+                    var key = card.getAttribute('data-preset') || '';
+                    var d = presetDefaults(key);
+                    apply(stage, {
+                        preset: key,
+                        trigger: 'click',
+                        duration: d.duration,
+                        delay: 0,
+                        easing: d.easing,
+                        distance: d.distance,
+                        stagger: d.stagger,
+                        once: 0
+                    });
+                    motion.play(stage);
+                };
+
+                var btn = card.querySelector('[data-wall-play]');
+                if (btn) {
+                    btn.addEventListener('click', play);
+                }
+                // 卡片本身也能点（按钮在卡片里，重复触发无副作用）
+                card.addEventListener('click', function (event) {
+                    if (event.target === btn) {
+                        return;
+                    }
+                    play();
+                });
+            });
+
+            /* —— ③ 每块预览的动效条 —— */
+            Array.prototype.slice.call(document.querySelectorAll('.bg-preview')).forEach(function (preview) {
+                var bar = preview.querySelector('.bg-preview__bar');
+                if (!bar) {
+                    return;
+                }
+                // 让位给搜索过滤/其它脚本：舞台只包住"区块 HTML"那部分，不包工具条
+                var stage = wrapStage(preview, true);
+                var select = bar.querySelector('[data-block-motion]');
+                var replay = bar.querySelector('[data-block-replay]');
+
+                function runBlockMotion() {
+                    var key = select ? select.value : '';
+                    if (!key) {
+                        apply(stage, { preset: '' });
+                        return;
+                    }
+                    var d = presetDefaults(key);
+                    apply(stage, {
+                        preset: key,
+                        trigger: 'click',
+                        duration: d.duration,
+                        delay: 0,
+                        easing: d.easing,
+                        distance: d.distance,
+                        stagger: d.stagger,
+                        once: 0
+                    });
+                    motion.play(stage);
+                }
+
+                if (select) {
+                    select.addEventListener('change', runBlockMotion);
+                }
+                if (replay) {
+                    replay.addEventListener('click', function () {
+                        if (!select || !select.value) {
+                            return;
+                        }
+                        motion.play(stage);
+                    });
+                }
+            });
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{
+    "format": "gtsys-standalone-suite",
+    "version": 2,
+    "suite": {
+        "name": "yigsite",
+        "main_app": "admin",
+        "apps": [
+            {
+                "app_id": "01M8P1WJVGA2DY8H373JB465ZW",
+                "app_dir": "admin",
+                "name": "站群管理后台",
+                "app_type": 1,
+                "menus": 25,
+                "tables": 15,
+                "entry": {
+                    "type": "http",
+                    "url": "\/admin\/Login\/index"
+                }
+            },
+            {
+                "app_id": "01M8T9K6CWA9Y37SXZAECNFRAM",
+                "app_dir": "api",
+                "name": "站群接口",
+                "app_type": 2,
+                "menus": 17,
+                "tables": 14,
+                "entry": {
+                    "type": "http",
+                    "url": "\/api\/Login\/index"
+                }
+            },
+            {
+                "app_id": "01M8QZVQQNJA1YKAKH2D7X91H8",
+                "app_dir": "siteweb",
+                "name": "站群前台",
+                "app_type": 7,
+                "menus": 1,
+                "tables": 12,
+                "entry": {
+                    "type": "http",
+                    "url": "\/siteweb\/"
+                }
+            },
+            {
+                "app_id": "01M38Z3Q3BG4TCB63YE8Y6DT50",
+                "app_dir": "cli",
+                "name": "CLI命令行",
+                "app_type": 4,
+                "menus": 2,
+                "tables": 2,
+                "entry": {
+                    "type": "cli",
+                    "commands": [
+                        "cli:user",
+                        "cli:role"
+                    ]
+                }
+            }
+        ]
+    },
+    "built_at": "2026-12-13 00:04:22",
+    "thin": true,
+    "database": "database\/yigsite.db",
+    "menus": 45,
+    "tables": 18,
+    "rows": 5589,
+    "entry": {
+        "default_app": "admin",
+        "type": "http",
+        "url": "\/admin\/Login\/index"
+    },
+    "interop": {
+        "enabled": false,
+        "apis": 0,
+        "connections": 0,
+        "credentials": 0,
+        "sync_objects": 0
+    },
+    "pending_config": [],
+    "docs": {
+        "readme": true,
+        "license": "MIT",
+        "gitignore": true,
+        "env_example": true,
+        "screenshots": 0,
+        "third_party": true,
+        "check": true
+    },
+    "warnings": []
+}

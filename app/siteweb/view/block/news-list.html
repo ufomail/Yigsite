@@ -1,0 +1,23 @@
+{/* 新闻列表（2026-12-01 契约对齐）：补眉标/副标题输出；limit/category 由控制器消费，模板不读属正常。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='新闻动态'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-grid site-grid--{$props['columns']|default='3'}">
+            {volist name="items" id="item"}
+            <article class="site-card">
+                <h3 class="site-card__title"><a href="{$base}/c/{$item['slug']}{$site_query}">{$item['title']}</a></h3>
+                <p class="site-card__desc">{$item['summary']|default=''}</p>
+            </article>
+            {/volist}
+        </div>
+        {if condition="empty($items)"}
+        <p class="site-section__subtitle">暂无内容</p>
+        {/if}
+    </div>
+</section>

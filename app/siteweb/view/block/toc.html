@@ -1,0 +1,8 @@
+{/* 页内目录（2026-12-02）：由 site.js 扫描页面二级标题生成；页面没有 h2 时整块隐藏（不留空壳）。 */}
+<nav class="site-toc{if condition="!empty($props['sticky']) and $props['sticky'] eq '1'"} site-toc--sticky{/if}{if condition="!empty($props['position']) and $props['position'] eq 'left'"} site-toc--left{/if}"
+     data-toc
+     data-sticky="{$props['sticky']|default='1'}"
+     aria-label="{$props['title']|default='本页目录'}">
+    <p class="site-toc__title">{$props['title']|default='本页目录'}</p>
+    <ol class="site-toc__list" data-toc-list></ol>
+</nav>

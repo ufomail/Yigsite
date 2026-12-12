@@ -1,0 +1,228 @@
+/**
+ * gtsys 手写设置页版式（2026-11-24）
+ *
+ * 谁在用：`app/sys/view/base/config.html`（系统基本设置）、`app/sys/view/base/password.html`（修改密码），
+ *         以及 `app/{应用目录}/view/config/index.html`（**应用级系统配置**，2026-11-24 起按本基线重构；
+ *         蓝图 `app/sys/template/admin/view/config/index.html`，新应用随骨架克隆即得同一套版式）。
+ *         规范条文见 `docs/page-implementation-strategy.md` §10。
+ *
+ * 为什么是独立文件（不并进 style.css / gtsys-form.css）：
+ *   · `style.css` 是 H+ 主题文件，历史上被整文件替换过、丢过整块样式（先例见 gtsys-cell.css 头注释）；
+ *   · `gtsys-form.css` 服务的是**生成型**弹窗表单，本文件服务的是**手写**整页，混在一起会把
+ *     "限宽卡片 + 分区 + 底部提交栏"这套版式带到所有业务表单上。
+ *   独立文件 + 按 mtime 取版本号（`?v=` 由各视图自己算），改样式浏览器即拉新。
+ *
+ * 骨架契约（改类名前先看 §10，两页都在用）：
+ *   .gtsys-settings          卡片根（与 .ibox 同用；限宽 720、居中）
+ *   .gtsys-settings-head     页标题 + 一句话说明 + 状态标记（.gtsys-settings-flag）
+ *   .gtsys-settings-section  分区；标题 .gtsys-settings-sec-title / 说明 .gtsys-settings-sec-note
+ *   .gtsys-settings-foot     卡片底部提交栏（**不吸底**：sticky 会压住最后一段内容，实测过）
+ *   .gtsys-settings-scope    跨应用切换条（卡片上方、与卡片同宽同轴）—— 应用级配置页专用
+ *   .gtsys-logo-preview      单图字段的即时预览（深色底同侧栏）—— 应用级配置页专用
+ *   .gtsys-field-note        字段说明（渲染器/模板已输出，这里只调色号与间距）
+ *   .gtsys-pwd / .gtsys-pwd-toggle  密码框的显示/隐藏开关
+ *
+ * 字段行契约：`.form-group > label.col-sm-2` + `.form-group > div.col-sm-9`（类名只为与生成型
+ * 字段模板对齐，真正的宽度由下面的 flex 规则接管）—— 用 `col-sm-2` 的百分比宽度会让 900 宽下的
+ * 标签内容宽掉到 57px，中文标签逐字换行（2026-11-24 实测）。
+ */
+
+/* ── 页面骨架：限宽卡片 + 居中（宽屏下不再出现"卡片 1580、内容 939"的半屏空白） ── */
+.gtsys-settings.ibox { max-width: 720px; margin: 0 auto; }
+.gtsys-settings .ibox-content { padding: 24px 28px 0; }
+
+/* ── 头部：页标题 + 一句话说明 + 保存状态标记 ── */
+.gtsys-settings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.gtsys-settings-title { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.5; color: #2f4050; }
+.gtsys-settings-desc { margin: 0; font-size: 13px; line-height: 1.6; color: #5f6b78; }
+/* 状态标记：色 + 文字双编码（不只靠颜色），两档：未保存（琥珀）/ 已保存（绿） */
+.gtsys-settings-flag {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px;
+    padding: 2px 10px; border-radius: 10px; font-size: 12px; line-height: 18px; white-space: nowrap;
+    background: #fdf3e3; color: #8a5a00;
+}
+.gtsys-settings-flag.is-saved { background: #eef7f4; color: #117a65; }
+.gtsys-settings-flag[hidden] { display: none !important; }
+
+/* ── 提示条（只读形态 / 强制改密）：1px 全边框 + 图标，不用左侧粗色条（避免与校验汇总条撞形态） ── */
+.gtsys-settings-alert {
+    display: flex; gap: 10px; margin: 0 0 20px; padding: 12px 16px;
+    border: 1px solid #f0d9ad; border-radius: 2px; background: #fff9ec;
+    font-size: 13px; line-height: 1.6; color: #7a5300;
+}
+.gtsys-settings-alert[hidden] { display: none !important; }
+.gtsys-settings-alert .fa { margin-top: 4px; }
+
+/* ── 分区：靠间距与标题分组（不画框、不堆色带），标题与页标题同一条左轴 ── */
+.gtsys-settings-section + .gtsys-settings-section { margin-top: 24px; }
+.gtsys-settings-sec-title { margin: 0 0 4px; font-size: 13px; font-weight: 700; line-height: 20px; color: #2f4050; letter-spacing: .2px; }
+.gtsys-settings-sec-note { margin: 0 0 16px; font-size: 12px; line-height: 1.6; color: #5f6b78; }
+
+/* ── 字段行：接管 bootstrap 栅格 —— 标签固定 120px 右对齐，控件吃满剩余宽度 ── */
+.gtsys-settings .form-group { display: flex; align-items: flex-start; margin: 0 0 16px; }
+.gtsys-settings .form-group > label {
+    flex: 0 0 120px; width: 120px; max-width: 120px; float: none; margin: 0;
+    padding: 9px 16px 0 0; font-size: 13px; font-weight: 400; line-height: 16px;
+    color: #4a5560; text-align: right;
+}
+.gtsys-settings .form-group > div[class*="col-"] {
+    flex: 1 1 auto; width: auto; max-width: none; min-width: 0; float: none; padding: 0;
+}
+/* 控件一律吃满控件列，**不给 max-width** —— 全局 CSS 只给 `.col-sm-9 > .form-control:not(select)`
+   加了 560px 上限，select 没有，于是文本 560 / 下拉 674 右边缘对不齐（设计走查 P1-4 的根因）。 */
+.gtsys-settings textarea.form-control { min-height: 76px; }
+/* 必填星号与标签之间留 3px，否则「*系统名称」像脚注标记（与 gtsys-form-compact 同口径） */
+.gtsys-settings .form-group > label .gtsys-required { margin-right: 3px; }
+/* 字段说明：块级独占一行、与控件左边界对齐。
+   #5f6b78 而非主题的 #999：12px 正文 #999 对白底只有 2.8:1，不达 4.5:1。
+   :empty —— 图片字段模板会无条件输出一个空 span，空块虽无高度但自带 6px 上边距。 */
+.gtsys-settings .gtsys-field-note { display: block; margin-top: 6px; font-size: 12px; line-height: 1.6; color: #5f6b78; }
+.gtsys-settings .gtsys-field-note:empty { display: none; }
+
+/* ── 浏览器原生状态的接管：焦点环（表单控件与按钮都要能看清落点） ── */
+.gtsys-settings .form-control:focus { border-color: #117a65; box-shadow: 0 0 0 3px rgba(17, 122, 101, .16); }
+.gtsys-settings .btn:focus { outline: 2px solid #117a65; outline-offset: 2px; }
+
+/* ── 提交栏：卡片底部的一条横栏（不吸底） ──
+   不用全局 .gtsys-form-footer：它是 sticky bottom:0，页面比视口高时会**压住最后一段内容**
+   （实测 900×760 下正好盖住「部署形态」的说明文字，而那正是最需要被读到的一句）。
+   按钮左边缘与控件列对齐（148px = 28px 卡片内边距 + 120px 标签列），全页只留这一条动作轴。 */
+.gtsys-settings-foot {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    margin: 24px -28px 0; padding: 14px 28px 14px 148px;
+    background: #fff; border-top: 1px solid #e7eaec;
+}
+.gtsys-settings-foot .btn { height: 34px; padding: 0 18px; font-size: 13px; }
+/* [hidden] 会被 Bootstrap 的 .btn{display:inline-block} 盖掉 —— 显式兜住，
+   修改密码页的「关闭」按钮就是按"是否以弹窗打开"用 hidden 控显隐的。 */
+.gtsys-settings-foot .btn[hidden] { display: none !important; }
+/* 白字对比度：主题主色 #1ab394 对白字只有 2.6:1，取暗阶 #117a65（5.3:1，与 gtsys-form.css 同口径） */
+.gtsys-settings-foot .btn-primary { background-color: #117a65; border-color: #117a65; }
+.gtsys-settings-foot .btn-primary:hover,
+.gtsys-settings-foot .btn-primary:focus { background-color: #0f6a58; border-color: #0f6a58; }
+.gtsys-settings-foot .btn-primary:disabled { background-color: #8fbdb2; border-color: #8fbdb2; }
+.gtsys-settings-hint { font-size: 12px; line-height: 18px; color: #5f6b78; }
+.gtsys-settings-hint kbd {
+    display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid #d8dee4; border-bottom-width: 2px;
+    border-radius: 3px; background: #fafbfc; font-family: inherit; font-size: 11px; line-height: 16px;
+    color: #4a5560; text-align: center;
+}
+
+/* ── 密码框的显示/隐藏开关（修改密码页） ──
+   32px 的方形按钮贴在输入框右内侧，不占栅格；`aria-pressed` 由 JS 同步，读屏能听出当前是明文还是密文。 */
+.gtsys-settings .gtsys-pwd { position: relative; }
+.gtsys-settings .gtsys-pwd .form-control { padding-right: 42px; }
+.gtsys-settings .gtsys-pwd-toggle {
+    position: absolute; top: 1px; right: 1px; width: 40px; height: 32px; padding: 0;
+    border: 0; border-radius: 0 3px 3px 0; background: transparent;
+    color: #5f6b78; line-height: 32px; text-align: center; cursor: pointer;
+}
+.gtsys-settings .gtsys-pwd-toggle:hover { color: #117a65; background: #f4f8f7; }
+.gtsys-settings .gtsys-pwd-toggle:focus { outline: 2px solid #117a65; outline-offset: -3px; }
+
+/* ── 单图字段（LOGO）的行内对齐 ──
+   为什么必须接管 `.input-group`：bootstrap 3 的 input-group 是 **table 布局**，而这一行里有三个
+   不同来源的东西挤在同一格里 —— 输入框、webuploader 注入的上传按钮（本身被 runtime 容器撑到 46px 高，
+   比输入框的 34px 高出 12px）、以及 `gtsys-imageviewer.js` 动态 append 进来的「查看」按钮（31px 高、
+   没有 input-group-btn 类）。table 布局下三者高度与列宽都不受控：实测「图片上传」比输入框低 6px、
+   「查看」再低 9px 且矮 3px，右边缘停在 1000 而其它字段到 1052 —— 差 52px。
+   改 flex 后三者同高 34px、居中，输入框吃剩余宽度，右边缘与其它字段对齐。 */
+.gtsys-settings .gtsys-logo-field .input-group {
+    display: flex; align-items: center; width: 100%; position: relative;
+}
+.gtsys-settings .gtsys-logo-field .input-group > .form-control {
+    flex: 1 1 auto; width: auto; min-width: 0; border-radius: 2px 0 0 2px;
+}
+/* font-size:0 消掉 inline-block 之间的空白节点，否则输入框与上传按钮之间会多出几像素缝 */
+.gtsys-settings .gtsys-logo-field .input-group > .input-group-btn { flex: 0 0 auto; width: auto; font-size: 0; }
+.gtsys-settings .gtsys-logo-field .webuploader-pick {
+    height: 34px; line-height: 34px; padding: 0 12px; border-radius: 0; font-size: 14px;
+}
+/* 「查看」按钮的 margin-left 是 imageviewer.js 写的内联 4px，要覆盖只能 !important */
+.gtsys-settings .gtsys-logo-field .input-group > button.btn {
+    flex: 0 0 auto; height: 34px; padding: 0 12px; line-height: 32px;
+    margin-left: 8px !important; border-radius: 2px;
+}
+/* 上传进度容器（upload.js 在上传开始时会插一个 `{thumb}_process` 进来）——
+   它本来是 inline-block + min-width:120px，会把这一行再次撑歪：这里移出文档流、
+   显示在输入框正下方，上传中可见、传完由 clearUploadProgressBox() 移除。 */
+.gtsys-settings .gtsys-logo-field .input-group > [class$="_process"] {
+    position: absolute; left: 0; top: 100%; z-index: 2;
+    width: 100%; min-width: 0 !important; margin: 4px 0 0 !important;
+    padding: 2px 4px; background: #fff; border-radius: 2px;
+}
+
+/* ── 应用级配置页：类型徽标 / 危险说明 / 默认值提示 / 空状态（2026-11-24 按 app_type 分支时补） ── */
+/* 类型徽标挂在页标题后面：让"这页为什么只有这几项"有据可查（不同 app_type 字段集不同） */
+.gtsys-settings-type {
+    display: inline-block; margin-left: 8px; padding: 1px 8px;
+    border-radius: 10px; background: #eef3f7; color: #4a5560;
+    font-size: 12px; font-weight: 400; line-height: 18px; vertical-align: 2px;
+}
+/* 危险项（改错会砸掉登录/认证/日志安全）：红色 + 三角图标，不只靠颜色区分 */
+.gtsys-settings .gtsys-field-note.is-danger { color: #b04a4a; }
+.gtsys-settings .gtsys-field-note.is-danger .fa { margin-right: 2px; }
+/* 字段为空时提示"当前实际生效的默认值" —— 否则用户不知道该不该填 */
+.gtsys-field-default { display: block; margin-top: 4px; font-size: 12px; line-height: 18px; color: #5f6b78; }
+.gtsys-field-default code {
+    padding: 1px 4px; border-radius: 2px; background: #f4f6f8; font-size: 11px; color: #4a5560;
+}
+/* 空状态（命令行应用这类"本来就没有配置项"的类型）：说清为什么没有，而不是摆一张空表单 */
+.gtsys-settings-empty {
+    display: flex; gap: 12px; margin: 0 0 12px; padding: 16px;
+    border: 1px dashed #d8dee4; border-radius: 2px; background: #fafbfc;
+    font-size: 13px; line-height: 1.7; color: #4a5560;
+}
+.gtsys-settings-empty .fa { margin-top: 3px; font-size: 16px; color: #5f6b78; }
+.gtsys-settings-empty code { padding: 1px 4px; border-radius: 2px; background: #eef3f7; font-size: 12px; }
+
+/* ── 作用域切换条（跨应用配置页）──
+   它换的是"编辑哪个应用"、不是"改哪项配置"，所以放在卡片**上方**而不是表单里
+   （放表单里会被 serializeArray() 收进提交载荷，也让人误以为它是一项配置）。
+   与卡片同宽同轴：同样 max-width 720 + margin auto，左边缘才对得齐。 */
+.gtsys-settings-scope {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    max-width: 720px; margin: 0 auto 12px; padding: 10px 16px;
+    background: #fff; border: 1px solid #e7eaec; border-radius: 2px;
+}
+.gtsys-settings-scope > label { margin: 0; font-size: 13px; font-weight: 400; color: #4a5560; }
+.gtsys-settings-scope .form-control { flex: 0 0 220px; width: 220px; height: 32px; }
+.gtsys-settings-scope-note { font-size: 12px; line-height: 18px; color: #5f6b78; }
+
+/* ── 单图字段的即时预览（应用级「系统配置」的 LOGO）──
+   上传控件只把 URL 写回输入框，页面上原本连 <img> 都没有，换没换对图全靠猜；
+   这里按输入框的值出缩略图，可点开原图；地址失效时转成可读提示（.is-broken）。 */
+.gtsys-logo-preview { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.gtsys-logo-preview[hidden] { display: none !important; }
+.gtsys-logo-preview-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 72px; height: 40px; padding: 0 8px;
+    /* 底色取 H+ 侧栏色（#2f4050）：后台 LOGO 实际就显示在这块深底上，
+       换成白底会出现"预览里看不见白字 LOGO、上线后却正常"的错判（本机 logo.png 即白色透明图）。 */
+    background: #2f4050; border: 1px solid #2f4050; border-radius: 2px;
+}
+.gtsys-logo-preview-link:hover { border-color: #117a65; box-shadow: 0 0 0 2px rgba(17, 122, 101, .35); }
+.gtsys-logo-preview img { max-width: 180px; max-height: 40px; display: block; }
+.gtsys-logo-preview-tip { font-size: 12px; line-height: 18px; color: #5f6b78; }
+.gtsys-logo-preview.is-broken .gtsys-logo-preview-link { border-color: #e0a3a3; background: #fdf3f3; }
+.gtsys-logo-preview.is-broken .gtsys-logo-preview-tip { color: #b04a4a; }
+
+/* ── 窄屏回退（≤767px）：标签回到控件上方（与业务表单的窄屏口径一致），控件全宽 ── */
+@media (max-width: 767px) {
+    .gtsys-settings .ibox-content { padding: 20px 16px 0; }
+    .gtsys-settings-head { display: block; }
+    .gtsys-settings-flag { margin-top: 8px; }
+    .gtsys-settings .form-group { display: block; margin-bottom: 20px; }
+    .gtsys-settings .form-group > label {
+        width: auto; max-width: none; flex-basis: auto; margin-bottom: 6px; padding: 0;
+        text-align: left; font-weight: 600; color: #2f4050;
+    }
+    .gtsys-settings .form-group > div[class*="col-"] { width: 100%; }
+    .gtsys-settings .form-control, .gtsys-settings .input-group { max-width: none; }
+    .gtsys-settings-foot { margin: 20px -16px 0; padding: 12px 16px; }
+    .gtsys-settings-hint { display: none; }
+    /* 作用域条在窄屏：标签与下拉各占一行，说明换到下一行 */
+    .gtsys-settings-scope { align-items: flex-start; }
+    .gtsys-settings-scope .form-control { flex: 1 1 auto; width: 100%; }
+    .gtsys-settings-scope-note { flex-basis: 100%; }
+}

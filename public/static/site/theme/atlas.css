@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：环球企业（atlas）
+   设计参考：Avada Corporate 稳重型
+   用法：cd_site.theme_code = 'atlas'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #0b5394;
+    --color-brand-strong: #093f70;
+    --color-brand-soft: #e8f1fa;
+    --color-text: #152233;
+    --color-text-muted: #56657a;
+    --color-bg: #ffffff;
+    --color-bg-soft: #f4f7fb;
+    --color-border: #dde5ef;
+    --color-footer-bg: #0b1a2b;
+    --color-footer-text: #bfcedd;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #0b5394;
+    --color-btn-bg-strong: #093f70;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #0b5394;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

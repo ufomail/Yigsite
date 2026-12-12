@@ -1,0 +1,28 @@
+<section class="site-section">
+    <div class="site-container">
+        <h2 class="site-section__title">{$props['title']|default=''}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-table-wrap">
+            <table class="site-table">
+                <thead>
+                    <tr>
+                        {volist name="props.columns" id="c"}
+                        <th>{$c}</th>
+                        {/volist}
+                    </tr>
+                </thead>
+                <tbody>
+                    {volist name="props.rows" id="row"}
+                    <tr>
+                        {volist name="row" id="cell"}
+                        <td>{$cell}</td>
+                        {/volist}
+                    </tr>
+                    {/volist}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

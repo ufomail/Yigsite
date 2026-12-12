@@ -1,0 +1,91 @@
+{/* 详情页正文片段（2026-12-01）：外层骨架由 Base::renderWithSkeleton() 套用，本文件只输出页头 + 封面 + 正文 + 相关推荐；详情路由与 /p/*、/cases 共用同一套骨架，页脚菜单不再丢失。模板注释必须单行且不得含花括号：ThinkPHP 会把它当变量标签，注释被原样输出到页面。 */}
+{/* 2026-12-03：所属频道的外壳页面配了 Banner 区块时，控制器传入 banner_html，渲染在标题区之上（不替代文章标题与发布时间）。 */}
+{if condition="!empty($banner_html)"}{$banner_html|raw}{/if}
+<section class="site-page-hero site-page-hero--detail{if condition="!empty($content['cover']) and $content['type'] eq 1"} site-page-hero--cover{/if}"{if condition="!empty($content['cover']) and $content['type'] eq 1"} style="background-image:url('{$content['cover']}')"{/if}>
+    <div class="site-container">
+        <nav class="site-breadcrumb">
+            <a href="{$base}/{$site_query}">首页</a>
+            {if condition="!empty($channel_name)"}
+            <span>/</span><a href="{$base}{$channel_path}{$site_query}">{$channel_name}</a>
+            {/if}
+            <span>/</span><span class="site-breadcrumb__current">{$content['title']|default='详情'}</span>
+        </nav>
+        <h1>{$content['title']|default=''}</h1>
+        <div class="site-page-hero__meta">
+            {if condition="!empty($content['category_name'])"}
+            <span class="site-tag site-tag--light">{$content['category_name']}</span>
+            {/if}
+            {if condition="$content['type'] eq 1 and !empty($content['client'])"}
+            <span>{$content['client']}</span>
+            {/if}
+            {if condition="$content['type'] eq 2 and !empty($content['source'])"}
+            <span>{$content['source']}</span>
+            {/if}
+            {if condition="$content['type'] eq 2 and !empty($content['author'])"}
+            <span>{$content['author']}</span>
+            {/if}
+            <span>{:site_date($content['publish_at'] ?: $content['create_time'])}</span>
+        </div>
+    </div>
+</section>
+
+<article class="site-section" data-lightbox-group="detail">
+    <div class="site-container">
+        {if condition="!empty($content['cover'])"}
+        <div class="site-detail__cover">
+            <img src="{$content['cover']}" alt="{$content['title']|default=''}">
+        </div>
+        {/if}
+
+        {if condition="$content['type'] eq 1 and !empty($content['result'])"}
+        <div class="site-result">
+            <span class="site-result__label">核心成果</span>
+            <strong class="site-result__value">{$content['result']}</strong>
+        </div>
+        {/if}
+
+        {if condition="!empty($content['summary'])"}
+        <p class="site-detail__lead">{$content['summary']}</p>
+        {/if}
+
+        {if condition="!empty($extra)"}
+        <dl class="site-spec">
+            {foreach name="extra" item="val" key="name"}
+            <div class="site-spec__row">
+                <dt class="site-spec__name">$name</dt>
+                <dd class="site-spec__value">$val</dd>
+            </div>
+            {/foreach}
+        </dl>
+        {/if}
+
+        <div class="site-prose site-detail__body">
+            {$content['body']|raw}
+        </div>
+    </div>
+</article>
+
+{if condition="!empty($related)"}
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        <h2 class="site-section__title">{$related_title|default='相关内容'}</h2>
+        <div class="site-grid site-grid--3">
+            {volist name="related" id="item"}
+            <article class="site-card">
+                {if condition="!empty($item['cover'])"}
+                <div class="site-card__media">
+                    <a href="{$base}/c/{$item['slug']}{$site_query}">
+                        <img src="{$item['cover']}" alt="{$item['title']|default=''}">
+                    </a>
+                </div>
+                {/if}
+                <h3 class="site-card__title">
+                    <a href="{$base}/c/{$item['slug']}{$site_query}">{$item['title']|default=''}</a>
+                </h3>
+                <p class="site-card__desc">{$item['summary']|default=''}</p>
+            </article>
+            {/volist}
+        </div>
+    </div>
+</section>
+{/if}

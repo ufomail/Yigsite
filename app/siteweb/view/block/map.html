@@ -1,0 +1,31 @@
+{/* 地图/到访（2026-12-01）：有经纬度走地图 URI 内嵌（无需 key），无坐标回退截图；坐标经 floatval 强制数字、地址经 urlencode，避免 iframe 注入。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        <div class="site-map">
+            {if condition="!empty($props['lat']) and !empty($props['lng'])"}
+            {if condition="!empty($props['provider']) and $props['provider'] eq 'tencent'"}
+            <iframe class="site-map__frame" src="https://apis.map.qq.com/uri/v1/marker?marker=coord:{$props['lat']|floatval},{$props['lng']|floatval};title:{$props['address']|urlencode}&referer=site" title="{$props['address']|default='地图'}" loading="lazy"></iframe>
+            {elseif condition="!empty($props['provider']) and $props['provider'] eq 'baidu'" /}
+            <iframe class="site-map__frame" src="https://api.map.baidu.com/marker?location={$props['lat']|floatval},{$props['lng']|floatval}&title={$props['address']|urlencode}&content={$props['address']|urlencode}&output=html&src=site" title="{$props['address']|default='地图'}" loading="lazy"></iframe>
+            {else /}
+            <iframe class="site-map__frame" src="https://uri.amap.com/marker?position={$props['lng']|floatval},{$props['lat']|floatval}&name={$props['address']|urlencode}&coordinate=gaode&callnative=0" title="{$props['address']|default='地图'}" loading="lazy"></iframe>
+            {/if}
+            {elseif condition="!empty($props['cover'])" /}
+            <img class="site-map__cover" src="{$props['cover']}" alt="{$props['address']|default='地图'}" loading="lazy">
+            {/if}
+            <div class="site-map__info">
+                <strong class="site-map__address">{$props['address']|default=''}</strong>
+                {if condition="!empty($props['traffic'])"}
+                <ul class="site-map__traffic">
+                    {volist name="props.traffic" id="tip"}
+                    <li>{$tip}</li>
+                    {/volist}
+                </ul>
+                {/if}
+            </div>
+        </div>
+    </div>
+</section>

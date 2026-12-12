@@ -1,0 +1,29 @@
+{/* 模块页签（2026-12-01 契约对齐）：读契约的 tabs（items_key=tabs），每页签支持说明段 + 条目列表。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default=''}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-grid site-grid--{$props['columns']|default='3'}">
+            {volist name="props.tabs" id="tab"}
+            <div class="site-card">
+                <h3 class="site-card__title">{$tab['title']|default=''}</h3>
+                {if condition="!empty($tab['desc'])"}
+                <p class="site-card__desc">{$tab['desc']}</p>
+                {/if}
+                {if condition="!empty($tab['items'])"}
+                <ul class="site-list">
+                    {volist name="tab.items" id="item"}
+                    <li>{$item}</li>
+                    {/volist}
+                </ul>
+                {/if}
+            </div>
+            {/volist}
+        </div>
+    </div>
+</section>

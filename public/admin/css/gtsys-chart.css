@@ -1,0 +1,319 @@
+/**
+ * gtsys 图表布局样式（type54 图表看板字段，2026-09-21）
+ *
+ * 为什么独立成文件而不是并进 style.css：`style.css` 是 H+ 主题文件，历史上曾被整文件替换而丢块
+ * （`gtsys-cell.css` 头注释记录了同一决定）。本文件与 `public/admin/js/gtsys-chart.js` 同族，
+ * admin / layadmin 两段共用（两段 `_container` 都引它；layadmin 段无独立前端资源目录）。
+ *
+ * 类名契约（生成器与两段模板同源，勿随意改名）：
+ *   .gtsys-chartboard   —— 图表卡片区容器（flex 行；`data-chart-refresh` 挂在这里）
+ *   .gtsys-chart-cell   —— 单张卡片单元（flex 项；跨度由下面的 12 档类决定）
+ *   .gtsys-span-1..12   —— 卡片跨度（1~12 栅格 → flex-basis 百分比）
+ *   .gtsys-chart-field  —— 字段级图表卡（详情页/表单页内嵌，非看板区）
+ *   .gtsys-chart        —— 图表容器本体（ECharts 挂载点；高度由内联 style 固定）
+ *
+ * 布局口径（2026-09-21 由 Bootstrap `.row/.col-sm-*` 改为 flex）：
+ *   · 用 `flex: 0 0 <basis>` + `max-width` 精确复刻栅格宽度，但**不受 Bootstrap 清浮动/hidden 类干扰**，
+ *     卡片高度由 `align-items: stretch` 拉齐；
+ *   · 断点折叠：≤991px 一律两列（50%），≤575px 单列（100%）——比 `col-sm-*` 更简洁且不依赖 Bootstrap。
+ */
+
+.gtsys-chartboard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    margin: 0 -8px;
+}
+
+.gtsys-chartboard > .gtsys-chart-cell {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding: 0 8px 16px;
+    min-width: 0; /* flex 项内的 ECharts canvas 需要可收缩，否则超宽溢出 */
+}
+
+/* 跨度 1~12（= 栅格宽度百分比；12 → 整行、6 → 半行、3 → 四分之一行） */
+.gtsys-chartboard > .gtsys-span-1  { flex-basis: 8.3333%;  max-width: 8.3333%; }
+.gtsys-chartboard > .gtsys-span-2  { flex-basis: 16.6667%; max-width: 16.6667%; }
+.gtsys-chartboard > .gtsys-span-3  { flex-basis: 25%;      max-width: 25%; }
+.gtsys-chartboard > .gtsys-span-4  { flex-basis: 33.3333%; max-width: 33.3333%; }
+.gtsys-chartboard > .gtsys-span-5  { flex-basis: 41.6667%; max-width: 41.6667%; }
+.gtsys-chartboard > .gtsys-span-6  { flex-basis: 50%;      max-width: 50%; }
+.gtsys-chartboard > .gtsys-span-7  { flex-basis: 58.3333%; max-width: 58.3333%; }
+.gtsys-chartboard > .gtsys-span-8  { flex-basis: 66.6667%; max-width: 66.6667%; }
+.gtsys-chartboard > .gtsys-span-9  { flex-basis: 75%;      max-width: 75%; }
+.gtsys-chartboard > .gtsys-span-10 { flex-basis: 83.3333%; max-width: 83.3333%; }
+.gtsys-chartboard > .gtsys-span-11 { flex-basis: 91.6667%; max-width: 91.6667%; }
+.gtsys-chartboard > .gtsys-span-12 { flex-basis: 100%;     max-width: 100%; }
+
+/* 窄屏折叠：两列 → 单列（覆盖上面的跨度类，故用同优先级 + 后置声明） */
+@media (max-width: 991px) {
+    .gtsys-chartboard > .gtsys-chart-cell {
+        flex-basis: 50% !important;
+        max-width: 50% !important;
+    }
+}
+
+@media (max-width: 575px) {
+    .gtsys-chartboard > .gtsys-chart-cell {
+        flex-basis: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+/* 字段级图表卡（详情页/表单页内嵌；看板区用 ibox/layui-card 外壳，这里只要宽度与下间距） */
+.gtsys-chart-field {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.gtsys-chart-field .gtsys-chart {
+    width: 100%;
+}
+
+/* ============================================================
+ * 卡片三态（loading 骨架屏 / empty 空态 / error 错误+重试）
+ * ——2026-09-30 由 gtsys-chart.js 的 showState() 输出，替换原先的一行灰字/红字
+ * ============================================================ */
+
+.gtsys-chart-state {
+    height: 100%;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #9aa4b2;
+    font-size: 13px;
+    padding: 0 14px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.gtsys-chart-state-mark {
+    font-size: 26px;
+    line-height: 1;
+    opacity: .55;
+}
+
+.gtsys-chart-state.is-error {
+    color: #d9534f;
+}
+
+.gtsys-chart-state.is-error .gtsys-chart-state-mark {
+    opacity: .8;
+}
+
+.gtsys-chart-state-text {
+    max-width: 100%;
+    word-break: break-word;
+}
+
+/* 错误态的重试按钮：不抢眼但可点，取数失败后页面能自行恢复（不必整页刷新） */
+.gtsys-chart-retry {
+    margin-top: 2px;
+    padding: 3px 14px;
+    font-size: 12px;
+    color: #d9534f;
+    background: #fff;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.gtsys-chart-retry:hover {
+    color: #fff;
+    background: #d9534f;
+}
+
+/* 加载骨架屏：4 条流光占位条（纯 CSS 动画，不引第三方库） */
+.gtsys-skeleton {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gtsys-skeleton > i {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef1f5 25%, #e2e7ee 37%, #eef1f5 63%);
+    background-size: 400% 100%;
+    animation: gtsys-skeleton-flow 1.4s ease infinite;
+}
+
+.gtsys-skeleton > i:nth-child(1) { width: 92%; }
+.gtsys-skeleton > i:nth-child(2) { width: 74%; }
+.gtsys-skeleton > i:nth-child(3) { width: 84%; }
+.gtsys-skeleton > i:nth-child(4) { width: 58%; }
+
+@keyframes gtsys-skeleton-flow {
+    0%   { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gtsys-skeleton > i { animation: none; }
+}
+
+/* ============================================================
+ * 看板页工具条（gtsys-board-bar.js 注入；只出现在 [data-gtsys-board] 看板页）
+ * ============================================================ */
+
+.gtsys-board-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #e7eaec;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
+    font-size: 13px;
+    color: #666;
+}
+
+.gtsys-board-bar-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-right: auto;
+}
+
+.gtsys-board-bar-title small {
+    font-weight: 400;
+    font-size: 12px;
+    color: #9aa4b2;
+    margin-left: 8px;
+}
+
+.gtsys-board-bar .gtsys-board-updated {
+    color: #9aa4b2;
+    font-size: 12px;
+}
+
+.gtsys-board-bar .gtsys-board-updated .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: #1ab394;
+    box-shadow: 0 0 0 3px rgba(26, 179, 148, .18);
+    vertical-align: middle;
+}
+
+.gtsys-board-bar select,
+.gtsys-board-bar button {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: #555;
+    background: #fff;
+    border: 1px solid #e0e4e9;
+    border-radius: 3px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.gtsys-board-bar button.is-primary {
+    color: #fff;
+    background: #1c84c6;
+    border-color: #1c84c6;
+}
+
+.gtsys-board-bar button:disabled {
+    color: #b9c0c8;
+    cursor: not-allowed;
+}
+
+/* 生效筛选条件回显：用户一眼看到"当前看的是哪一档数据"，点 × 即清该条件 */
+.gtsys-board-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 12px;
+}
+
+.gtsys-board-chips .gtsys-board-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    font-size: 12px;
+    color: #1c84c6;
+    background: #eef6fd;
+    border: 1px solid #cfe6f7;
+    border-radius: 12px;
+}
+
+.gtsys-board-chips .gtsys-board-chip b {
+    font-weight: 600;
+}
+
+.gtsys-board-chips .gtsys-board-chip i {
+    font-style: normal;
+    cursor: pointer;
+    color: #7fa9c9;
+}
+
+.gtsys-board-chips .gtsys-board-chip i:hover {
+    color: #d9534f;
+}
+
+/* 卡片标题栏的运行时按钮（导出/全屏）：由 gtsys-board-bar.js 注入，两段外壳各适配一次 */
+.gtsys-card-ops {
+    float: right;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.gtsys-card-ops a {
+    color: #a7b1c2;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.gtsys-card-ops a:hover {
+    color: #1c84c6;
+}
+
+/* 单卡全屏：给所在卡片单元加类，铺满视口（不销毁 ECharts 实例，靠 resize 重算尺寸） */
+.gtsys-chart-cell.is-fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 19891014;
+    max-width: none !important;
+    flex-basis: 100% !important;
+    margin: 0;
+    padding: 12px;
+    background: #fff;
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.gtsys-chart-cell.is-fullscreen .ibox,
+.gtsys-chart-cell.is-fullscreen .layui-card {
+    margin: 0;
+    height: 100%;
+}
+
+.gtsys-chart-cell.is-fullscreen .ibox-content,
+.gtsys-chart-cell.is-fullscreen .layui-card-body {
+    height: calc(100% - 46px);
+}
+
+@media (max-width: 767px) {
+    .gtsys-board-bar-title { width: 100%; margin-right: 0; }
+}

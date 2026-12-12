@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{$theme_code} · 主题样例 · {$siteName}</title>
+    <!-- 静态资源走根绝对路径 `/static/...`（public 根）；应用内链接才拼 {$base} -->
+    <link rel="stylesheet" href="/static/site/css/tokens.css">
+    {if condition="$theme_code neq 'default'"}
+    <link rel="stylesheet" href="/static/site/theme/{$theme_code}.css">
+    {/if}
+    <style>
+        /* 缩略图场景下隐藏调试面板（APP_DEBUG=true 时框架会注入，悬浮按钮会挡住样例） */
+        #think_page_trace { display: none !important; }
+    </style>
+</head>
+<body class="site-body site-theme-{$theme_code} {$theme_classes|default=''}">
+
+<!-- 迷你样例：只放"能看出配色/圆角/字体差异"的最小组合，
+     与真实首页无关；区块类型与文案均为固定示例，不读数据库。 -->
+<div class="site-banner">
+    <div class="site-container site-banner__inner">
+        <span class="site-banner__text">
+            <span class="site-tag site-tag--light">主题</span>
+            {$theme_code} · 样例渲染
+        </span>
+        <a class="site-banner__link" href="{$base}/themes">看全部主题 →</a>
+    </div>
+</div>
+
+<header class="site-header">
+    <div class="site-container site-nav">
+        <span class="site-nav__brand">
+            <img class="site-nav__logo" src="{$demo.logo}" alt="{$siteName}" width="120" height="36">
+            {$siteName}
+        </span>
+        <ul class="site-nav__links">
+            <li><a href="#">产品</a></li>
+            <li><a href="#">方案</a></li>
+            <li><a href="#">案例</a></li>
+            <li><a href="#">关于</a></li>
+        </ul>
+        <div class="site-nav__actions">
+            <a class="site-btn site-btn--primary site-btn--sm" href="#">免费咨询</a>
+        </div>
+        <!-- 移动端菜单：必须与真实站点的 nav 区块同结构，否则手机上看预览会"没有导航"，
+             让选主题的人误以为主题不支持移动端（2026-12-01 真机验收发现） -->
+        <details class="site-nav__mobile">
+            <summary aria-label="打开菜单">☰</summary>
+            <div class="site-nav__mobile-panel">
+                <a href="#">产品</a>
+                <a href="#">方案</a>
+                <a href="#">案例</a>
+                <a href="#">关于</a>
+                <a href="#">免费咨询</a>
+            </div>
+        </details>
+    </div>
+</header>
+
+<section class="site-hero">
+    <div class="site-container">
+        <span class="site-hero__eyebrow">主题样例 · {$theme_code}</span>
+        <h1 class="site-hero__title">让网站成为<br>业务增长的一部分</h1>
+        <p class="site-hero__desc">
+            这一段用来观察标题字重、行高与正文颜色；下方图片用来观察圆角、阴影与图文比例。
+        </p>
+        <div class="site-hero__ctas">
+            <a class="site-btn site-btn--primary" href="#">立即开始</a>
+            <a class="site-btn site-btn--secondary" href="#">查看案例</a>
+        </div>
+        <div class="site-hero__media">
+            <img src="{$demo.hero}" alt="首屏示意图" width="1600" height="900" loading="lazy">
+        </div>
+    </div>
+</section>
+
+<section class="site-section">
+    <div class="site-container">
+        <span class="site-section__eyebrow">核心能力</span>
+        <h2 class="site-section__title">三张卡片看配色与图文</h2>
+        <p class="site-section__subtitle">卡片、封面图与链接色是主题差异最明显的地方。</p>
+        <div class="site-grid site-grid--3">
+            <article class="site-card">
+                <div class="site-card__media"><img src="{$demo.case1}" alt="案例封面" loading="lazy"></div>
+                <h3 class="site-card__title">快速上线</h3>
+                <p class="site-card__desc">示例文案，用于观察正文字号与灰色的层次。</p>
+                <a class="site-card__link" href="#">了解更多 →</a>
+            </article>
+            <article class="site-card">
+                <div class="site-card__media"><img src="{$demo.case2}" alt="案例封面" loading="lazy"></div>
+                <h3 class="site-card__title">多站点托管</h3>
+                <p class="site-card__desc">一个应用承载多个站点，按域名解析。</p>
+                <a class="site-card__link" href="#">了解更多 →</a>
+            </article>
+            <article class="site-card">
+                <div class="site-card__media"><img src="{$demo.product}" alt="产品界面" loading="lazy"></div>
+                <h3 class="site-card__title">数据可追踪</h3>
+                <p class="site-card__desc">线索、访问与转化在后台一处管理。</p>
+                <a class="site-card__link" href="#">了解更多 →</a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        <h2 class="site-section__title">图文与评价</h2>
+        <div class="site-image-text">
+            <div class="site-image-text__media">
+                <img src="{$demo.scene}" alt="场景示意" loading="lazy">
+            </div>
+            <div class="site-image-text__body">
+                <h2>左右图文的比例与圆角</h2>
+                <p>主题若启用「左文右图」首屏变体，这里会更明显地看到图文分栏关系。</p>
+                <ul class="site-list">
+                    <li>统一的圆角与阴影层级</li>
+                    <li>深色主题下自动反色的卡片底色</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="site-grid site-grid--3" style="margin-top:var(--space-7)">
+            <figure class="site-card site-quote">
+                <div class="site-rating"><span class="site-rating__star is-on">★★★★★</span></div>
+                <blockquote class="site-quote__text">上线两个月，官网线索量翻倍。</blockquote>
+                <figcaption class="site-quote__by">
+                    <img class="site-quote__avatar" src="{$demo.avatar}" alt="头像" loading="lazy">
+                    <span><strong>刘总</strong><em>某汽配品牌</em></span>
+                </figcaption>
+            </figure>
+            <div class="site-stat">
+                <strong class="site-stat__value">120+</strong>
+                <span class="site-stat__label">服务客户</span>
+            </div>
+            <div class="site-stat">
+                <strong class="site-stat__value">40%</strong>
+                <span class="site-stat__label">平均转化提升</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        <h2 class="site-section__title">数字与按钮</h2>
+        <div class="site-stats">
+            <div class="site-stat">
+                <strong class="site-stat__value">120+</strong>
+                <span class="site-stat__label">服务客户</span>
+            </div>
+            <div class="site-stat">
+                <strong class="site-stat__value">40%</strong>
+                <span class="site-stat__label">平均转化提升</span>
+            </div>
+            <div class="site-stat">
+                <strong class="site-stat__value">7d</strong>
+                <span class="site-stat__label">交付周期</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="site-footer">
+    <div class="site-container">
+        <div class="site-footer__cols">
+            <div class="site-footer__col site-footer__col--brand">
+                <div class="site-footer__brand">{$siteName}</div>
+                <p class="site-footer__desc">页脚用来观察深色背景与次级文字对比度。</p>
+            </div>
+            <div class="site-footer__col">
+                <h4 class="site-footer__title">产品</h4>
+                <ul class="site-footer__list">
+                    <li><a href="#">官网建站</a></li>
+                    <li><a href="#">订货系统</a></li>
+                </ul>
+            </div>
+            <div class="site-footer__col">
+                <h4 class="site-footer__title">公司</h4>
+                <ul class="site-footer__list">
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">联系我们</a></li>
+                </ul>
+            </div>
+            <div class="site-footer__col">
+                <h4 class="site-footer__title">联系</h4>
+                <ul class="site-footer__list">
+                    <li><a href="#">400-000-0000</a></li>
+                    <li><a href="#">hi@example.com</a></li>
+                </ul>
+            </div>
+            <div class="site-footer__col">
+                <h4 class="site-footer__title">关注</h4>
+                <ul class="site-footer__list">
+                    <li><a href="#">公众号</a></li>
+                    <li><a href="#">视频号</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="site-copyright">© {$siteName} · 主题样例页（不参与 SEO 索引）</div>
+    </div>
+</footer>
+
+</body>
+</html>

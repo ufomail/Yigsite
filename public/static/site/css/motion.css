@@ -1,0 +1,197 @@
+/* ==========================================================================
+   区块动效（2026-12-08）
+   --------------------------------------------------------------------------
+   动效是**区块的附加配置**：`cd_site_block.config.motion` → 渲染时写到
+   `.site-motion[data-motion]`（见 app/siteweb/controller/Base::wrapBlockKey()），
+   预设与参数契约唯一登记在 app/sys/config/sysblockmotion.php。
+
+   结构约定（决定了本文件所有选择器）：
+     <div class="site-block-scope site-motion" data-motion="fade-up" style="display:contents;--motion-...">
+         <section>区块根节点</section>
+     </div>
+   锚点层用 display:contents（只做定位点、不参与布局），动画一律落在 `> *`，
+   所以开不开动效，页面布局都不变。
+
+   三条安全底线（与 tokens.css 动效系统同一条，`SiteBlockMotionTest` 守着）：
+     ① 没有"默认隐藏"态：只有 `.is-motion-in` 加上后才播动画；禁用 JS / 动画不跑，
+        内容照常可读；
+     ② 关键帧只动 transform / opacity / filter / clip-path，不触发布局；
+     ③ prefers-reduced-motion 下整层关闭。
+   ========================================================================== */
+
+.site-motion {
+    --motion-duration: 700ms;
+    --motion-delay: 0ms;
+    --motion-distance: 24px;
+    --motion-stagger: 80ms;
+    --motion-ease: var(--ease-out-expo);
+}
+
+/* 只有动效开启的浏览环境才播；减动效用户看不到任何动画 */
+@media (prefers-reduced-motion: no-preference) {
+
+    /* —— 基础预设 —— */
+    .site-motion.is-motion-in[data-motion="fade"] > * {
+        animation: site-m-fade var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    .site-motion.is-motion-in[data-motion="fade-up"] > * {
+        animation: site-m-fade-up var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    .site-motion.is-motion-in[data-motion="fade-down"] > * {
+        animation: site-m-fade-down var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    .site-motion.is-motion-in[data-motion="fade-left"] > * {
+        animation: site-m-fade-left var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    .site-motion.is-motion-in[data-motion="fade-right"] > * {
+        animation: site-m-fade-right var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    /* —— 强调预设 —— */
+    .site-motion.is-motion-in[data-motion="zoom-in"] > * {
+        animation: site-m-zoom-in var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    .site-motion.is-motion-in[data-motion="zoom-out"] > * {
+        animation: site-m-zoom-out var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    .site-motion.is-motion-in[data-motion="blur-in"] > * {
+        animation: site-m-blur-in var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    .site-motion.is-motion-in[data-motion="flip-up"] > * {
+        animation: site-m-flip-up var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+        transform-origin: center bottom;
+    }
+
+    .site-motion.is-motion-in[data-motion="rotate-in"] > * {
+        animation: site-m-rotate-in var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    .site-motion.is-motion-in[data-motion="clip-up"] > * {
+        animation: site-m-clip-up var(--motion-duration) var(--motion-ease) var(--motion-delay) backwards;
+    }
+
+    /* —— 群体预设：子项依次入场 ——
+       子项容器清单与 site.js 的 STAGGER_BOXES 一致（那边只负责给子项编号 --motion-i）；
+       两处都改，否则错峰延迟全是 0，看起来像"整块一起动"。 */
+    .site-motion.is-motion-in[data-motion="stagger-up"] :where(
+        .site-grid, .site-bento, .site-stats, .site-steps, .site-timeline,
+        .site-gallery, .site-logos, .site-quicklinks, .site-downloads,
+        .site-faq, .site-accordion, .site-spec, .site-list, .site-story,
+        .site-carousel__track
+    ) > * {
+        animation: site-m-fade-up var(--motion-duration) var(--motion-ease) backwards;
+        animation-delay: calc(var(--motion-delay) + var(--motion-i, 0) * var(--motion-stagger));
+    }
+
+    .site-motion.is-motion-in[data-motion="stagger-zoom"] :where(
+        .site-grid, .site-bento, .site-stats, .site-steps, .site-timeline,
+        .site-gallery, .site-logos, .site-quicklinks, .site-downloads,
+        .site-faq, .site-accordion, .site-spec, .site-list, .site-story,
+        .site-carousel__track
+    ) > * {
+        animation: site-m-zoom-in var(--motion-duration) var(--motion-ease) backwards;
+        animation-delay: calc(var(--motion-delay) + var(--motion-i, 0) * var(--motion-stagger));
+    }
+
+    /* —— 持续预设：进入视口后循环（site.js 在离开视口时撤掉 is-motion-in 以省电） —— */
+    .site-motion.is-motion-in[data-motion="pulse"] > * {
+        animation: site-m-pulse var(--motion-duration) var(--motion-ease) var(--motion-delay) infinite;
+    }
+
+    .site-motion.is-motion-in[data-motion="float"] > * {
+        animation: site-m-float var(--motion-duration) var(--motion-ease) var(--motion-delay) infinite;
+    }
+}
+
+/* —— 关键帧（只动合成层属性，不触发布局） —— */
+
+@keyframes site-m-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes site-m-fade-up {
+    from { opacity: 0; transform: translate3d(0, var(--motion-distance), 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes site-m-fade-down {
+    from { opacity: 0; transform: translate3d(0, calc(-1 * var(--motion-distance)), 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes site-m-fade-left {
+    from { opacity: 0; transform: translate3d(calc(-1 * var(--motion-distance)), 0, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes site-m-fade-right {
+    from { opacity: 0; transform: translate3d(var(--motion-distance), 0, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes site-m-zoom-in {
+    from { opacity: 0; transform: scale(.94); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes site-m-zoom-out {
+    from { opacity: 0; transform: scale(1.06); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes site-m-blur-in {
+    from { opacity: 0; filter: blur(8px); }
+    to   { opacity: 1; filter: blur(0); }
+}
+
+@keyframes site-m-flip-up {
+    from { opacity: 0; transform: perspective(900px) rotateX(22deg) translate3d(0, 10px, 0); }
+    to   { opacity: 1; transform: perspective(900px) rotateX(0) translate3d(0, 0, 0); }
+}
+
+@keyframes site-m-rotate-in {
+    from { opacity: 0; transform: rotate(-4deg) scale(.96); }
+    to   { opacity: 1; transform: rotate(0) scale(1); }
+}
+
+/* 遮罩上推：不改透明度，纯 clip-path（内容始终"存在"，只是被裁掉一截） */
+@keyframes site-m-clip-up {
+    from { clip-path: inset(100% 0 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes site-m-pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.035); }
+}
+
+@keyframes site-m-float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50%      { transform: translate3d(0, -10px, 0); }
+}
+
+/* —— 减少动态效果：整层关闭，内容原样可见 —— */
+@media (prefers-reduced-motion: reduce) {
+    .site-motion,
+    .site-motion > *,
+    .site-motion :where(
+        .site-grid, .site-bento, .site-stats, .site-steps, .site-timeline,
+        .site-gallery, .site-logos, .site-quicklinks, .site-downloads,
+        .site-faq, .site-accordion, .site-spec, .site-list, .site-story,
+        .site-carousel__track
+    ) > * {
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+        clip-path: none !important;
+        filter: none !important;
+    }
+}

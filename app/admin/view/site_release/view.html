@@ -1,0 +1,52 @@
+{extend name="common/_container"}
+{block name="title"}快照摘要{/block}
+{block name="content"}
+<style>
+    .rs-wrap { padding:4px 2px; }
+    .rs-title { margin:0 0 4px; font-size:17px; font-weight:600; color:#1f2a3a; }
+    .rs-sub { margin:0 0 14px; font-size:12px; color:#6b7789; }
+    .rs-counts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .rs-count { min-width:92px; padding:9px 12px; background:#f6f9fe; border:1px solid #e4edf9; border-radius:4px; }
+    .rs-count b { display:block; font-size:19px; color:#2456a6; line-height:1.2; }
+    .rs-count span { font-size:11px; color:#6b7789; }
+    .rs-table { width:100%; border-collapse:collapse; }
+    .rs-table th, .rs-table td { padding:8px 10px; border-bottom:1px solid #eef2f8; font-size:12.5px; text-align:left; }
+    .rs-table th { background:#f7f9fc; color:#44536b; }
+    .rs-empty { padding:24px; text-align:center; color:#8290a6; }
+</style>
+
+<div class="rs-wrap">
+    {if condition="$snap eq null"}
+    <div class="rs-empty"><i class="fa fa-exclamation-circle"></i> 快照不存在，可能已被清理。</div>
+    {else /}
+    <h3 class="rs-title">{$meta.created_at} 的快照</h3>
+    <p class="rs-sub">{$meta.remark|default='—'} · 操作人 {$meta.operator|default='系统'}</p>
+
+    <div class="rs-counts">
+        {foreach name="counts" item="v" key="k"}
+        <div class="rs-count"><b>{$v}</b><span>{$k}</span></div>
+        {/foreach}
+    </div>
+
+    <table class="rs-table">
+        <thead><tr><th style="width:60px;">ID</th><th>页面标题</th><th>slug</th><th style="width:80px;">首页</th><th style="width:80px;">状态</th></tr></thead>
+        <tbody>
+        {empty name="pages"}
+        <tr><td colspan="5" class="rs-empty">快照里没有页面</td></tr>
+        {else /}
+        {volist name="pages" id="p"}
+        <tr>
+            <td>{$p.id}</td>
+            <td>{$p.title}</td>
+            <td><code>{$p.slug}</code></td>
+            <td>{if condition="$p.is_home eq 1"}是{else /}—{/if}</td>
+            <td>{if condition="$p.status eq 1"}已发布{else /}草稿{/if}</td>
+        </tr>
+        {/volist}
+        {/empty}
+        </tbody>
+    </table>
+    <p class="rs-sub" style="margin-top:10px;">仅展示前 10 个页面；完整数据在快照 JSON 里。</p>
+    {/if}
+</div>
+{/block}

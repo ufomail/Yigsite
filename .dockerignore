@@ -1,0 +1,13 @@
+# 构建上下文排除：运行时产物与本地依赖不入镜像
+runtime/*
+!runtime/.gitkeep
+database/*.db
+public/uploads/*
+!public/uploads/.htaccess
+node_modules
+vendor/.cache
+*.log
+.git
+.gitignore
+dist
+tmp

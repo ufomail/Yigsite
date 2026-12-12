@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="csrf-token" content="<?= csrf_token() ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="renderer" content="webkit"/><!-- 让360浏览器默认选择webkit内核（保持蓝图历史注释） -->
+    <title>{block name="title"}{:config('base.site_title')}{/block}</title>
+    <!-- 弹窗 iframe 内标记（2026-11-24）：layer 打开本页时给 <html> 打上 gt-in-dialog，
+         供样式层把「页面底色」与「白卡片」统一。否则弹窗里会留一圈 20px 的灰底（body #f3f6f8），
+         和白卡片的内边距叠在一起，看起来像「外面 10px + 内面 10px」两层留白。
+         放在 head 里执行：避免底色先灰后白的闪动；window.name 由 layer 建 iframe 时写入。 -->
+    <script>
+        try {
+            var gtInLayerDialog = window.name && window.name.indexOf('layui-layer-iframe') === 0;
+            if (gtInLayerDialog) { document.documentElement.className += ' gt-in-dialog'; }
+        } catch (e) { /* 取 window.name 失败就当普通页面，样式零影响 */ }
+    </script>
+
+    <link href="__PUBLIC__/admin/css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="__PUBLIC__/admin/css/font-awesome.css?v=4.7.0b" rel="stylesheet">
+    <link href="__PUBLIC__/admin/css/plugins/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
+    <!-- style.css 版本号取文件 mtime（2026-09-11）：与下方 gtsys-*.js 同理，
+         改了样式浏览器即拉新，避免"改了没生效 / 要手动同步多处 ?v="。
+         注意 public_path($path) 把参数当目录（TP8 helper），传文件名会得到 "...style.css\" →
+         filemtime 恒 false（2026-09-11 实测修复）：路径改用 public_path() . '…' 拼接 -->
+    <!-- 皮肤表（2026-12-12 起走皮肤开关，开源版「艺个站 Yigsite」）：
+         由 base\AdminSkin 按 config('base.admin_skin') 输出 —— 母机默认 hplus（style.css，版本取 mtime，
+         与历史一致）；开源构建注入 yig（原创 yig.css）。映射单一事实源在 extend/base/AdminSkin.php。 -->
+    <?php echo \base\AdminSkin::coreCssTags(); ?>
+    <!-- 可点击单元格视觉（cd_field.cell_click，2026-09-16）：淡色底 + hover 加深 + 形态角标图标。
+         独立文件（不并进 style.css）：style.css 是 H+ 主题文件，历史上曾被整文件替换而丢块。
+         版本号同 style.css 口径取 mtime，改样式浏览器即拉新 -->
+    <link href="__PUBLIC__/admin/css/gtsys-cell.css?v=<?php echo @filemtime(public_path() . 'admin/css/gtsys-cell.css') ?: '1.0.0'; ?>" rel="stylesheet">
+    <!-- 图表布局（type54 图表看板字段，2026-09-21）：卡片区 flex 栅格 + 字段级图表卡。
+         同样是独立文件（理由同上：style.css 是 H+ 主题文件，曾被整文件替换而丢块）；
+         admin / layadmin 两段共用，版本号取 mtime -->
+    <link href="__PUBLIC__/admin/css/gtsys-chart.css?v=<?php echo @filemtime(public_path() . 'admin/css/gtsys-chart.css') ?: '1.0.0'; ?>" rel="stylesheet">
+    <!-- 表单分区标题条（2026-09-30）：浅底 + 左侧主色竖条 + 加粗标题。
+         用户反馈长表单「分组分区不明显」（原分区标题只有一条浅虚线 + 小号 h5）。
+         同样是独立文件（理由同上：style.css 是 H+ 主题文件，曾被整文件替换而丢块）；
+         admin / layadmin 两段共用，版本号取 mtime；存量页须 gen view --force 重生成 -->
+    <link href="__PUBLIC__/admin/css/gtsys-form.css?v=<?php echo @filemtime(public_path() . 'admin/css/gtsys-form.css') ?: '1.0.0'; ?>" rel="stylesheet">
+    <!-- 手机端适配覆盖层（2026-10-20）：≤767px 的搜索栏栅格 / 卡片列表排版 / 表单触控 / 弹窗兜底。
+         独立文件（理由同上：style.css 是 H+ 主题文件，整文件替换丢块的历史代价）；版本号取 mtime。
+         交互部分（抽屉开合 / layer 尺寸收敛 / 搜索栏折叠）在 gtsys-mobile.js，本文件尾部引入 -->
+    <link href="__PUBLIC__/admin/css/gtsys-mobile.css?v=<?php echo @filemtime(public_path() . 'admin/css/gtsys-mobile.css') ?: '1.0.0'; ?>" rel="stylesheet">
+    <!-- 站点作用域左侧条（2026-12-02）：多站点后台的列表页左侧常驻站点列表，默认按当前站点筛选。
+         独立文件（同 style.css 丢块教训）；只有带 site_id 维度的列表页才会真正渲染，
+         其它应用/页面零影响（判定逻辑在 gtsys-site-scope.js::isEnabled）。版本号取 mtime -->
+    <link href="__PUBLIC__/admin/css/gtsys-site-scope.css?v=<?php echo @filemtime(public_path() . 'admin/css/gtsys-site-scope.css') ?: '1.0.0'; ?>" rel="stylesheet">
+    <link rel="stylesheet" href="__PUBLIC__/admin/js/plugins/layui/css/layui.css?ver=170803" media="all">
+    <!-- webuploader 上传控件样式：多图/单图/文件上传按钮 (.webuploader-pick)。
+         图片列表 (.filelist/.pic_list) 均依赖此文件；蓝图 template/admin/view/common/_container.html 始终保留引用 -->
+    <link href="__PUBLIC__/admin/css/plugins/webuploader/webuploader.css" rel="stylesheet">
+    <script src="__PUBLIC__/admin/js/jquery.min.js?v=2.1.4"></script>
+    <script src="__PUBLIC__/admin/js/bootstrap.min.js?v=3.3.6"></script>
+    <script src="__PUBLIC__/admin/js/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/bootstrap-table/bootstrap-table-treeview.js?v=<?php echo @filemtime(public_path() . 'admin/js/plugins/bootstrap-table/bootstrap-table-treeview.js') ?: '1.0.0'; ?>"></script>
+    <script src="__PUBLIC__/admin/js/plugins/validate/bootstrapValidator.min.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/validate/zh_CN.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/bootstrap-table/bootstrap-table-mobile.min.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/layer/layer.min.js"></script>
+    <script src="__PUBLIC__/admin/js/plugins/layer/laydate/laydate.js"></script>
+    <script src="__PUBLIC__/admin/js/common/ajax-object.js?v=<?php echo rand(1000,9999)?>"></script>
+    <script src="__PUBLIC__/admin/js/common/Feng.js"></script>
+    <!-- gtsys 交互引擎（2026-09-08 起由单文件 gtsys.js 拆分为依赖组多文件，加载顺序 core 最先、boot 在 core）；
+         版本号自动取各文件 mtime（2026-09-08 起），改任一文件浏览器即拉新，无需再手动同步 12 处 ?v=。
+         注意 public_path($path) 把参数当目录（TP8 helper），传文件名会得到 "...gtsys-x.js\" →
+         filemtime 恒 false（2026-09-11 实测修复）：路径改用 public_path() . '…' 拼接 -->
+    <?php $gtsysJsMtime = function (string $f): int { $t = @filemtime(public_path() . 'admin/js/gtsys-' . $f . '.js'); return $t === false ? 0 : (int) $t; }; ?>
+    <script src="__PUBLIC__/admin/js/gtsys-core.js?v=<?php echo $gtsysJsMtime('core'); ?>"></script>
+    <script src="__PUBLIC__/admin/js/gtsys-table.js?v=<?php echo $gtsysJsMtime('table'); ?>"></script>
+    <script src="__PUBLIC__/admin/js/gtsys-format.js?v=<?php echo $gtsysJsMtime('format'); ?>"></script>
+    <script src="__PUBLIC__/admin/js/gtsys-preview.js?v=<?php echo $gtsysJsMtime('preview'); ?>"></script>
+    <script src="__PUBLIC__/admin/js/gtsys-action.js?v=<?php echo $gtsysJsMtime('action'); ?>"></script>
+    <script src="__PUBLIC__/admin/js/gtsys-form.js?v=<?php echo $gtsysJsMtime('form'); ?>"></script>
+    <!-- 选择页共享层（2026-09-30 P0）：选择页骨架（view_template=select / select-aside）的单选、
+          双击确认、键盘快速路径、已选反馈栏、已选预查高亮与加载失败提示，全站一份（骨架只出
+          markup + data-gt-picker 标记）。此前内联在两个 admin 骨架里且已漂移（select-aside 漏 sync）。
+          放在 form 之后：依赖 jQuery 与 gtsys.closeDialog / gtsys.search（action/form 段） -->
+    <script src="__PUBLIC__/admin/js/gtsys-picker.js?v=<?php echo $gtsysJsMtime('picker'); ?>"></script>
+<script src="__PUBLIC__/admin/js/gtsys-field-tpl-picker.js?v=<?php echo $gtsysJsMtime('field-tpl-picker'); ?>"></script>
+    <!-- 键盘快捷键层（2026-09-16，阶段一固定键位）：引擎无关的纯 DOM 实现（不依赖 jQuery/gtsys），
+         admin 的 [data-action] 与 layadmin 的 [lay-event] 两套派发链都适配；键位表与被按下的按钮
+         映射见文件头。放在引擎最后加载：它只做"找按钮 → 点按钮"，不参与引擎内部依赖 -->
+    <script src="__PUBLIC__/admin/js/gtsys-shortcut.js?v=<?php echo $gtsysJsMtime('shortcut'); ?>"></script>
+    <!-- 搜索栏折叠层（2026-09-29）：搜索字段超过 6 个时只显示前 6 个，其余字段先隐藏，
+         并在「搜索/重置」旁给一个「更多/收起」切换按钮。同样是引擎无关的纯 DOM 实现
+         （不依赖 jQuery/gtsys），admin 与 layadmin 两侧容器引同一份；
+         为什么不写进生成器/模板（零视图重生成）见文件头 -->
+    <script src="__PUBLIC__/admin/js/gtsys-search-collapse.js?v=<?php echo $gtsysJsMtime('search-collapse'); ?>"></script>
+    <!-- 看板折叠层（2026-09-30）：列表页顶部的图表看板区（.gtsys-chartboard，type54 字段渲染）
+         可一键收起/展开；展开时派发 resize 让 gtsys-chart.js 重算图表尺寸（不销毁实例、不重新取数）。
+         同样做成运行时 DOM 层（零视图重生成），两段共用一份；状态按菜单记在 localStorage，默认展开。
+         详见文件头 -->
+    <script src="__PUBLIC__/admin/js/gtsys-chart-collapse.js?v=<?php echo $gtsysJsMtime('chart-collapse'); ?>"></script>
+    <!-- 站点作用域左侧条（2026-12-02）：多站点后台的列表页把「当前站点」提升为页面级上下文 ——
+          左侧常驻站点列表，点哪个右侧列表就看哪个，选择记在 localStorage（所有列表页共享）。
+          放在 table 之后：gtsys-table.js 的 queryParams 会读 gtsys.siteScope.current() 注入默认 site_id。
+          其它应用/无站点维度的列表：isEnabled() 返回 false，完全不渲染。" -->
+    <script src="__PUBLIC__/admin/js/gtsys-site-scope.js?v=<?php echo @filemtime(public_path() . 'admin/js/gtsys-site-scope.js') ?: '1.0.0'; ?>"></script>
+    <!-- 说明区可关闭层（2026-09-30）：`cd_action.note` 落进骨架的 `.gtsys-action-note`（alert alert-info）
+         右上角给一个 ×，点掉即隐藏，并按**菜单 + 说明内容指纹**记住 —— 说明内容改了会自动重新出现。
+         同样做成运行时 DOM 层（零视图重生成），两段共用一份；不改说明文案、不改片段模板。详见文件头 -->
+    <script src="__PUBLIC__/admin/js/gtsys-note-dismiss.js?v=<?php echo $gtsysJsMtime('note-dismiss'); ?>"></script>
+    <!-- 图片查看/编辑台入口层（2026-10-05）：页面上任何**够大的图**（≥80px）点一下就打开
+         通用「图片工作台」（`admin/Imageviewer`，可缩放查看 + 抠图/套模板/旋转翻转裁剪 + 回填字段）。
+           · 为什么不做进字段模板：admin 下有 85 个生成视图，逐个加按钮要全部 `gen view --force` 重生成；
+             而它们首行都写着「继承本母版」的 extend 标签 —— 挂在这一处即**零产物漂移**地覆盖所有页面
+             （与上面几个"运行时 DOM 层"同一个理由）。
+           · 不抢既有交互：小图（图标/头像/徽标）跳过，`data-no-viewer` 永不接管，
+             工作台自身在 iframe 内不递归。显式用法见文件头（`data-image-viewer` / `gtsys.imageViewer.open()`）。
+           · 只接 admin：工作台控制器落在 `app\admin\controller\Imageviewer`，layadmin 侧的容器不动
+             （那是另一套引擎与另一套实例，见本文件同族 asset 的"实例与蓝图逐字节同源"约定）。 -->
+    <script src="__PUBLIC__/admin/js/gtsys-imageviewer.js?v=<?php echo $gtsysJsMtime('imageviewer'); ?>"></script>
+    <!-- 图片模板预览层（2026-10-05）：给「图片模板」的**列表**与**表单**加「预览」按钮 ——
+         列表行看模板渲染结果；表单用 JSON 编辑器里的**当前值**（未保存也算）渲染，编版式不必先存。
+           · 为什么是运行时 DOM 层：那 4 个视图都是生成产物，改模板要全部重生成；
+             而动作里的 type10（跳转链接）URL 取自点击时的 query、不是元数据，加行按钮还得另配前端。
+           · 只认自己的页面（控制器名 + 表格 id），别的页面一行不动；失败原因原样弹给用户（版式写错是编辑期常态）。 -->
+    <script src="__PUBLIC__/admin/js/gtsys-tplpreview.js?v=<?php echo $gtsysJsMtime('tplpreview'); ?>"></script>
+    <!-- 上传控件增强层（2026-09-30）：给 `<input type="file" data-file-drop>` 换成「拖拽区 + 文件卡片」。
+         渐进增强 —— 选中的文件写回 input.files 并派发 change，页面既有逻辑（读 input.files / 绑 change）
+         一行都不用改；零依赖（内联 SVG 图标，不借 Font Awesome / Bootstrap），自带样式注入。 -->
+    <script src="__PUBLIC__/admin/js/gtsys-file-drop.js?v=<?php echo $gtsysJsMtime('file-drop'); ?>"></script>
+    <!-- 看板页工具条层（2026-09-30）：`view_template=board` 的看板页（骨架下发 [data-gtsys-board] 标记）
+         给一条页面级工具条：最后更新时间 / 自动刷新间隔 / 立即刷新 / 导出图片，并在卡片标题栏注入
+         导出与全屏；筛选条件生效后在看板区上方回显可清除的条件条。只认看板页标记 → 列表页顶部的
+         图表区零动作。同样是运行时 DOM 层（零视图重生成），两段共用一份；样式在 gtsys-chart.css。 -->
+    <script src="__PUBLIC__/admin/js/gtsys-board-bar.js?v=<?php echo $gtsysJsMtime('board-bar'); ?>"></script>
+    <!-- 实时推送层（2026-10-19，常驻 worker，设计见 docs/worker-service-design.md）：
+         连接建立在**外壳页**（index），本页在 iframe 里，只把外壳 postMessage 过来的消息
+         转成 DOM 事件 —— 一个用户一条连接，开 N 个页签也不会建 N 条。
+         用法：document.addEventListener('gtsys:push', function (e) { /* e.detail 为载荷 */ });
+         另有 'gtsys:ws:open'（每次连上/重连成功都会触发，可用于重连后补拉数据）。
+         未开通仓库 worker 或连不上时本层**零动作**，不影响页面任何既有功能。 -->
+    <script src="__PUBLIC__/admin/js/gtsys-ws.js?v=<?php echo $gtsysJsMtime('ws'); ?>"></script>
+    <!-- 手机端适配层（2026-10-20）：窄屏视口下把 layer 弹窗收敛到 100%、列表搜索栏字段 >2 时折叠。
+         纯运行时层（零视图重生成）；不依赖 jQuery/gtsys，桌面端零动作（isPhone() 为假）。
+         必须排在 gtsys-search-collapse.js 之后：字段 >6 时由那一层接管，本层据其标记让位 -->
+    <script src="__PUBLIC__/admin/js/gtsys-mobile.js?v=<?php echo $gtsysJsMtime('mobile'); ?>"></script>
+    <!-- 按钮权限层（2026-10-22）：按当前登录用户权限节点隐藏无权限的工具栏/行按钮，
+         避免"按钮看得见、点了才报 '你没操作权限'"。节点口径与后端 node_url() 一致
+         （app/controller/action 全小写）；超管 authIsSuper=1 时本层零动作。
+         后端校验仍在 Admin::initialize，本层只是展示收敛（双保险）。 -->
+    <script type="text/javascript">
+        window.__AUTH_IS_SUPER__ = {$authIsSuper};
+        window.__AUTH_NODES__ = {$authNodesJson};
+    </script>
+    <script src="__PUBLIC__/admin/js/gtsys-auth.js"></script>
+    <!-- 面包屑（ADM-001，2026-11-25）：读父窗口侧栏 #side-menu 反推父级链；三重门保证 layadmin/弹窗内零动作 -->
+    <script src="__PUBLIC__/admin/js/gtsys-breadcrumb.js?v=<?php echo $gtsysJsMtime('breadcrumb'); ?>"></script>
+    <!-- CSS 片段/主题样式编辑器：原生 textarea + 高亮叠加（2026-11-30，失败静默回退） -->
+    <script src="__PUBLIC__/admin/js/gtsys-css-editor.js?v=20261130"></script>
+    <script type="text/javascript">
+        Feng.addCtx("{$ctxPathUrl}");
+        Feng.sessionTimeoutRegistry();
+    </script>
+</head>
+
+<body>
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <!-- 右上角浮动工具只让两个按钮接收点击：容器本身不拦截（2026-11-18 真机评审：
+             容器压在「搜索/重置」上方，用户点重置被吞掉） -->
+        <style>#gtsysTopTools{pointer-events:none}#gtsysTopTools>*{pointer-events:auto}</style>
+        <div class="" id="gtsysTopTools" style="position:absolute;top:0;right:0;z-index:88;padding:5px;">
+            <button style="float:right;" title="刷新页面" type="button" class="btn btn-default btn-outline btn-sm"
+                onclick="window.location.reload()" id=""><i class="fa fa-refresh"></i></button>
+            <a target="_blank" href="#" class="btn btn-default btn-outline btn-sm" onclick="this.href = window.location"
+                title="新窗口打开"><i class="fa fa-clone"></i></a>
+        </div>
+        <script>
+            // 弹窗内隐藏右上角浮动工具（刷新/新窗口）：
+            // layer 2.1 打开 iframe 弹窗时会给 iframe 设 name="layui-layer-iframe 加序号"，
+            // 若当前页面处于该弹窗 iframe 内则隐藏（弹窗标题栏已提供等效工具按钮），
+            // 普通整页/主框架 tab 打开时正常显示。
+            // （注：此处刻意不写花括号占位形态 —— 模板解析器不豁免注释，历史事故见知识库 §4）
+            (function () {
+                try {
+                    if (window.name && window.name.indexOf('layui-layer-iframe') === 0) {
+                        var el = document.getElementById('gtsysTopTools');
+                        if (el) { el.style.display = 'none'; }
+                    }
+                } catch (e) { /* 忽略隐藏失败，不影响页面 */ }
+            })();
+        </script>
+        {block name="content"}{/block}
+    </div>
+    <script>
+        // 站点下拉按数据权限收窄（2026-12-02）：表单里的站点列表来自静态 SQL，会列出全部站点。
+        // 客户账号不应在界面上看到别家站点名；这里用已按 owner 过滤的 siteOptions 覆盖一次。
+        // 服务端入口仍有 Admin::canAccessSite() 兜底，删掉本脚本也写不进别站。
+        (function () {
+            var sel = document.getElementById('site_id');
+            if (!sel || sel.tagName !== 'SELECT') { return; }
+            fetch("{:url('Site/siteOptions')}", { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (res) { return res.json(); })
+                .then(function (json) {
+                    if (!json || json.code !== 1 || !Array.isArray(json.data)) { return; }
+                    var allow = {};
+                    json.data.forEach(function (s) { allow[String(s.id)] = 1; });
+                    Array.prototype.slice.call(sel.options).forEach(function (opt) {
+                        if (opt.value !== '' && !allow[opt.value]) {
+                            opt.parentNode.removeChild(opt);
+                        }
+                    });
+                })
+                .catch(function () { /* 取不到就保持原样，服务端守卫仍在 */ });
+        })();
+    </script>
+    {block name="script"}{/block}
+</body>
+
+</html>

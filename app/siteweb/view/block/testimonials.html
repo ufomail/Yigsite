@@ -1,0 +1,35 @@
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='客户评价'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-grid site-grid--{$props['columns']|default='3'}">
+            {volist name="props.items" id="item"}
+            <figure class="site-card site-quote">
+                {if condition="!empty($item['rating'])"}
+                <div class="site-rating" aria-label="评分 {$item['rating']}">
+                    <!-- 星级用 str_repeat 生成（TP 模板的 condition 只认 PHP 表达式，不认 gte/lte 关键字） -->
+                    <span class="site-rating__star is-on">{:str_repeat('★', (int) $item['rating'])}</span><span class="site-rating__star">{:str_repeat('★', max(0, 5 - (int) $item['rating']))}</span>
+                </div>
+                {/if}
+                <blockquote class="site-quote__text">{$item['quote']|default=''}</blockquote>
+                <figcaption class="site-quote__by">
+                    {if condition="!empty($item['avatar'])"}
+                    <img loading="lazy" decoding="async" class="site-quote__avatar" src="{$item['avatar']}" alt="{$item['name']|default=''}">
+                    {/if}
+                    <span>
+                        <strong>{$item['name']|default=''}</strong>
+                        {if condition="!empty($item['company'])"}
+                        <em>{$item['company']}</em>
+                        {/if}
+                    </span>
+                </figcaption>
+            </figure>
+            {/volist}
+        </div>
+    </div>
+</section>

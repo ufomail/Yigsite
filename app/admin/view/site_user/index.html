@@ -1,0 +1,132 @@
+{extend name="common/_container"}
+{block name="title"}站点授权{/block}
+{block name="content"}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <!-- 搜索栏 — ViewGenerator 生成搜索字段 HTML，搜索/重置按钮在骨架中固定；
+                     无搜索字段时 ViewGenerator 注入可见性标记 false，整块隐藏，避免孤立搜索/重置按钮。
+                     注意：本注释内严禁书写花括号美元形式的占位符文本，否则 gen 时会被代入值
+                     （tabform 骨架曾因注释泄漏占位符造成双份渲染事故） -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">  
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">账号</button>
+        </div>
+        <select class="form-control" id="user_id" data-search-field>
+            <option value="">全部</option>
+                                    {sql connect="" query="SELECT user_id AS id,user AS name FROM cd_user WHERE delete_time IS NULL ORDER BY user ASC"}
+            <option value="{$sql.id}">{$sql.name}</option>
+            {/sql}
+                    </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">站点</button>
+        </div>
+        <select class="form-control" id="site_id" data-search-field>
+            <option value="">全部</option>
+                                    {sql connect="" query="SELECT id,name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC,id ASC"}
+            <option value="{$sql.id}">{$sql.name}</option>
+            {/sql}
+                    </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">权限档</button>
+        </div>
+        <select class="form-control" id="level" data-search-field>
+            <option value="">全部</option>
+                                    <option value="1">只读</option>
+                    <option value="2">可写</option>
+                    <option value="3">管理</option>
+                </select>
+    </div>
+</div>
+
+
+                    <div class="col-md-2 col-sm-3">               
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('SiteUserTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'SiteUserTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>   
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 工具栏按钮 — ViewGenerator 生成工具栏按钮 HTML -->
+                        <div class="btn-group-sm" id="SiteUserTableToolbar" role="group">
+                        <button type="button" class="btn btn-primary" data-action="add" data-url="SiteUser/add?src_menu_id=01M8X3PWRKQ0QP471ET76RQ479" data-title="添加" data-check="0" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8X3PWRKQ0QP471ET76RQ479">
+    <i class="fa fa-plus"></i> 添加
+</button>
+<button type="button" class="btn btn-default" data-action="edit" data-url="SiteUser/update?src_menu_id=01M8X3PWRKQ0QP471ET76RQ479" data-title="修改" data-check="1" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8X3PWRKQ0QP471ET76RQ479">
+    <i class="fa fa-pencil"></i> 修改
+</button>
+<button type="button" class="btn btn-danger" data-action="soft_delete" data-url="SiteUser/delete?src_menu_id=01M8X3PWRKQ0QP471ET76RQ479" data-title="删除" data-check="2" data-confirm="确定删除选中的记录吗？" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8X3PWRKQ0QP471ET76RQ479">
+    <i class="fa fa-trash-o"></i> 删除
+</button>
+<button type="button" class="btn btn-default" data-action="recycle" data-url="SiteUser/recycle?src_menu_id=01M8X3PWRKQ0QP471ET76RQ479" data-title="回收站" data-check="2" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8X3PWRKQ0QP471ET76RQ479">
+    <i class="fa fa-recycle"></i> 回收站
+</button>
+
+                        </div>
+
+                        <!-- 数据表格 — 列定义由 ViewGenerator 生成时内联 -->
+                        <table id="SiteUserTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-url="SiteUser/index"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order=""
+                               data-toolbar="#SiteUserTableToolbar"
+                               data-pk-id="id"
+                               data-menu-id="01M8X3PWRKQ0QP471ET76RQ479"
+                               data-view-name="index"
+                               data-columns='[{"field":"selectItem","checkbox":true,"switchable":false},{"field":"user_id","title":"账号","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"SiteUser\/updateField","formatField":"user_id","formatPk":"id","width":"132px","fieldsetId":"01M8X3MYRAKESHZNZND55CHEFN","isLang":0},{"field":"site_id","title":"站点","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"SiteUser\/updateField","formatField":"site_id","formatPk":"id","width":"80px","fieldsetId":"01M8X3MYRAYV6GHF40GJ5T0F50","isLang":0},{"field":"level","title":"权限档","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"只读","2":"可写","3":"管理"},"formatCss":{"1":"#337ab7","2":"#28a745","3":"#17a2b8"},"formatter":"gtsys.formatter.badge","formatUrl":"SiteUser\/updateField","formatField":"level","formatPk":"id","width":"80px","fieldsetId":"01M8X3MYRABAXFGDREPJDWQ33E","isLang":0},{"field":"create_time","title":"创建时间","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.date","formatUrl":"SiteUser\/updateField","formatField":"create_time","formatPk":"id","width":"150px","fieldsetId":"01M8X3MYRA01PZ05T45732KYC5","isLang":0},{"title":"操作","field":"_actions","align":"left","formatter":"gtsys.formatter.actions","formatPk":"id","actions":[{"id":"01M8X3PWTDEJG8ZQW8ZG6K5DK4","name":"修改","typename":"edit","url":"SiteUser\/update?src_menu_id=01M8X3PWRKQ0QP471ET76RQ479","param":"id","confirm":"","css":"btn-default","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8X3PWRKQ0QP471ET76RQ479"},{"id":"01M8X3PWTEYEPWYTEQ8H0XJNTP","name":"删除","typename":"soft_delete","url":"SiteUser\/delete?src_menu_id=01M8X3PWRKQ0QP471ET76RQ479","param":"id","confirm":"确定删除选中的记录吗？","css":"btn-danger btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8X3PWRKQ0QP471ET76RQ479"}],"width":"120px"}]'>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['user_id']) window.FMTMAP['user_id'] = {};
+{sql connect="" query="SELECT user_id AS id,user AS name FROM cd_user WHERE delete_time IS NULL ORDER BY user ASC"}
+window.FMTMAP['user_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['site_id']) window.FMTMAP['site_id'] = {};
+{sql connect="" query="SELECT id,name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC,id ASC"}
+window.FMTMAP['site_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+
+
+<script>
+    $(function () {
+        gtsys.initTable($('#SiteUserTable'));
+    });
+</script>
+{/block}

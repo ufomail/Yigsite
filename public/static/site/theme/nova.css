@@ -1,0 +1,75 @@
+/* ==========================================================================
+   主题包：新星蓝紫（nova）
+   设计参考：Salient / Canvas 现代 SaaS 风格
+   用法：cd_site.theme_code = 'nova'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #5b5bd6;
+    --color-brand-strong: #4338ca;
+    --color-brand-soft: #eeeeff;
+    --color-text: #111322;
+    --color-text-muted: #5a5f7a;
+    --color-bg: #ffffff;
+    --color-bg-soft: #f6f6ff;
+    --color-border: #e6e6f5;
+    --color-footer-bg: #0e1024;
+    --color-footer-text: #c4c8e4;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #5b5bd6;
+    --color-btn-bg-strong: #4338ca;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #5b5bd6;
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+}
+
+/* 渐变品牌：按钮/CTA/结论条/标题强调用品牌渐变
+       注：必须走 --color-btn-*（生成期已按对比度算过），直接用 --color-brand 会绕过校验，
+       白字落在浅端渐变上只有 3.x:1（violet/aurora 实测不达标）。 */
+.site-btn--primary {
+    background: linear-gradient(135deg, var(--color-btn-bg), var(--color-btn-bg-strong));
+    color: var(--color-btn-ink);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .16);
+}
+
+.site-btn--primary:hover {
+    background: linear-gradient(135deg, var(--color-brand-strong), var(--color-brand));
+}
+
+.site-cta {
+    background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-strong) 100%);
+}
+
+.site-hero {
+    background:
+        radial-gradient(1000px 460px at 80% -14%, rgba(124, 58, 237, .18), transparent 62%),
+        radial-gradient(720px 380px at 6% 112%, rgba(91, 91, 214, .12), transparent 62%),
+        linear-gradient(180deg, var(--color-bg-soft) 0%, var(--color-bg) 100%);
+}
+
+.site-result,
+.site-card__icon {
+    background: linear-gradient(135deg, var(--color-brand-soft), var(--color-bg));
+}
+
+.site-section__eyebrow,
+.site-hero__stat strong,
+.site-stat__value,
+.site-result__value,
+.site-card__result {
+    background: linear-gradient(135deg, var(--color-brand), var(--color-brand-strong));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.site-hero__media {
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .14);
+}

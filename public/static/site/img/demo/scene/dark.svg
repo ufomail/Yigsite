@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="scene dark 场景示意图">
+
+  <defs>
+    <linearGradient id="s-g" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(200 .5 .5)">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="0.55" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a3e635"/>
+    </linearGradient>
+    <radialGradient id="s-r" cx="0.72" cy="0.18" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="s-veil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06121a" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#06121a" stop-opacity="0.62"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#s-g)"/>
+  <circle cx="864" cy="252" r="90" fill="#fff" opacity="0.28"/>
+<path d="M0 495 Q 300 389.2643438652158 600 495 T 1200 465 V 900 H0 Z" fill="#0f766e" opacity="0.22"/>
+<path d="M0 603 Q 300 501.0868104659021 600 603 T 1200 573 V 900 H0 Z" fill="#22d3ee" opacity="0.34"/>
+<path d="M0 711 Q 300 560.3053178489208 600 711 T 1200 681 V 900 H0 Z" fill="#0f766e" opacity="0.46"/>
+<g stroke="#ffffff" stroke-width="1" opacity="0.05"><line x1="72" y1="0" x2="72" y2="900"/><line x1="144" y1="0" x2="144" y2="900"/><line x1="216" y1="0" x2="216" y2="900"/><line x1="288" y1="0" x2="288" y2="900"/><line x1="360" y1="0" x2="360" y2="900"/><line x1="432" y1="0" x2="432" y2="900"/><line x1="504" y1="0" x2="504" y2="900"/><line x1="576" y1="0" x2="576" y2="900"/><line x1="648" y1="0" x2="648" y2="900"/><line x1="720" y1="0" x2="720" y2="900"/><line x1="792" y1="0" x2="792" y2="900"/><line x1="864" y1="0" x2="864" y2="900"/><line x1="936" y1="0" x2="936" y2="900"/><line x1="1008" y1="0" x2="1008" y2="900"/><line x1="1080" y1="0" x2="1080" y2="900"/><line x1="1152" y1="0" x2="1152" y2="900"/><line x1="0" y1="72" x2="1200" y2="72"/><line x1="0" y1="144" x2="1200" y2="144"/><line x1="0" y1="216" x2="1200" y2="216"/><line x1="0" y1="288" x2="1200" y2="288"/><line x1="0" y1="360" x2="1200" y2="360"/><line x1="0" y1="432" x2="1200" y2="432"/><line x1="0" y1="504" x2="1200" y2="504"/><line x1="0" y1="576" x2="1200" y2="576"/><line x1="0" y1="648" x2="1200" y2="648"/><line x1="0" y1="720" x2="1200" y2="720"/><line x1="0" y1="792" x2="1200" y2="792"/><line x1="0" y1="864" x2="1200" y2="864"/></g>
+</svg>

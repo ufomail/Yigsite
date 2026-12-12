@@ -1,0 +1,32 @@
+{/* 悬浮联系（2026-12-01）：position:fixed 常驻，放在页面流任意位置都能显示；回顶按钮由 site.js 接管。图标用单字符号，不用 emoji（utf8 三字节存不进库）。 */}
+{if condition="!empty($props['phone']) or !empty($props['wechat_qr']) or !empty($props['qq']) or !empty($props['email']) or !empty($props['message'])"}
+<div class="site-float site-float--{$props['position']|default='right'}" data-site-float>
+    {if condition="!empty($props['title'])"}
+    <span class="site-float__title">{$props['title']}</span>
+    {/if}
+    {if condition="!empty($props['phone'])"}
+    <a class="site-float__item" href="tel:{$props['phone']}" title="{$props['phone']}"><span class="site-float__icon">☎</span><span class="site-float__label">{$props['phone']}</span></a>
+    {/if}
+    {if condition="!empty($props['wechat_qr'])"}
+    <div class="site-float__item site-float__item--qr">
+        <span class="site-float__icon">✆</span><span class="site-float__label">微信</span>
+        <div class="site-float__pop">
+            <img loading="lazy" decoding="async" class="site-float__qr" src="{$props['wechat_qr']}" alt="微信二维码">
+            <em class="site-float__tip">{$props['wechat_text']|default='微信扫码咨询'}</em>
+        </div>
+    </div>
+    {/if}
+    {if condition="!empty($props['qq'])"}
+    <a class="site-float__item" href="https://wpa.qq.com/msgrd?v=3&uin={$props['qq']}&site=qq&menu=yes" target="_blank" rel="noopener"><span class="site-float__icon">◍</span><span class="site-float__label">QQ</span></a>
+    {/if}
+    {if condition="!empty($props['email'])"}
+    <a class="site-float__item" href="mailto:{$props['email']}"><span class="site-float__icon">✉</span><span class="site-float__label">邮箱</span></a>
+    {/if}
+    {if condition="!empty($props['message'])"}
+    <a class="site-float__item" href="{$props['message']}"><span class="site-float__icon">✎</span><span class="site-float__label">留言</span></a>
+    {/if}
+    {if condition="!empty($props['back_top']) and $props['back_top'] eq '1'"}
+    <button class="site-float__item site-float__item--top" type="button" data-float-top aria-label="回到顶部"><span class="site-float__icon">↑</span><span class="site-float__label">顶部</span></button>
+    {/if}
+</div>
+{/if}

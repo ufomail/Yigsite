@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：冰川科技（glacier）
+   设计参考：科技 / 数据 / 冷感
+   用法：cd_site.theme_code = 'glacier'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #1e88c7;
+    --color-brand-strong: #146897;
+    --color-brand-soft: #e6f4fb;
+    --color-text: #0d1b24;
+    --color-text-muted: #4d6878;
+    --color-bg: #ffffff;
+    --color-bg-soft: #f3fafd;
+    --color-border: #dcebf3;
+    --color-footer-bg: #08161e;
+    --color-footer-text: #b4cddb;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #1b7ab3;
+    --color-btn-bg-strong: #146897;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #1e88c7;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

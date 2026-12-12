@@ -1,0 +1,25 @@
+{/* 前后对比（2026-12-02）：双图叠加 + 原生 range 拖动分割线（range 可键盘操作，可访问性比 pointer 拖动好）；无 JS 时固定 50% 分割，图仍可见。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-ba site-ba--{$props['ratio']|default='wide'}" data-before-after>
+            <img class="site-ba__img" src="{$props['after_image']|default=''}" alt="{$props['after_label']|default='改造后'}" loading="lazy">
+            <div class="site-ba__before" data-ba-before>
+                <img class="site-ba__img" src="{$props['before_image']|default=''}" alt="{$props['before_label']|default='改造前'}" loading="lazy">
+            </div>
+            <span class="site-ba__label site-ba__label--before">{$props['before_label']|default='Before'}</span>
+            <span class="site-ba__label site-ba__label--after">{$props['after_label']|default='After'}</span>
+            <span class="site-ba__handle" aria-hidden="true"></span>
+            <input class="site-ba__range" type="range" min="0" max="100" value="50" step="1"
+                   data-ba-range aria-label="拖动对比改造前后">
+        </div>
+    </div>
+</section>

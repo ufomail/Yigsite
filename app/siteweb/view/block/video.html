@@ -1,0 +1,26 @@
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-video">
+            {if condition="!empty($props['embed'])"}
+            <!-- 视频来源由后台录入（iframe embed 地址）；本区块不做 URL 白名单，请只填可信来源 -->
+            <iframe src="{$props['embed']}" title="{$props['title']|default='视频'}"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                    allowfullscreen loading="lazy"></iframe>
+            {elseif condition="!empty($props['cover'])" /}
+            <a class="site-video__cover" href="{$props['url']|default='#'}" target="_blank" rel="noopener">
+                <img src="{$props['cover']}" alt="{$props['title']|default='视频封面'}" loading="lazy">
+                <span class="site-video__play" aria-hidden="true">▶</span>
+            </a>
+            {/if}
+            {if condition="!empty($props['desc'])"}
+            <p class="site-video__desc">{$props['desc']}</p>
+            {/if}
+        </div>
+    </div>
+</section>

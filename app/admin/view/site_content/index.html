@@ -1,0 +1,209 @@
+{extend name="common/_container"}
+{block name="title"}内容管理{/block}
+{block name="content"}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <!-- 搜索栏 — ViewGenerator 生成搜索字段 HTML，搜索/重置按钮在骨架中固定；
+                     无搜索字段时 ViewGenerator 注入可见性标记 false，整块隐藏，避免孤立搜索/重置按钮。
+                     注意：本注释内严禁书写花括号美元形式的占位符文本，否则 gen 时会被代入值
+                     （tabform 骨架曾因注释泄漏占位符造成双份渲染事故） -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">  
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">分类</button>
+        </div>
+        <select class="form-control" id="category_id" data-search-field>
+            <option value="">全部</option>
+            {volist name="filter_categories" id="fc"}
+            <option value="{$fc.id}" data-site="{$fc.site_id}">{$fc.name}</option>
+            {/volist}
+                    </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">站点</button>
+        </div>
+        <select class="form-control" id="site_id" data-search-field>
+            <option value="">全部</option>
+                                    {sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}">{$sql.name}</option>
+            {/sql}
+                    </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">类型</button>
+        </div>
+        <select class="form-control" id="type" data-search-field>
+            <option value="">全部</option>
+                                    <option value="1">案例</option>
+                    <option value="2">新闻</option>
+                    <option value="3">单页</option>
+                    <option value="4">产品</option>
+                    <option value="5">服务与方案</option>
+                    <option value="6">活动与展会</option>
+                    <option value="7">资料下载</option>
+                    <option value="8">招聘岗位</option>
+                    <option value="9">团队与专家</option>
+                    <option value="10">公告通知</option>
+                </select>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">标题</button>
+        </div>
+        <input type="text" class="form-control" id="title"
+               placeholder="标题" data-search-field>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">状态</button>
+        </div>
+        <select class="form-control" id="status" data-search-field>
+            <option value="">全部</option>
+                                    <option value="1">已发布</option>
+                    <option value="0">草稿</option>
+                </select>
+    </div>
+</div>
+
+<!-- 日期区间搜索控件：开始/结束两个输入框（laydate render 双框联动，仅开始框需标记 data-date-range） -->
+<div class="col-md-4 col-sm-6">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">发布时间</button>
+        </div>
+        <input type="text" class="form-control laydate-icon" id="publish_at_start"
+               placeholder="开始发布时间" data-search-field
+               data-search-key="publish_at_start"
+               data-date-range data-date-format="yyyy-MM-dd"
+               data-date-range-end="publish_at_end">
+        <span class="input-group-addon">至</span>
+        <input type="text" class="form-control laydate-icon" id="publish_at_end"
+               placeholder="结束发布时间" data-search-field
+               data-search-key="publish_at_end">
+    </div>
+</div>
+
+
+                    <div class="col-md-2 col-sm-3">               
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('SiteContentTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'SiteContentTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>   
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 工具栏按钮 — ViewGenerator 生成工具栏按钮 HTML -->
+                        <div class="btn-group-sm" id="SiteContentTableToolbar" role="group">
+                        <button type="button" class="btn btn-primary" data-action="add" data-url="SiteContent/add?src_menu_id=01M8P1WN6SPGVX8W8GNXSZH1AH" data-title="添加" data-check="0" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WN6SPGVX8W8GNXSZH1AH">
+    <i class="fa fa-plus"></i> 添加
+</button>
+<button type="button" class="btn btn-default" data-action="edit" data-url="SiteContent/update?src_menu_id=01M8P1WN6SPGVX8W8GNXSZH1AH" data-title="修改" data-check="1" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WN6SPGVX8W8GNXSZH1AH">
+    <i class="fa fa-pencil"></i> 修改
+</button>
+<button type="button" class="btn btn-danger" data-action="soft_delete" data-url="SiteContent/delete?src_menu_id=01M8P1WN6SPGVX8W8GNXSZH1AH" data-title="删除" data-check="2" data-confirm="确定删除该内容吗？" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WN6SPGVX8W8GNXSZH1AH">
+    <i class="fa fa-trash-o"></i> 删除
+</button>
+<button type="button" class="btn btn-default" data-action="recycle" data-url="SiteContent/recycle?src_menu_id=01M8P1WN6SPGVX8W8GNXSZH1AH" data-title="回收站" data-check="2" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WN6SPGVX8W8GNXSZH1AH">
+    <i class="fa fa-recycle"></i> 回收站
+</button>
+
+                        </div>
+
+                        <!-- 数据表格 — 列定义由 ViewGenerator 生成时内联 -->
+                        <table id="SiteContentTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-url="SiteContent/index"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order="sortid asc,publish_at desc,id desc"
+                               data-toolbar="#SiteContentTableToolbar"
+                               data-pk-id="id"
+                               data-menu-id="01M8P1WN6SPGVX8W8GNXSZH1AH"
+                               data-view-name="index"
+                               data-columns='[{"field":"selectItem","checkbox":true,"switchable":false},{"field":"category_id","title":"分类","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"SiteContent\/updateField","formatField":"category_id","formatPk":"id","width":"80px","fieldsetId":"01M8P5472NXMFM6JC1K3349HFP","isLang":0},{"field":"site_id","title":"站点","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"SiteContent\/updateField","formatField":"site_id","formatPk":"id","width":"80px","fieldsetId":"01M8P1WKZQQK6YGX0B2WA895ZV","isLang":0},{"field":"type","title":"类型","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"案例","2":"新闻","3":"单页","4":"产品","5":"服务与方案","6":"活动与展会","7":"资料下载","8":"招聘岗位","9":"团队与专家","10":"公告通知"},"formatCss":{"1":"#337ab7","2":"#28a745","3":"#17a2b8","4":"#f0ad4e","5":"#d9534f","6":"#337ab7","7":"#28a745","8":"#17a2b8","9":"#f0ad4e","10":"#d9534f"},"formatter":"gtsys.formatter.badge","formatUrl":"SiteContent\/updateField","formatField":"type","formatPk":"id","width":"80px","fieldsetId":"01M8P1WKZQSJ5136Y81FCBJP0N","isLang":0},{"field":"title","title":"标题","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"SiteContent\/updateField","formatField":"title","formatPk":"id","width":"260px","fieldsetId":"01M8P1WKZQ2HF0R8ETKMZWFNZ3","isLang":0},{"field":"cover","title":"封面","align":"center","valign":"middle","sortable":false,"formatter":"gtsys.formatter.image","formatUrl":"SiteContent\/updateField","formatField":"cover","formatPk":"id","width":"400px","fieldsetId":"01M8P1WKZQWEBMQK00Z73KWCQD","isLang":0},{"field":"status","title":"状态","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"已发布","0":"草稿"},"formatter":"gtsys.formatter.switch","formatUrl":"SiteContent\/updateField","formatField":"status","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P1WKZQYDJ3HP2VQXCR089R","isLang":0},{"field":"publish_at","title":"发布时间","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.date","formatUrl":"SiteContent\/updateField","formatField":"publish_at","formatPk":"id","width":"150px","fieldsetId":"01M8P1WKZQC3A4SD0K9QH4GQYJ","isLang":0},{"field":"sortid","title":"排序","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.input","formatUrl":"SiteContent\/updateField","formatField":"sortid","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P1WKZQQT4FF1ADRBEPRYVY","isLang":0},{"title":"操作","field":"_actions","align":"left","formatter":"gtsys.formatter.actions","formatPk":"id","actions":[{"id":"01M8TX7WEXQJ9GARKDJ18SY9W5","name":"预览","typename":"open","url":"SiteContent\/preview?src_menu_id=01M8P1WN6SPGVX8W8GNXSZH1AH","param":"id","confirm":"","css":"btn-primary btn-outline","style":"","tooltip":"","dialogWidth":"1100px","dialogHeight":"90%","menuId":"01M8P1WN6SPGVX8W8GNXSZH1AH"},{"id":"01M8P1WNEBKA14JZ3FRWGXPXRH","name":"查看","typename":"view","url":"SiteContent\/view?src_menu_id=01M8P1WN6SPGVX8W8GNXSZH1AH","param":"id","confirm":"","css":"btn-info btn-outline","style":"","tooltip":"","dialogWidth":"800px","dialogHeight":"80%","menuId":"01M8P1WN6SPGVX8W8GNXSZH1AH"},{"id":"01M8P1WN7AEST3MC3JM0PCQFSR","name":"修改","typename":"edit","url":"SiteContent\/update?src_menu_id=01M8P1WN6SPGVX8W8GNXSZH1AH","param":"id","confirm":"","css":"btn-default","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WN6SPGVX8W8GNXSZH1AH"},{"id":"01M8P1WN7AMFZR9VK5CP16682P","name":"删除","typename":"soft_delete","url":"SiteContent\/delete?src_menu_id=01M8P1WN6SPGVX8W8GNXSZH1AH","param":"id","confirm":"确定删除该内容吗？","css":"btn-danger btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WN6SPGVX8W8GNXSZH1AH"}],"width":"142px"}]'>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['category_id']) window.FMTMAP['category_id'] = {};
+{sql connect="" query="SELECT id, name FROM cd_site_content_category WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+window.FMTMAP['category_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['site_id']) window.FMTMAP['site_id'] = {};
+{sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+window.FMTMAP['site_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+
+
+<script>
+    $(function () {
+        gtsys.initTable($('#SiteContentTable'));
+
+        // 站点筛选变化 → 分类下拉只显示该站分类（2026-12-10 修复「下拉混站」）
+        // 事件委托绑定在 document 上：筛选区可能被表格脚本重建，直接绑 #site_id 会丢监听。
+        $(document).on('change', '#site_id', function () {
+            var sid = String($(this).val() || '');
+            var $cat = $('#category_id');
+            $cat.find('option').each(function () {
+                var ds = String($(this).attr('data-site') || '');
+                var show = (sid === '' || ds === sid || ds === '');
+                $(this).prop('hidden', !show).toggle(show);
+            });
+            if ($cat.find('option:selected').prop('hidden')) {
+                $cat.val('');
+            }
+            syncAddUrl(sid);
+        });
+
+        // 「添加」按钮透传当前站点：新增页按 ?site_id= 只列该站分类（2026-12-10）
+        function syncAddUrl(sid) {
+            $('button[data-action="add"]').each(function () {
+                var base = String($(this).attr('data-url') || '').replace(/([?&])site_id=\d+/g, '$1').replace(/[?&]$/, '');
+                var url = base;
+                if (sid) {
+                    url = base + (base.indexOf('?') > -1 ? '&' : '?') + 'site_id=' + encodeURIComponent(sid);
+                }
+                $(this).attr('data-url', url);
+            });
+        }
+        syncAddUrl(String($('#site_id').val() || ''));
+    });
+</script>
+{/block}

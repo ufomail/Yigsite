@@ -1,0 +1,179 @@
+{extend name="common/_container"}
+{block name="title"}区块管理{/block}
+{block name="content"}
+<!-- 详情只读视图（show 场景）· LayUI 卡片 + 折叠面板（2026-09-10）
+     分组折叠结构由生成器 ViewGenerator::buildShowShell 输出；
+     未分组记录由生成器退化为平铺（无折叠壳），本骨架同样适用。 -->
+<div class="layui-card gtsys-view-card">
+    <div class="layui-card-header">
+        <i class="fa fa-file-text-o"></i>&nbsp;区块管理 · 详情
+    </div>
+    <div class="layui-card-body">
+        <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+        
+        <div class="form-horizontal">
+            <div class="layui-collapse" lay-accordion="">
+    <div class="layui-colla-item">
+        <h2 class="layui-colla-title">基本信息</h2>
+        <div class="layui-colla-content layui-show">
+            <div class="row">
+                <div class="col-sm-12">
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">站点：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WMY03KTRNQEZ7368VB1A" table="site_block" field="site_id" sql="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC" connect="" value="$info.site_id" /}
+                    </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">页面：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WMY03KTRNQEZ7368VB1A" table="site_block" field="page_id" sql="SELECT id, title AS name FROM cd_site_page WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC" connect="" value="$info.page_id" /}
+                    </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">父节点：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.parent_id|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">区域：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WMY03KTRNQEZ7368VB1A" table="site_block" field="region" sql="" connect="" value="$info.region" /}
+                    </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">节点类型：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WMY03KTRNQEZ7368VB1A" table="site_block" field="node_type" sql="" connect="" value="$info.node_type" /}
+                    </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">布局类型：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WMY03KTRNQEZ7368VB1A" table="site_block" field="layout_type" sql="" connect="" value="$info.layout_type" /}
+                    </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">区块类型：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                                    {label menu_id="01M8P1WMY03KTRNQEZ7368VB1A" table="site_block" field="block_type" sql="" connect="" value="$info.block_type" /}
+                    </p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">节点标识：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.block_key|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">标题：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.title|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">排序：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">{$info.sortid|default=''}</p>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">状态：</label>
+    <div class="col-xs-12 col-sm-10">
+        <p class="form-control-static">
+                        {label menu_id="01M8P1WMY03KTRNQEZ7368VB1A" table="site_block" field="status" sql="" connect="" value="$info.status" /}
+                    </p>
+    </div>
+</div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-colla-item">
+        <h2 class="layui-colla-title">区块参数</h2>
+        <div class="layui-colla-content">
+            <div class="row">
+                <div class="col-sm-12">
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">参数：</label>
+    <div class="col-xs-12 col-sm-10">
+        <pre class="json-plain" style="white-space:pre-wrap;word-break:break-word;background:#f8f8f8;border:1px solid #eee;border-radius:3px;padding:8px 10px;">{$info.config|default=''|htmlspecialchars}</pre>
+        <span class="text-muted gtsys-field-note">JSON 参数按区块类型解释：hero&#123;title,subtitle,image,ctas&#125;；feature-grid&#123;title,items,columns&#125;；faq&#123;title,items&#125;；pricing&#123;title,plans&#125;；其余见 docs/site-module-design.md §4.3</span>    </div>
+</div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div>
+        <div class="hr-line-dashed"></div>
+        <div class="row btn-group-m-t">
+            <div class="col-sm-9 col-sm-offset-1">
+                <!-- 打印（2026-09-22 新增）：浏览器侧打印当前详情，零配置、零依赖（不依赖 cd_print_template
+                     那套"列表/选中行"服务端打印）；样式由下方 @media print 收口 -->
+                <button type="button" class="btn btn-primary" onclick="window.print()">
+                    <i class="fa fa-print"></i>&nbsp;打印
+                </button>
+                <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                    <i class="fa fa-close"></i>&nbsp;关闭
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    /* 详情卡片内字段行微调：与既有 form-group 栅格共存，避免行距过挤/长值撑破 */
+    .gtsys-view-card .form-group { margin-bottom: 0; padding: 5px 0; }
+    .gtsys-view-card .form-control-static { word-break: break-word; }
+    .gtsys-view-card .layui-colla-content { padding: 6px 15px 10px; }
+    /* 详情打印样式（2026-09-22）：打印件只保留卡片正文 ——
+       ① 隐藏浮动工具条/底部按钮区/ThinkPHP 调试面板（后者仅 APP_DEBUG=true 时存在）；
+       ② **强制展开 LayUI 折叠面板**：折叠态用 .layui-show 控制 display，打印时若不同步展开，
+          打印出来的详情会整组丢字段（静默缺内容，比样式难看严重得多）。 */
+    @media print {
+        #gtsysTopTools, .btn-group-m-t, #think_page_trace, #think_page_trace_open { display: none !important; }
+        .layui-colla-content { display: block !important; }
+        .gtsys-view-card { box-shadow: none; border: 0; }
+        .gtsys-view-card .layui-colla-title { page-break-after: avoid; }
+        .gtsys-view-card .form-group { page-break-inside: avoid; }
+    }
+</style>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script>
+    // 详情折叠面板交互：layui.element 模块初始化（卡片/折叠样式随 layui.css 全局引入）
+    layui.use(['element'], function () {
+        layui.element.render('collapse');
+    });
+</script>
+{/block}

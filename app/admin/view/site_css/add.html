@@ -1,0 +1,155 @@
+{extend name="common/_container"}
+{block name="title"}CSS 管理{/block}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <div class="form-horizontal layui-form" id="SiteCssInfoForm" data-gtsys-form data-url="SiteCss/add">
+            <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+            
+            <div class="row">
+                <div class="col-sm-12">
+                    <input type="hidden" id="id" name="id"
+       value="{$info.id|default=''}" data-field="id">
+    
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">基本信息</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>站点：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="site_id" name="site_id" data-field="site_id"
+                lay-ignore data-rule='{"notEmpty":{"message":"站点不能为空"}}'                >
+            <option value="">请选择</option>
+                        {sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}" {if condition="$info.site_id eq $sql.id"}selected{/if}>{$sql.name}</option>
+            {/sql}
+                    </select>
+            </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>样式名称：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="title"
+               name="title" value="{$info.title|default=''}"
+               placeholder="如 首页 hero 微调" data-field="title"
+               data-rule='{"notEmpty":{"message":"样式名称不能为空"},"stringLength":{"max":100,"message":"「样式名称」最多 100 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">页面标识：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="page_slug"
+               name="page_slug" value="{$info.page_slug|default=''}"
+               placeholder="留空=全站；如 about" data-field="page_slug"
+               data-rule='{"stringLength":{"max":100,"message":"「页面标识」最多 100 个字"}}'               >
+        <span class="text-muted gtsys-field-note">留空=全站；填写页面 slug 只对该页生效</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">状态：</label>
+    <div class="col-xs-12 col-sm-9">
+                <input type="hidden" name="status" value="0">
+        <input type="checkbox" name="status" value="1"
+               lay-skin="switch" lay-text="启用|停用" data-field="status"
+                              {if condition="'1' eq '1'"}checked{/if}
+               >
+            </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">区块标识：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="block_key"
+               name="block_key" value="{$info.block_key|default=''}"
+               placeholder="如 hero-main；先填页面标识" data-field="block_key"
+               data-rule='{"stringLength":{"max":64,"message":"「区块标识」最多 64 个字"}}'               >
+        <span class="text-muted gtsys-field-note">页面内区块标识；留空=整页生效</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">排序：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="sortid"
+               name="sortid" value="0"
+               placeholder="请输入排序" data-field="sortid"
+               data-rule='{"integer":{"message":"「排序」请填写数字"}}'               >
+            </div>
+</div>
+
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">样式代码</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>样式代码：</label>
+    <div class="col-xs-12 col-sm-9">
+        <textarea class="form-control" id="content" name="content"
+                  rows="4" placeholder="例如：.site-hero &#123; background: #0b5fff; &#125;" data-field="content"
+                  data-rule='{"notEmpty":{"message":"样式代码不能为空"}}'                  >{$info.content|default=''}</textarea>
+        <span class="text-muted gtsys-field-note">按排序拼接到本站主题 CSS 之后；支持媒体查询。保存后前台立即生效。</span>    </div>
+</div>
+
+
+                </div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="row btn-group-m-t">
+                <div class="col-sm-9 col-sm-offset-1">
+                    <button type="button" class="btn btn-primary" data-gtsys-submit data-form-id="SiteCssInfoForm">
+                        <i class="fa fa-check"></i>&nbsp;确认提交
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js?v=1795512947"></script>
+<script>
+    layui.use(['form'], function () {
+        var form = layui.form;
+        $(function () {
+            // layui 重新渲染开关/单选/多选等原生 form 控件
+            form.render();
+            // form.render() 对 lay-ignore 的 select 会强制 show()，撤销字段增强模板（如 chosen）
+            // 对原生 select 的隐藏；此处执行字段模板注册的渲染后钩子统一恢复
+            (window.__gtsysAfterFormRender || []).forEach(function (fn) { fn(); });
+            // 批量修改/选中操作弹窗：URL 携带 ids 时注入隐藏域（data-field=ids），
+            // 提交时经 gtsys.collectFormData 自动包含，后端 batchUpdate 按 ids 批量定位记录
+            var m = location.search.match(/[?&]ids=([^&]+)/);
+            if (m && !$('#SiteCssInfoForm [name="ids"]').length) {
+                // 解码容错（2026-09-15）：原先此处直接 decodeURIComponent(m[1])，畸形百分号序列
+                // （如 ?ids=%E4）会抛 URIError 并中断整个 $(function(){}) —— 其后的上传/编辑器初始化、
+                // gtsys.initForm、gtsys.initSubmit 全部不执行，表现为"弹窗控件不渲染、点确认提交毫无
+                // 反应"（浏览器实测：validator 未初始化 + 提交按钮无 click 绑定）。解码失败回退原始串。
+                // 注：form / tabform / masterform 三处表单骨架必须保持同源实现（契约测试锁定）。
+                var idsVal = m[1];
+                try {
+                    idsVal = decodeURIComponent(idsVal);
+                } catch (e) {
+                    idsVal = m[1];
+                }
+                // 隐藏域用 DOM 构造而非字符串拼接：值含引号时不会截断属性/注入标签
+                $('#SiteCssInfoForm').append(
+                    $('<input type="hidden">').attr({ name: 'ids', 'data-field': 'ids' }).val(idsVal));
+            }
+            // 上传字段初始化：ViewGenerator 按字段输出 uploader() 调用（无上传字段时为空串，零开销）
+            
+            gtsys.initForm($('#SiteCssInfoForm'));
+            gtsys.initSubmit($('[data-gtsys-submit]'));
+        });
+    });
+</script>
+{/block}

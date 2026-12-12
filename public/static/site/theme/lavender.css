@@ -1,0 +1,44 @@
+/* ==========================================================================
+   主题包：薰衣草学园（lavender）
+   设计参考：教育培训 / 知识服务
+   用法：cd_site.theme_code = 'lavender'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #6f5bd4;
+    --color-brand-strong: #5442b0;
+    --color-brand-soft: #efeaff;
+    --color-text: #161128;
+    --color-text-muted: #605a7a;
+    --color-bg: #ffffff;
+    --color-bg-soft: #f7f4ff;
+    --color-border: #e6dff8;
+    --color-footer-bg: #13102a;
+    --color-footer-text: #c6bfe0;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #6f5bd4;
+    --color-btn-bg-strong: #5442b0;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #6f5bd4;
+
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --radius-lg: 26px;
+}
+
+/* 柔和现代：大圆角、柔和层次阴影 */
+.site-btn--primary {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+.site-card__icon {
+    border-radius: var(--radius-md);
+}
+
+.site-hero__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .12);
+}

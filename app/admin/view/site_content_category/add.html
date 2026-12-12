@@ -1,0 +1,185 @@
+{extend name="common/_container"}
+{block name="title"}内容分类{/block}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <div class="form-horizontal layui-form" id="SiteContentCategoryInfoForm" data-gtsys-form data-url="SiteContentCategory/add">
+            <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+            
+            <div class="row">
+                <div class="col-sm-12">
+                    <input type="hidden" id="id" name="id"
+       value="{$info.id|default=''}" data-field="id">
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>站点：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="site_id" name="site_id" data-field="site_id"
+                lay-ignore data-rule='{"notEmpty":{"message":"站点不能为空"}}'                >
+            <option value="">请选择</option>
+                        {sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}" {if condition="$info.site_id eq $sql.id"}selected{/if}>{$sql.name}</option>
+            {/sql}
+                    </select>
+            </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">父级：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="parent_id"
+               name="parent_id" value="0"
+               placeholder="请输入父级" data-field="parent_id"
+               data-rule='{"integer":{"message":"「父级」请填写数字"}}'               >
+        <span class="text-muted gtsys-field-note">0=一级分类；填父级 ID 成为子分类</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>分类名称：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="name"
+               name="name" value="{$info.name|default=''}"
+               placeholder="请输入分类名称" data-field="name"
+               data-rule='{"notEmpty":{"message":"分类名称不能为空"},"stringLength":{"max":50,"message":"「分类名称」最多 50 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>标识：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="slug"
+               name="slug" value="{$info.slug|default=''}"
+               placeholder="如 auto-parts（用于分类页 URL）" data-field="slug"
+               data-rule='{"notEmpty":{"message":"标识不能为空"},"stringLength":{"max":50,"message":"「标识」最多 50 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">排序：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="sortid"
+               name="sortid" value="0"
+               placeholder="请输入排序" data-field="sortid"
+               data-rule='{"integer":{"message":"「排序」请填写数字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">状态：</label>
+    <div class="col-xs-12 col-sm-9">
+                <input type="hidden" name="status" value="0">
+        <input type="checkbox" name="status" value="1"
+               lay-skin="switch" lay-text="启用|停用" data-field="status"
+                              {if condition="'1' eq '1'"}checked{/if}
+               >
+            </div>
+</div>
+    
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">SEO</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">SEO标题：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="seo_title"
+               name="seo_title" value="{$info.seo_title|default=''}"
+               placeholder="留空则用分类名 + 站点名" data-field="seo_title"
+               data-rule='{"stringLength":{"max":150,"message":"「SEO标题」最多 150 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">SEO描述：</label>
+    <div class="col-xs-12 col-sm-9">
+        <textarea class="form-control" id="seo_description" name="seo_description"
+                  rows="4" placeholder="留空则用站点描述" data-field="seo_description"
+                  data-rule='{"stringLength":{"max":255,"message":"「SEO描述」最多 255 个字"}}'                  >{$info.seo_description|default=''}</textarea>
+            </div>
+</div>
+
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">基本信息</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">适用类型：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="content_type" name="content_type" data-field="content_type"
+                lay-ignore                 >
+            <option value="">请选择</option>
+                        <option value="0" {if condition="'0' eq '0'"}selected{/if}>全部</option>
+                    <option value="1" {if condition="'0' eq '1'"}selected{/if}>案例</option>
+                    <option value="2" {if condition="'0' eq '2'"}selected{/if}>新闻</option>
+                    <option value="4" {if condition="'0' eq '4'"}selected{/if}>产品</option>
+                    <option value="5" {if condition="'0' eq '5'"}selected{/if}>服务与方案</option>
+                    <option value="6" {if condition="'0' eq '6'"}selected{/if}>活动与展会</option>
+                    <option value="7" {if condition="'0' eq '7'"}selected{/if}>资料下载</option>
+                    <option value="8" {if condition="'0' eq '8'"}selected{/if}>招聘岗位</option>
+                    <option value="9" {if condition="'0' eq '9'"}selected{/if}>团队与专家</option>
+                    <option value="10" {if condition="'0' eq '10'"}selected{/if}>公告通知</option>
+                </select>
+        <span class="text-muted gtsys-field-note">决定该分类出现在哪个频道的列表里（枚举见 app/sys/config/sitecontent.php）</span>    </div>
+</div>
+    
+
+                </div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="row btn-group-m-t">
+                <div class="col-sm-9 col-sm-offset-1">
+                    <button type="button" class="btn btn-primary" data-gtsys-submit data-form-id="SiteContentCategoryInfoForm">
+                        <i class="fa fa-check"></i>&nbsp;确认提交
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js?v=1796178508"></script>
+<script>
+    layui.use(['form'], function () {
+        var form = layui.form;
+        $(function () {
+            // layui 重新渲染开关/单选/多选等原生 form 控件
+            form.render();
+            // form.render() 对 lay-ignore 的 select 会强制 show()，撤销字段增强模板（如 chosen）
+            // 对原生 select 的隐藏；此处执行字段模板注册的渲染后钩子统一恢复
+            (window.__gtsysAfterFormRender || []).forEach(function (fn) { fn(); });
+            // 批量修改/选中操作弹窗：URL 携带 ids 时注入隐藏域（data-field=ids），
+            // 提交时经 gtsys.collectFormData 自动包含，后端 batchUpdate 按 ids 批量定位记录
+            var m = location.search.match(/[?&]ids=([^&]+)/);
+            if (m && !$('#SiteContentCategoryInfoForm [name="ids"]').length) {
+                // 解码容错（2026-09-15）：原先此处直接 decodeURIComponent(m[1])，畸形百分号序列
+                // （如 ?ids=%E4）会抛 URIError 并中断整个 $(function(){}) —— 其后的上传/编辑器初始化、
+                // gtsys.initForm、gtsys.initSubmit 全部不执行，表现为"弹窗控件不渲染、点确认提交毫无
+                // 反应"（浏览器实测：validator 未初始化 + 提交按钮无 click 绑定）。解码失败回退原始串。
+                // 注：form / tabform / masterform 三处表单骨架必须保持同源实现（契约测试锁定）。
+                var idsVal = m[1];
+                try {
+                    idsVal = decodeURIComponent(idsVal);
+                } catch (e) {
+                    idsVal = m[1];
+                }
+                // 隐藏域用 DOM 构造而非字符串拼接：值含引号时不会截断属性/注入标签
+                $('#SiteContentCategoryInfoForm').append(
+                    $('<input type="hidden">').attr({ name: 'ids', 'data-field': 'ids' }).val(idsVal));
+            }
+            // 上传字段初始化：ViewGenerator 按字段输出 uploader() 调用（无上传字段时为空串，零开销）
+            
+            gtsys.initForm($('#SiteContentCategoryInfoForm'));
+            gtsys.initSubmit($('[data-gtsys-submit]'));
+        });
+    });
+</script>
+{/block}

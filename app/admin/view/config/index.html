@@ -1,0 +1,383 @@
+{extend name='common/_container'}
+{block name="title"}系统配置{/block}
+{block name="content"}
+<!--
+  应用级「系统配置」**蓝图**（2026-11-24 重构 + 按应用类型分支，按 docs/page-implementation-strategy.md §10 版式基线）
+  克隆落点：`app/{应用目录}/view/config/index.html`（实例需人工接管时，首行加 @gen:protected 独占一行标记；本蓝图不带）。
+
+  本版两个关键变化：
+   1) 版式：限宽 720 居中卡片，页头一句话说清"编辑哪个应用 + 它是什么类型 + 留空回落默认"，
+      分区各一句说明，逐字段只说自己的事；LOGO 有即时预览、危险项用红色说明。
+   2) **按 app_type 出字段**：字段集由控制器 `TYPE_GROUPS` 决定（后台管理 = 外观+登录；
+      接口应用 = 登录四键+令牌+接口行为；Schema 驱动 = 前端渲染器+登录开关；命令行 = 无配置）。
+      这页要诚实地告诉用户"你的应用类型该配什么"，而不是对任何类型都摆同一套外观字段。
+
+  契约（改前先看）：`{$groups}` 每项含 title / note / rows[]；每行含
+  key / label / type / value / default / note / placeholder / danger / options[group,items]。
+  type 取 **sysfield 编号**：1 文本 / 2 整数 / 4 文本域 / 5 下拉 / 8 开关 / 10 单图上传 / 11 密码。
+-->
+<link href="__PUBLIC__/admin/css/gtsys-settings.css?v=<?php echo @filemtime(public_path() . 'admin/css/gtsys-settings.css') ?: '1.0.0'; ?>" rel="stylesheet">
+
+{if $crossApp}
+<div class="gtsys-settings-scope">
+	<label for="appSelector">管理应用</label>
+	<select id="appSelector" class="form-control">
+		{volist name='apps' id='a'}
+		<option value="{$a.app_id}" {if $a.app_id == $appId}selected{/if}>{$a.name}</option>
+		{/volist}
+	</select>
+	<span class="gtsys-settings-scope-note">切换后载入该应用的配置，各应用配置相互独立</span>
+</div>
+{/if}
+
+<div class="ibox float-e-margins gtsys-settings">
+	<div class="ibox-content">
+		<form class="form-horizontal" id="configForm" autocomplete="off" onsubmit="return false;">
+			<input type="hidden" name="app_id" value="{$appId}">
+
+			<header class="gtsys-settings-head">
+				<div class="gtsys-settings-heading">
+					<h2 class="gtsys-settings-title">
+						系统配置
+						<span class="gtsys-settings-type">{$appTypeLabel}</span>
+					</h2>
+					<p class="gtsys-settings-desc">
+						当前编辑 <b>{$appName}</b>{notempty name='appDir'}（{$appDir}）{/notempty}{if $hasFields}
+						· 留空的项按平台默认值生效，只影响本应用{/if}
+					</p>
+				</div>
+				<span class="gtsys-settings-flag" id="settingsFlag" aria-live="polite" hidden></span>
+			</header>
+
+			{if !$hasFields}
+			<!-- 命令行应用（app_type=4）没有应用级配置：命令由 app_dir 与菜单派生，
+			     与其摆一张全空表单，不如把"为什么没有"说清楚 -->
+			<div class="gtsys-settings-empty">
+				<i class="fa fa-terminal" aria-hidden="true"></i>
+				<div>
+					<strong>命令行应用不需要应用级配置。</strong><br>
+					命令名与命名空间由应用目录与菜单派生，无需在此设置。
+					命令的注册与帮助文本见 <code>app/{$appDir}/command/</code> 与 <code>php gtsys</code>。
+				</div>
+			</div>
+			{/if}
+
+			{volist name='groups' id='g'}
+			<section class="gtsys-settings-section">
+				<h3 class="gtsys-settings-sec-title">{$g.title}</h3>
+				{notempty name='g.note'}<p class="gtsys-settings-sec-note">{$g.note}</p>{/notempty}
+
+				{volist name='g.rows' id='r'}
+				<div class="form-group{if $r.type == 10} gtsys-logo-field{/if}">
+					<label class="col-sm-2 control-label" for="{$r.key}">{$r.label}</label>
+					<div class="col-sm-9">
+						{if $r.type == 8}
+						<select name="{$r.key}" id="{$r.key}" class="form-control">
+							<option value="1" {if $r.value == '1'}selected{/if}>开启</option>
+							<option value="0" {if $r.value != '1'}selected{/if}>关闭</option>
+						</select>
+
+						{elseif $r.type == 5 /}
+						<select name="{$r.key}" id="{$r.key}" class="form-control">
+							{volist name='r.options' id='og'}
+								{empty name='og.group'}
+									{volist name='og.items' id='op'}
+									<option value="{$op.value}" {if $op.value == $r.value}selected{/if}>{$op.label}</option>
+									{/volist}
+								{else /}
+								<optgroup label="{$og.group}">
+									{volist name='og.items' id='op'}
+									<option value="{$op.value}" {if $op.value == $r.value}selected{/if}>{$op.label}</option>
+									{/volist}
+								</optgroup>
+								{/empty}
+							{/volist}
+						</select>
+
+						{elseif $r.type == 4 /}
+						<textarea name="{$r.key}" id="{$r.key}" class="form-control" rows="3"
+								  autocomplete="off" placeholder="{$r.placeholder}">{$r.value}</textarea>
+
+						{elseif $r.type == 2 /}
+						<input type="number" name="{$r.key}" id="{$r.key}" value="{$r.value}" class="form-control"
+							   min="1" step="1" autocomplete="off" placeholder="{$r.placeholder}">
+
+						{elseif $r.type == 11 /}
+						<!-- 密钥类：默认遮蔽 + 「显示」开关（样式复用 gtsys-settings.css 的 .gtsys-pwd） -->
+						<div class="gtsys-pwd">
+							<input type="password" name="{$r.key}" id="{$r.key}" value="{$r.value}" class="form-control"
+								   autocomplete="new-password" placeholder="{$r.placeholder}">
+							<button type="button" class="gtsys-pwd-toggle" id="{$r.key}_toggle"
+									aria-label="显示或隐藏内容" aria-pressed="false"
+									data-target="{$r.key}"><i class="fa fa-eye" aria-hidden="true"></i></button>
+						</div>
+
+						{elseif $r.type == 10 /}
+						<!-- 单图字段：输入框存 URL，右侧挂上传按钮；下方另给缩略图预览 -->
+						<div class="input-group">
+							<input type="text" name="{$r.key}" id="{$r.key}" value="{$r.value}" class="form-control"
+								   autocomplete="off" placeholder="上传后自动填入地址">
+							<span class="input-group-btn" id="{$r.key}_upload"></span>
+						</div>
+						<div class="gtsys-logo-preview" id="{$r.key}_preview" hidden>
+							<a href="#" class="gtsys-logo-preview-link" target="_blank" rel="noopener" title="在新窗口打开大图">
+								<img alt="当前图片预览" src="">
+							</a>
+							<span class="gtsys-logo-preview-tip">当前图片</span>
+						</div>
+
+						{else /}
+						<input type="text" name="{$r.key}" id="{$r.key}" value="{$r.value}" class="form-control"
+							   autocomplete="off" placeholder="{$r.placeholder}">
+						{/if}
+
+						{notempty name='r.note'}
+						<span class="gtsys-field-note{if $r.danger} is-danger{/if}">
+							{if $r.danger}<i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {/if}{$r.note}
+						</span>
+						{/notempty}
+						{if $r.value == '' && $r.default != ''}
+						<span class="gtsys-field-default">未设置 · 当前生效默认值：<code>{$r.default}</code></span>
+						{/if}
+					</div>
+				</div>
+				{/volist}
+			</section>
+			{/volist}
+
+			{if $hasFields}
+			<footer class="gtsys-settings-foot">
+				<button type="button" class="btn btn-primary" id="configSave">
+					<i class="fa fa-check" aria-hidden="true"></i>&nbsp;保存设置
+				</button>
+				<button type="button" class="btn btn-default" id="configCancel" disabled>放弃修改</button>
+				<span class="gtsys-settings-hint" id="configHint">保存后自动刷新生效 · <kbd>Ctrl</kbd> + <kbd>S</kbd> 也可保存</span>
+			</footer>
+			{/if}
+		</form>
+	</div>
+</div>
+
+<!-- 上传控件依赖：webuploader + 公共 upload.js（初始化协议同 sys 的 base/config 页） -->
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js" charset="utf-8"></script>
+{volist name='uploads' id='uk'}
+<script>
+	uploader('{$uk}_upload', '{$uk}', 'image', false, '', '{:getUploadServerUrl()}');
+</script>
+{/volist}
+
+<script>
+var ConfigDlg = {
+	SAVED_KEY: 'gtsys.config.saved_at',
+	initial: {},
+	dirty: false,
+	saving: false,
+
+	ready: function () {
+		this.cacheInitial();
+		this.restoreSavedFlag();
+		this.bindDirty();
+		this.bindLogoPreview();
+		this.bindPasswordToggle();
+		this.bindSave();
+		this.bindCancel();
+		this.bindShortcuts();
+		this.bindLeaveGuard();
+		this.bindAppSwitch();
+	},
+
+	/** 记录初始值：脏值判定与「放弃修改」都以此为准 */
+	cacheInitial: function () {
+		var self = this;
+		$('#configForm').find(':input[name]').each(function () {
+			self.initial[this.name] = $(this).val();
+		});
+	},
+
+	/** 当前值是否与初始值不同 */
+	isDirty: function () {
+		var dirty = false;
+		$('#configForm').find(':input[name]').each(function () {
+			if (String($(this).val()) !== String(ConfigDlg.initial[this.name] === undefined ? '' : ConfigDlg.initial[this.name])) {
+				dirty = true;
+				return false;
+			}
+		});
+		return dirty;
+	},
+
+	bindDirty: function () {
+		var self = this;
+		$('#configForm').on('input change', ':input[name]', function () {
+			self.refreshState();
+		});
+	},
+
+	refreshState: function () {
+		this.dirty = this.isDirty();
+		$('#configCancel').prop('disabled', !this.dirty);
+		if (this.dirty) {
+			this.flag('未保存的修改', false);
+		} else if (!this.saving) {
+			this.flag('', null);
+		}
+	},
+
+	/** 状态标记：色 + 文字双编码；text 为空即隐藏 */
+	flag: function (text, saved) {
+		var $f = $('#settingsFlag');
+		if (!$f.length) { return; }
+		if (!text) { $f.attr('hidden', true).text(''); return; }
+		$f.text(text).removeAttr('hidden');
+		$f.toggleClass('is-saved', saved === true);
+	},
+
+	restoreSavedFlag: function () {
+		var at = window.sessionStorage ? sessionStorage.getItem(this.SAVED_KEY) : null;
+		if (!at) { return; }
+		try { sessionStorage.removeItem(this.SAVED_KEY); } catch (e) {}
+		this.flag('已保存 ' + at, true);
+	},
+
+	/** 单图字段的即时预览：**每个 type=10 字段各自绑定**（站点 LOGO / 登录背景图…），
+	    初始值与输入框变化都跟着走（上传成功后 upload.js 会触发 change） */
+	bindLogoPreview: function () {
+		$('.gtsys-logo-field').each(function () {
+			var $row   = $(this);
+			var $input = $row.find('input[name]').first();
+			var $wrap  = $row.find('.gtsys-logo-preview').first();
+			if (!$input.length || !$wrap.length) { return; }
+			var $img = $wrap.find('img');
+			var $link = $wrap.find('a');
+			var $tip = $wrap.find('.gtsys-logo-preview-tip');
+
+			function sync() {
+				var url = String($input.val() || '').trim();
+				if (!url) {
+					$wrap.attr('hidden', true);
+					$img.attr('src', '');
+					$link.attr('href', '#');
+					return;
+				}
+				$img.attr('src', url);
+				$link.attr('href', url);
+				$wrap.removeAttr('hidden');
+			}
+
+			// 地址失效时给出可读反馈，而不是留一个破图图标
+			$img.on('error', function () {
+				$wrap.addClass('is-broken');
+				$tip.text('图片无法加载，请检查地址');
+			});
+			$img.on('load', function () {
+				$wrap.removeClass('is-broken');
+				$tip.text('当前图片');
+			});
+
+			$input.on('input change', sync);
+			sync();
+		});
+	},
+
+	/** 密钥类字段的显示/隐藏（aria-pressed 同步，读屏能听出当前是明文还是密文） */
+	bindPasswordToggle: function () {
+		$(document).on('click', '.gtsys-pwd-toggle', function () {
+			var $btn = $(this);
+			var $input = $('#' + $btn.data('target'));
+			var show = $input.attr('type') === 'password';
+			$input.attr('type', show ? 'text' : 'password');
+			$btn.attr('aria-pressed', show ? 'true' : 'false');
+			$btn.find('i').attr('class', show ? 'fa fa-eye-slash' : 'fa fa-eye');
+		});
+	},
+
+	bindAppSwitch: function () {
+		$('#appSelector').on('change', function () {
+			var target = Feng.ctxPath + '/Config/index?app_id=' + encodeURIComponent($(this).val());
+			// 有未保存修改时先问一句：切换即离开本页，改动会丢
+			if (ConfigDlg.dirty && !window.confirm('当前有未保存的修改，切换应用会丢弃这些修改，继续吗？')) {
+				return;
+			}
+			ConfigDlg.dirty = false;
+			window.location.href = target;
+		});
+	},
+
+	bindSave: function () {
+		var self = this;
+		$('#configSave').on('click', function () { self.save(); });
+	},
+
+	save: function () {
+		if (this.saving) { return; }
+		var self = this;
+		var $btn = $('#configSave');
+		this.saving = true;
+		$btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin" aria-hidden="true"></i>&nbsp;保存中…');
+
+		var ajax = new $ax(Feng.ctxPath + '/Config/save', function (data) {
+			if ('00' === data.status) {
+				try { sessionStorage.setItem(self.SAVED_KEY, self.timeText()); } catch (e) {}
+				self.dirty = false;
+				// 外观（标题/LOGO）在服务端渲染，刷新才能看到整体效果；先把状态写进 sessionStorage，
+				// 刷新后由 restoreSavedFlag() 显示"已保存 HH:mm"，不靠一闪而过的 toast
+				window.location.reload();
+				return;
+			}
+			self.resetSaveButton('保存设置');
+			Feng.error(data.msg || '保存失败');
+		}, function () {
+			self.resetSaveButton('保存设置');
+			Feng.error('保存失败，请检查网络后重试');
+		});
+
+		$('#configForm').serializeArray().forEach(function (item) {
+			ajax.set(item.name, item.value);
+		});
+		ajax.start();
+	},
+
+	resetSaveButton: function (text) {
+		this.saving = false;
+		$('#configSave').prop('disabled', false).html('<i class="fa fa-check" aria-hidden="true"></i>&nbsp;' + text);
+	},
+
+	timeText: function () {
+		var d = new Date();
+		var p = function (n) { return (n < 10 ? '0' : '') + n; };
+		return p(d.getHours()) + ':' + p(d.getMinutes());
+	},
+
+	bindCancel: function () {
+		$('#configCancel').on('click', function () {
+			if (!window.confirm('放弃本页所有未保存的修改？')) { return; }
+			ConfigDlg.dirty = false;
+			// 直接重载回到服务端值：比手工 reset 更可靠（上传控件/缩略图都会一起复位）
+			window.location.reload();
+		});
+	},
+
+	bindShortcuts: function () {
+		var self = this;
+		$(document).on('keydown', function (e) {
+			if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 's') {
+				e.preventDefault();
+				if (!self.saving) { self.save(); }
+			}
+		});
+	},
+
+	bindLeaveGuard: function () {
+		window.addEventListener('beforeunload', function (e) {
+			if (!ConfigDlg.dirty || ConfigDlg.saving) { return; }
+			e.preventDefault();
+			e.returnValue = '有未保存的修改，确定离开吗？';
+			return e.returnValue;
+		});
+	}
+};
+
+$(function () { ConfigDlg.ready(); });
+</script>
+{/block}

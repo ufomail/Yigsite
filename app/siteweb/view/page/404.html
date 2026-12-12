@@ -1,0 +1,14 @@
+{/* 404 正文片段（2026-12-01）：由 Base::notFound() 套骨架渲染，保留站点头尾与返回入口。 */}
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        <div class="site-404">
+            <p class="site-404__code">404</p>
+            <h1 class="site-404__title">页面不存在</h1>
+            <p class="site-404__desc">{$message|default='你访问的页面不存在或已下线'}</p>
+            <div class="site-404__actions">
+                <a class="site-btn site-btn--primary" href="{$base}/{$site_query}">返回首页</a>
+                <a class="site-btn site-btn--secondary" href="{$base}/cases{$site_query}">看看案例</a>
+            </div>
+        </div>
+    </div>
+</section>

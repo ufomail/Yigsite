@@ -1,0 +1,24 @@
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='发展历程'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <ol class="site-timeline">
+            {volist name="props.items" id="item"}
+            <li class="site-timeline__item">
+                <span class="site-timeline__date">{$item['date']|default=''}</span>
+                <div class="site-timeline__body">
+                    <h3 class="site-timeline__title">{$item['title']|default=''}</h3>
+                    {if condition="!empty($item['desc'])"}
+                    <p class="site-timeline__desc">{$item['desc']}</p>
+                    {/if}
+                </div>
+            </li>
+            {/volist}
+        </ol>
+    </div>
+</section>

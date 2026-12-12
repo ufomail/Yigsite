@@ -1,0 +1,24 @@
+{/* 图文（2026-12-01 契约对齐）：补眉标与按钮输出，左右互换同时兼容 side（存量手写）与 reverse（后台表单）。 */}
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <div class="site-image-text{if condition="!empty($props['side']) and $props['side'] eq 'right'"} site-image-text--right{/if}{if condition="!empty($props['reverse']) and $props['reverse'] eq '1'"} site-image-text--right{/if}{if condition="!empty($props['ratio']) and $props['ratio'] eq 'wide-media'"} site-image-text--media-lg{/if}{if condition="!empty($props['ratio']) and $props['ratio'] eq 'wide-text'"} site-image-text--body-lg{/if}">
+            <div class="site-image-text__media">
+                {if condition="!empty($props['image'])"}
+                {:site_picture($props['image'] ?? '', $props['title'] ?? '')}
+                {/if}
+            </div>
+            <div class="site-image-text__body">
+                <h2>{$props['title']|default=''}</h2>
+                {if condition="!empty($props['html'])"}
+                <div>{$props['html']|raw}</div>
+                {/if}
+                {if condition="!empty($props['button']['text'])"}
+                <a class="site-btn site-btn--{$props['button']['style']|default='primary'}" href="{$props['button']['url']|default='#'}">{$props['button']['text']}</a>
+                {/if}
+            </div>
+        </div>
+    </div>
+</section>

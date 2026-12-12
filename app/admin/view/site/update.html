@@ -1,0 +1,450 @@
+{extend name="common/_container"}
+{block name="title"}站点管理{/block}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <div class="form-horizontal layui-form" id="SiteInfoForm" data-gtsys-form data-url="Site/update">
+            <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+            
+            <div class="row">
+                <div class="col-sm-12">
+                    <input type="hidden" id="id" name="id"
+       value="{$info.id|default=''}" data-field="id">
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">扩展配置：</label>
+    <div class="col-xs-12 col-sm-9">
+                <div id="extra_json" class="json-editor" style="height:280px;">
+            <textarea class="form-control" id="extra"
+                      name="extra" data-field="extra"
+                      data-json-editor rows="8" style="display:none;"
+                      data-rule='{"json":{"message":"扩展配置必须是合法 JSON"}}'            >{$info.extra|default=''|htmlspecialchars}</textarea>
+        </div>
+                <link href="__PUBLIC__/admin/js/plugins/jsoneditor/jsoneditor.min.css" rel="stylesheet">
+        <script src="__PUBLIC__/admin/js/plugins/jsoneditor/jsoneditor.min.js"></script>
+            </div>
+</div>
+    <div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">基本信息</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>站点名称：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="name"
+               name="name" value="{$info.name|default=''}"
+               placeholder="如 广推科技官网" data-field="name"
+               data-rule='{"notEmpty":{"message":"站点名称不能为空"},"stringLength":{"max":100,"message":"「站点名称」最多 100 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>站点标识：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="code"
+               name="code" value="{$info.code|default=''}"
+               placeholder="英文小写，如 demo" data-field="code"
+               data-rule='{"notEmpty":{"message":"站点标识不能为空"},"stringLength":{"max":32,"message":"「站点标识」最多 32 个字"},"remote":{"url":"","message":"站点标识已存在，请更换"}}'               >
+        <span class="text-muted gtsys-field-note">用于 ?site=code 调试与 seed 导出；创建后不建议修改</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">主题包：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="theme_code" name="theme_code" data-field="theme_code"
+                lay-ignore                 >
+            <option value="">请选择</option>
+                        <option value="default" {if condition="$info.theme_code eq 'default'"}selected{/if}>默认</option>
+                    <option value="expo" {if condition="$info.theme_code eq 'expo'"}selected{/if}>科技蓝</option>
+                    <option value="erporder" {if condition="$info.theme_code eq 'erporder'"}selected{/if}>商务橙</option>
+                    <option value="nova" {if condition="$info.theme_code eq 'nova'"}selected{/if}>新星蓝紫</option>
+                    <option value="atlas" {if condition="$info.theme_code eq 'atlas'"}selected{/if}>环球企业</option>
+                    <option value="studio" {if condition="$info.theme_code eq 'studio'"}selected{/if}>留白工作室</option>
+                    <option value="aurora" {if condition="$info.theme_code eq 'aurora'"}selected{/if}>极光渐变</option>
+                    <option value="forest" {if condition="$info.theme_code eq 'forest'"}selected{/if}>森野自然</option>
+                    <option value="sunset" {if condition="$info.theme_code eq 'sunset'"}selected{/if}>落日暖橙</option>
+                    <option value="midnight" {if condition="$info.theme_code eq 'midnight'"}selected{/if}>午夜科技</option>
+                    <option value="sand" {if condition="$info.theme_code eq 'sand'"}selected{/if}>暖沙大地</option>
+                    <option value="coral" {if condition="$info.theme_code eq 'coral'"}selected{/if}>珊瑚创意</option>
+                    <option value="slate" {if condition="$info.theme_code eq 'slate'"}selected{/if}>冷灰专业</option>
+                    <option value="mint" {if condition="$info.theme_code eq 'mint'"}selected{/if}>薄荷健康</option>
+                    <option value="royal" {if condition="$info.theme_code eq 'royal'"}selected{/if}>宝蓝金辉</option>
+                    <option value="carbon" {if condition="$info.theme_code eq 'carbon'"}selected{/if}>碳纤维</option>
+                    <option value="blossom" {if condition="$info.theme_code eq 'blossom'"}selected{/if}>樱花美妆</option>
+                    <option value="ocean" {if condition="$info.theme_code eq 'ocean'"}selected{/if}>深海蓝调</option>
+                    <option value="ember" {if condition="$info.theme_code eq 'ember'"}selected{/if}>炭火运动</option>
+                    <option value="lavender" {if condition="$info.theme_code eq 'lavender'"}selected{/if}>薰衣草学园</option>
+                    <option value="copper" {if condition="$info.theme_code eq 'copper'"}selected{/if}>铜质建筑</option>
+                    <option value="neon" {if condition="$info.theme_code eq 'neon'"}selected{/if}>霓虹赛博</option>
+                    <option value="paper" {if condition="$info.theme_code eq 'paper'"}selected{/if}>纸本文库</option>
+                    <option value="glacier" {if condition="$info.theme_code eq 'glacier'"}selected{/if}>冰川科技</option>
+                    <option value="terracotta" {if condition="$info.theme_code eq 'terracotta'"}selected{/if}>陶土家居</option>
+                    <option value="violet" {if condition="$info.theme_code eq 'violet'"}selected{/if}>紫罗兰 AI</option>
+                    <option value="amber" {if condition="$info.theme_code eq 'amber'"}selected{/if}>琥珀食光</option>
+                    <option value="graphite" {if condition="$info.theme_code eq 'graphite'"}selected{/if}>石墨极简</option>
+                    <option value="jade" {if condition="$info.theme_code eq 'jade'"}selected{/if}>青玉东方</option>
+                    <option value="rose" {if condition="$info.theme_code eq 'rose'"}selected{/if}>玫瑰金</option>
+                    <option value="azure" {if condition="$info.theme_code eq 'azure'"}selected{/if}>天青 SaaS</option>
+                    <option value="crimson" {if condition="$info.theme_code eq 'crimson'"}selected{/if}>深红权威</option>
+                    <option value="mono" {if condition="$info.theme_code eq 'mono'"}selected{/if}>黑白编辑</option>
+                </select>
+        <span class="text-muted gtsys-field-note">主题包：选一个站群主题（32 套）。文件在 public/static/site/theme/&#123;code&#125;.css；default 不加载任何主题文件。新增主题请同时更新本下拉与 docs/site-theme-gallery.md</span>    </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">默认版式：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="layout_key" name="layout_key" data-field="layout_key"
+                lay-ignore                 >
+            <option value="">请选择</option>
+                        <option value="default" {if condition="$info.layout_key eq 'default'"}selected{/if}>跟随主题</option>
+                    <option value="full-width" {if condition="$info.layout_key eq 'full-width'"}selected{/if}>通栏</option>
+                    <option value="showcase" {if condition="$info.layout_key eq 'showcase'"}selected{/if}>全出血首屏</option>
+                    <option value="magazine" {if condition="$info.layout_key eq 'magazine'"}selected{/if}>编辑窄栏</option>
+                    <option value="split" {if condition="$info.layout_key eq 'split'"}selected{/if}>左侧栏</option>
+                    <option value="landing" {if condition="$info.layout_key eq 'landing'"}selected{/if}>落地页（无页头页脚）</option>
+                    <option value="fullpage" {if condition="$info.layout_key eq 'fullpage'"}selected{/if}>整页滚动（一屏一块）</option>
+                </select>
+        <span class="text-muted gtsys-field-note">版式：默认=跟随所选主题包（主题携带骨架与结构）；也可在此显式指定骨架覆盖主题。五种骨架见 view/layout/</span>    </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">默认语言：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="default_lang" name="default_lang" data-field="default_lang"
+                lay-ignore                 >
+            <option value="">请选择</option>
+                        <option value="zh-cn" {if condition="$info.default_lang eq 'zh-cn'"}selected{/if}>简体中文</option>
+                    <option value="en-us" {if condition="$info.default_lang eq 'en-us'"}selected{/if}>English</option>
+                </select>
+            </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">状态：</label>
+    <div class="col-xs-12 col-sm-9">
+                <input type="hidden" name="status" value="0">
+        <input type="checkbox" name="status" value="1"
+               lay-skin="switch" lay-text="启用|停用" data-field="status"
+                              {if condition="$info.status eq '1'"}checked{/if}
+               >
+            </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">排序：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="sortid"
+               name="sortid" value="{$info.sortid|default=''}"
+               placeholder="请输入排序" data-field="sortid"
+               data-rule='{"integer":{"message":"「排序」请填写数字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">站点负责人：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="owner_id" name="owner_id" data-field="owner_id"
+                lay-ignore                 >
+            <option value="">请选择</option>
+                        {sql connect="" query="SELECT user_id AS id, user AS name FROM cd_user WHERE status = 1 AND delete_time IS NULL ORDER BY user ASC"}
+            <option value="{$sql.id}" {if condition="$info.owner_id eq $sql.id"}selected{/if}>{$sql.name}</option>
+            {/sql}
+                    </select>
+        <span class="text-muted gtsys-field-note">客户对接人；用于筛选与到期提醒</span>    </div>
+</div>
+    
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">品牌与联系</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">Logo：</label>
+    <div class="col-xs-12 col-sm-6">
+        <div class="input-group" data-popup-url="Picker.Image/select?text_field=filepath" data-title="从图库选择" data-value="filepath" data-display="filepath">
+            <input type="text" class="form-control" id="logo"
+                   name="logo" value="{$info.logo|default=''}"
+                   placeholder="请选择Logo" data-field="logo"
+                                      {if condition="config('my.img_show_status') eq true"}onmousemove="showBigPic(this.value)" onmouseout="closeimg()"{/if}>
+            <span class="input-group-btn">
+                                <button type="button" class="btn btn-default" title="从图库选择"
+                        onclick="gtsys.pickUpload('logo','logo_upload','image','{:getUploadServerUrl()}');">
+                    <i class="fa fa-search"></i> 从图库选择                </button>
+                                <span id="logo_upload"></span>
+            </span>
+        </div>
+                <!-- 当前图片预览（2026-12-02）：此前单图字段只有一行路径文本，上传/选图后页面上看不见图，
+             用户只能靠记忆确认「是不是这张」——站点 Logo、内容封面这类高频字段尤其难用。
+             显隐与换图由 public/admin/js/upload.js::initImageFieldPreview 统一接管（按 data-preview-for 定位）。 -->
+        <div class="gtsys-image-preview" data-preview-for="logo" style="margin-top:6px;display:none;">
+            <img src="" alt="当前图片" style="max-width:180px;max-height:120px;border:1px solid #e5e6e7;background:#fff;padding:2px;border-radius:3px;vertical-align:middle;">
+            <a href="javascript:;" class="gtsys-image-preview-clear" style="margin-left:8px;color:#999;font-size:12px;">清除图片</a>
+        </div>
+                <span class="text-muted gtsys-field-note">建议透明背景 PNG/SVG，高度不低于 64px；上传或从图库选一张即可，留空则前台只显示文字站名</span>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">图片显示模板：</label>
+    <div class="col-xs-12 col-sm-6">
+        <select class="form-control" id="image_template" name="image_template" data-field="image_template">
+            <option value="">不启用（原图直出）</option>
+            {volist name="image_templates" id="tpl"}
+            <option value="{$tpl.code}" {if condition="$image_template eq $tpl.code"}selected{/if}>{$tpl.name}（{$tpl.width}×{$tpl.height}）</option>
+            {/volist}
+        </select>
+        <span class="text-muted gtsys-field-note">开启后，本站上传的图片经出图接口 `/api/pic/show` 套模板显示（原图仍存库，成品不落库）；区块可在「区块参数」里单独覆盖，logo / 二维码不受影响</span>
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">联系电话：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="phone"
+               name="phone" value="{$info.phone|default=''}"
+               placeholder="请输入联系电话" data-field="phone"
+               data-rule='{"stringLength":{"max":32,"message":"「联系电话」最多 32 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">邮箱：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="email"
+               name="email" value="{$info.email|default=''}"
+               placeholder="请输入邮箱" data-field="email"
+               data-rule='{"stringLength":{"max":100,"message":"「邮箱」最多 100 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">地址：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="address"
+               name="address" value="{$info.address|default=''}"
+               placeholder="请输入地址" data-field="address"
+               data-rule='{"stringLength":{"max":255,"message":"「地址」最多 255 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">备案号：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="icp"
+               name="icp" value="{$info.icp|default=''}"
+               placeholder="请输入备案号" data-field="icp"
+               data-rule='{"stringLength":{"max":64,"message":"「备案号」最多 64 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">SEO设置</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">SEO标题：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="seo_title"
+               name="seo_title" value="{$info.seo_title|default=''}"
+               placeholder="请输入SEO标题" data-field="seo_title"
+               data-rule='{"stringLength":{"max":150,"message":"「SEO标题」最多 150 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">SEO关键词：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="seo_keywords"
+               name="seo_keywords" value="{$info.seo_keywords|default=''}"
+               placeholder="请输入SEO关键词" data-field="seo_keywords"
+               data-rule='{"stringLength":{"max":255,"message":"「SEO关键词」最多 255 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">SEO描述：</label>
+    <div class="col-xs-12 col-sm-9">
+        <textarea class="form-control" id="seo_description" name="seo_description"
+                  rows="4" placeholder="请输入SEO描述" data-field="seo_description"
+                  data-rule='{"stringLength":{"max":255,"message":"「SEO描述」最多 255 个字"}}'                  >{$info.seo_description|default=''}</textarea>
+            </div>
+</div>
+
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">多语言（自动翻译）</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">启用自动翻译：</label>
+    <div class="col-xs-12 col-sm-4">
+        <select class="form-control" id="translate_enable" name="translate_enable" data-field="translate_enable">
+            <option value="0" {if condition="$translate_cfg['enable'] neq 1"}selected{/if}>不启用</option>
+            <option value="1" {if condition="$translate_cfg['enable'] eq 1"}selected{/if}>启用（前台出现语言切换）</option>
+        </select>
+        <span class="text-muted gtsys-field-note">基于 translate.js 的前端整页翻译：不改库、不改内容；页面文本会发往 translate.zvo.cn 的翻译服务</span>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">当前网页语种：</label>
+    <div class="col-xs-12 col-sm-3">
+        <select class="form-control" id="translate_local" name="translate_local" data-field="translate_local">
+            {foreach name="translate_locales" item="loc" key="lk"}
+            <option value="{$lk}" {if condition="$translate_cfg['local'] eq $lk"}selected{/if}>{$loc}</option>
+            {/foreach}
+        </select>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">目标语种：</label>
+    <div class="col-xs-12 col-sm-6">
+        <input type="text" class="form-control" id="translate_languages"
+               name="translate_languages" value="{$translate_cfg['languages']|default=''}"
+               placeholder="chinese_simplified,english,japanese,korean,chinese_traditional" data-field="translate_languages">
+        <span class="text-muted gtsys-field-note">逗号分隔的语种 code，完整列表见 translate.zvo.cn/support_language.html；留空默认简中/英/日/韩/繁中</span>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">按访客语言自动切换：</label>
+    <div class="col-xs-12 col-sm-3">
+        <select class="form-control" id="translate_auto" name="translate_auto" data-field="translate_auto">
+            <option value="0" {if condition="$translate_cfg['auto'] neq 1"}selected{/if}>否（默认显示原文）</option>
+            <option value="1" {if condition="$translate_cfg['auto'] eq 1"}selected{/if}>是（首次按浏览器语言）</option>
+        </select>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">切换器位置：</label>
+    <div class="col-xs-12 col-sm-3">
+        <select class="form-control" id="translate_position" name="translate_position" data-field="translate_position">
+            <option value="float" {if condition="$translate_cfg['position'] neq 'nav'"}selected{/if}>右下角悬浮</option>
+            <option value="nav" {if condition="$translate_cfg['position'] eq 'nav'"}selected{/if}>导航栏右侧</option>
+        </select>
+        <span class="text-muted gtsys-field-note">导航栏模式需要站点有导航区块；窄屏自动隐藏（可用悬浮模式）</span>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">显示切换器：</label>
+    <div class="col-xs-12 col-sm-3">
+        <select class="form-control" id="translate_show" name="translate_show" data-field="translate_show">
+            <option value="1" {if condition="$translate_cfg['show'] neq 0"}selected{/if}>显示</option>
+            <option value="0" {if condition="$translate_cfg['show'] eq 0"}selected{/if}>不显示（仅 URL 参数切换）</option>
+        </select>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">脚本地址：</label>
+    <div class="col-xs-12 col-sm-6">
+        <input type="text" class="form-control" id="translate_script"
+               name="translate_script" value="{$translate_cfg['script']|default=''}"
+               placeholder="https://res.wang.market/translate/translate.js" data-field="translate_script">
+        <span class="text-muted gtsys-field-note">生产建议把 translate.js 下载到本站 /static 后填站内路径，避免第三方 CDN 波动</span>
+    </div>
+</div>
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">通知设置</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">线索通知 Webhook：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="notify_webhook"
+               name="notify_webhook" value="{$info.notify_webhook|default=''}"
+               placeholder="请输入线索通知 Webhook" data-field="notify_webhook"
+               data-rule='{"stringLength":{"max":255,"message":"「线索通知 Webhook」最多 255 个字"}}'               >
+        <span class="text-muted gtsys-field-note">企业微信群机器人地址，留空不推送</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">线索通知邮箱：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="notify_email"
+               name="notify_email" value="{$info.notify_email|default=''}"
+               placeholder="请输入线索通知邮箱" data-field="notify_email"
+               data-rule='{"stringLength":{"max":255,"message":"「线索通知邮箱」最多 255 个字"}}'               >
+        <span class="text-muted gtsys-field-note">多个邮箱用逗号分隔，留空不发送</span>    </div>
+</div>
+
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">服务信息</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">到期时间：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control laydate-icon" id="expire_at"
+               name="expire_at"
+               value="{if condition="$info.expire_at"}{if condition="is_numeric($info.expire_at) && $info.expire_at != 0"}{$info.expire_at|default=''|date='Y-m-d H:i:s'}{else}{$info.expire_at|default=''}{/if}{/if}"
+               data-field="expire_at"
+                              data-date-picker data-date-format="yyyy-MM-dd HH:mm:ss"               placeholder="请选择到期时间" >
+        <span class="text-muted gtsys-field-note">到期次日起前台返回 404；留空表示长期有效</span>    </div>
+</div>
+
+
+                </div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="row btn-group-m-t">
+                <div class="col-sm-9 col-sm-offset-1">
+                    <button type="button" class="btn btn-primary" data-gtsys-submit data-form-id="SiteInfoForm">
+                        <i class="fa fa-check"></i>&nbsp;确认提交
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js?v=1796178508"></script>
+<script>
+    layui.use(['form'], function () {
+        var form = layui.form;
+        $(function () {
+            // layui 重新渲染开关/单选/多选等原生 form 控件
+            form.render();
+            // form.render() 对 lay-ignore 的 select 会强制 show()，撤销字段增强模板（如 chosen）
+            // 对原生 select 的隐藏；此处执行字段模板注册的渲染后钩子统一恢复
+            (window.__gtsysAfterFormRender || []).forEach(function (fn) { fn(); });
+            // 批量修改/选中操作弹窗：URL 携带 ids 时注入隐藏域（data-field=ids），
+            // 提交时经 gtsys.collectFormData 自动包含，后端 batchUpdate 按 ids 批量定位记录
+            var m = location.search.match(/[?&]ids=([^&]+)/);
+            if (m && !$('#SiteInfoForm [name="ids"]').length) {
+                // 解码容错（2026-09-15）：原先此处直接 decodeURIComponent(m[1])，畸形百分号序列
+                // （如 ?ids=%E4）会抛 URIError 并中断整个 $(function(){}) —— 其后的上传/编辑器初始化、
+                // gtsys.initForm、gtsys.initSubmit 全部不执行，表现为"弹窗控件不渲染、点确认提交毫无
+                // 反应"（浏览器实测：validator 未初始化 + 提交按钮无 click 绑定）。解码失败回退原始串。
+                // 注：form / tabform / masterform 三处表单骨架必须保持同源实现（契约测试锁定）。
+                var idsVal = m[1];
+                try {
+                    idsVal = decodeURIComponent(idsVal);
+                } catch (e) {
+                    idsVal = m[1];
+                }
+                // 隐藏域用 DOM 构造而非字符串拼接：值含引号时不会截断属性/注入标签
+                $('#SiteInfoForm').append(
+                    $('<input type="hidden">').attr({ name: 'ids', 'data-field': 'ids' }).val(idsVal));
+            }
+            // 上传字段初始化：ViewGenerator 按字段输出 uploader() 调用（无上传字段时为空串，零开销）
+                    window.__tabUploadInit = function () {
+        uploader('logo_upload', 'logo', 'image', false, '{$info.logo|default=''}', '{:getUploadServerUrl()}');
+        if ($('#extra_json').length && window.JSONEditor) { gtsys.initJsonEditor('#extra'); }
+        };
+        window.__tabUploadInit && window.__tabUploadInit();
+            gtsys.initForm($('#SiteInfoForm'));
+            gtsys.initSubmit($('[data-gtsys-submit]'));
+        });
+    });
+</script>
+{/block}

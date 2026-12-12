@@ -1,0 +1,25 @@
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='能力全景'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-bento{if condition="!empty($props['live']) and $props['live'] eq '1'"} site-bento--live{/if}">
+            {volist name="props.items" id="item"}
+            <article class="site-bento__cell{if condition="!empty($item['size'])"} site-bento__cell--{$item['size']}{/if}">
+                {if condition="!empty($item['icon'])"}
+                <span class="site-card__icon">{$item['icon']}</span>
+                {/if}
+                <h3 class="site-bento__title">{$item['title']|default=''}</h3>
+                <p class="site-bento__desc">{$item['desc']|default=''}</p>
+                {if condition="!empty($item['link'])"}
+                <a class="site-card__link" href="{$item['link']}">查看 →</a>
+                {/if}
+            </article>
+            {/volist}
+        </div>
+    </div>
+</section>

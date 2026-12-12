@@ -1,0 +1,143 @@
+{extend name="common/_container"}
+{block name="title"}发布与回滚{/block}
+{block name="content"}
+<style>
+    .rel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .rel-head h2 { margin:0; font-size:18px; font-weight:600; color:#1f2a3a; }
+    .rel-head p { margin:4px 0 0; font-size:12px; color:#6b7789; }
+    .rel-filter { display:flex; align-items:center; gap:8px; }
+    .rel-table { width:100%; border-collapse:collapse; background:#fff; }
+    .rel-table th, .rel-table td { padding:10px 12px; border-bottom:1px solid #eef2f8; font-size:13px; vertical-align:middle; }
+    .rel-table th { background:#f7f9fc; color:#44536b; font-weight:600; white-space:nowrap; text-align:left; }
+    .rel-table td.num { font-variant-numeric:tabular-nums; color:#334155; }
+    .rel-table tr:hover td { background:#fbfdff; }
+    .rel-badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; background:#eef4ff; color:#2456a6; margin-left:6px; }
+    .rel-empty { padding:36px 12px; text-align:center; color:#8290a6; }
+    .rel-actions .btn { margin-right:4px; }
+    .rel-note { margin-top:12px; padding:10px 12px; background:#fffaf0; border:1px solid #f5e3bf; border-radius:4px; font-size:12px; color:#8a5a12; }
+</style>
+
+<div class="ibox float-e-margins" style="margin-top:36px;">
+    <div class="ibox-content">
+        <div class="rel-head">
+            <div>
+                <h2>发布与回滚</h2>
+                <p>每次发布自动留一份快照；回滚前会先把当前状态再备份一份，回滚错了还能回来。</p>
+            </div>
+            <form class="rel-filter" method="get" action="{:url('SiteRelease/index')}">
+                <label for="site_id" style="font-weight:400;color:#5b6675;">站点</label>
+                <select class="form-control" id="site_id" name="site_id" style="width:220px;" onchange="this.form.submit()">
+                    {volist name="sites" id="s"}
+                    <option value="{$s.id}" {if condition="$s.id eq $siteId"}selected{/if}>{$s.name}（{$s.code}）</option>
+                    {/volist}
+                </select>
+                <button class="btn btn-default" type="submit"><i class="fa fa-refresh"></i> 刷新</button>
+            </form>
+        </div>
+
+        {empty name="rows"}
+        <div class="rel-empty">
+            <i class="fa fa-history" style="font-size:28px;display:block;margin-bottom:8px;color:#c3ccda;"></i>
+            还没有发布快照。到「站点管理」点一次发布，或在 api 调 <code>POST /sites/{site}/publish</code>。
+        </div>
+        {else /}
+        <table class="rel-table">
+            <thead>
+            <tr>
+                <th style="width:170px;">快照时间</th>
+                <th>备注</th>
+                <th style="width:120px;">操作人</th>
+                <th style="width:220px;">页面 / 区块 / 内容 / 菜单</th>
+                <th style="width:170px;">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {volist name="rows" id="r"}
+            <tr>
+                <td class="num">{$r.created_at}</td>
+                <td>{$r.remark|default='—'}{if condition="$r.remark eq '发布快照'"}<span class="rel-badge">自动</span>{/if}</td>
+                <td>{$r.operator_name}</td>
+                <td class="num">{$r.counts.pages} / {$r.counts.blocks} / {$r.counts.contents} / {$r.counts.menus}</td>
+                <td class="rel-actions">
+                    <button type="button" class="btn btn-info btn-outline btn-xs js-rel-view"
+                            data-id="{$r.id}" data-site="{$siteId}"><i class="fa fa-eye"></i> 查看</button>
+                    <button type="button" class="btn btn-warning btn-outline btn-xs js-rel-rollback"
+                            data-id="{$r.id}" data-site="{$siteId}" data-time="{$r.created_at}"><i class="fa fa-undo"></i> 回滚</button>
+                </td>
+            </tr>
+            {/volist}
+            </tbody>
+        </table>
+        <div class="rel-note">
+            <i class="fa fa-exclamation-triangle"></i>
+            回滚会整体替换该站点的页面、区块、放置关系、内容、分类、导航、CSS 与 JS（保留原主键，链接不会断）。
+            站点状态、到期时间、负责人与通知配置不随快照回退。
+        </div>
+        {/empty}
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+(function () {
+    var token = document.querySelector('meta[name="csrf-token"]');
+    token = token ? token.getAttribute('content') : '';
+
+    function post(url, data) {
+        var body = new URLSearchParams();
+        Object.keys(data).forEach(function (k) { body.append(k, data[k]); });
+        return fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                'X-CSRF-Token': token,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: body.toString()
+        }).then(function (res) { return res.json(); });
+    }
+
+    document.querySelectorAll('.js-rel-view').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var url = "{:url('SiteRelease/view')}?site_id=" + btn.dataset.site + "&id=" + encodeURIComponent(btn.dataset.id);
+            if (window.layer && layer.open) {
+                layer.open({ type: 2, title: '快照摘要', content: url, area: ['760px', '80%'] });
+            } else {
+                window.open(url, '_blank');
+            }
+        });
+    });
+
+    document.querySelectorAll('.js-rel-rollback').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var tip = '确定回滚到 ' + btn.dataset.time + ' 的快照吗？<br>当前内容会先自动备份一份，但线上页面会立即变成快照状态。';
+            var run = function () {
+                btn.disabled = true;
+                post("{:url('SiteRelease/rollback')}", { site_id: btn.dataset.site, id: btn.dataset.id })
+                    .then(function (res) {
+                        if (res && res.status === '00') {
+                            layer.msg(res.msg, { icon: 1, time: 2200 }, function () { location.reload(); });
+                        } else {
+                            layer.alert((res && res.msg) || '回滚失败', { icon: 2 });
+                            btn.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        layer.msg('网络异常，请重试', { icon: 2 });
+                        btn.disabled = false;
+                    });
+            };
+            if (window.layer && layer.confirm) {
+                layer.confirm(tip, { title: '回滚确认', btn: ['确定回滚', '取消'], icon: 3 }, function (index) {
+                    layer.close(index);
+                    run();
+                });
+            } else if (window.confirm('确定回滚到 ' + btn.dataset.time + ' 的快照吗？')) {
+                run();
+            }
+        });
+    });
+})();
+</script>
+{/block}

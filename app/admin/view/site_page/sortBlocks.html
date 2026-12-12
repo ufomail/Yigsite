@@ -1,0 +1,363 @@
+<!--@gen:protected-->
+{extend name="common/_container"}
+{block name="title"}区块编排 - {$page.title}{/block}
+{block name="content"}
+<!-- 页面区块编排（2026-12-02）：页面管理 · 行内 ⋯ →「区块编排」打开的弹窗。
+     左：区块池；右：页面示意（只画骨架真正渲染的区域）。
+     2026-12-02 起支持**嵌套布局**：可在任意区域插入 grid/split/… 容器，把区块拖进容器，
+     形成"一格里再分几栏"的混排版式；树数据以 JSON 下发，卡片由 JS 递归渲染。
+     本段注释禁止出现花括号美元占位形态（ThinkPHP 不豁免注释，会被代入值）。 -->
+<style>
+    .bxs-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .bxs-head__title { margin: 0; font-size: 18px; font-weight: 600; }
+    .bxs-head__meta { color: #8a97a8; font-size: 12px; }
+    .bxs-layout { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 10px;
+                  background: #eaf4ff; color: #1c84c6; font-size: 12px; }
+    .bxs-tip { margin: 10px 0 14px; padding: 10px 12px; background: #f4f7fb; border-left: 3px solid #1c84c6;
+               color: #56657a; font-size: 12px; line-height: 1.75; border-radius: 2px; }
+    .bxs-warn { margin: 0 0 14px; padding: 10px 12px; background: #fdf6ec; border-left: 3px solid #e08b1a;
+                color: #8a5a12; font-size: 12px; line-height: 1.75; border-radius: 2px; }
+
+    .bxs-wrap { display: flex; gap: 14px; align-items: flex-start; }
+    .bxs-pool { flex: 0 0 320px; align-self: flex-start; display: flex; flex-direction: column;
+                max-height: calc(100vh - 220px); position: sticky; top: 8px;
+                border: 1px solid #dfe6ef; border-radius: 4px; background: #f7f9fc; }
+    .bxs-pool__head { padding: 9px 12px; border-bottom: 1px solid #e4eaf2; background: #fff; border-radius: 4px 4px 0 0; }
+    .bxs-pool__title { margin: 0; font-size: 14px; font-weight: 600; color: #2f4056; }
+    .bxs-pool__hint { margin: 3px 0 0; font-size: 12px; color: #8a97a8; line-height: 1.6; }
+    .bxs-pool .bxs-list { overflow: auto; flex: 1 1 auto; min-height: 120px; }
+    .bxs-pool.is-over { outline: 2px dashed #1c84c6; outline-offset: -3px; }
+    .bxs-pool .bxs-card { border-style: dashed; background: #fff; }
+    .bxs-pool .bxs-tools { display: none; }
+
+    .bxs-canvas { flex: 1 1 auto; min-width: 0; }
+    .bxs-page { max-width: 980px; margin: 0 auto; border: 1px solid #dfe6ef; border-radius: 4px; background: #fff;
+                box-shadow: 0 1px 3px rgba(47, 64, 86, .06), inset 0 0 0 1px #f6f9fc; padding: 10px; }
+    .bxs-page__label { margin: 0 0 8px; font-size: 12px; color: #9aa7b8; text-align: center; }
+    .bxs-zone { border: 1px dashed #cfd9e6; border-radius: 3px; background: #fcfdff; margin-bottom: 8px; }
+    .bxs-zone:last-child { margin-bottom: 0; }
+    .bxs-zone__head { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; flex-wrap: wrap; }
+    .bxs-zone__title { margin: 0; font-size: 13px; font-weight: 600; color: #2f4056; }
+    .bxs-zone__key { font-size: 11px; font-weight: 400; color: #a8b4c2; font-family: Consolas, monospace; }
+    .bxs-zone__hint { margin: 0; font-size: 11px; color: #a8b4c2; }
+    .bxs-zone__add { margin-left: auto; padding: 0 8px; font-size: 11px; line-height: 20px; }
+    .bxs-zone--main { background: #f7fbff; }
+    /* Banner 区（2026-12-03）：主区之上的通栏横幅，频道/列表页用它替代自动标题条 */
+    .bxs-zone--banner { background: #fffdf3; border-color: #e8dcae; }
+    /* 三层继承条（2026-12-03）：只出现在可继承区域（页头 / Banner / 页脚）的标题下方 */
+    .bxs-inherit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+                   margin: 0 10px 6px; padding: 4px 8px; border-radius: 3px;
+                   background: #f6f9ff; border: 1px dashed #c9dcef; font-size: 11px; color: #6b7a8d; }
+    .bxs-inherit__only-off { display: none; }
+    .bxs-inherit__self { color: #2f7d4f; }
+    .bxs-inherit[data-inherit-off="1"] { background: #fff7f2; border-color: #f0c9b4; }
+    .bxs-inherit[data-inherit-off="1"] .bxs-inherit__only-on { display: none; }
+    .bxs-inherit[data-inherit-off="1"] .bxs-inherit__only-off { display: inline; }
+    .bxs-inherit__btn { margin-left: auto; padding: 0 8px; font-size: 11px; line-height: 20px; }
+    .bxs-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .bxs-row .bxs-zone { margin-bottom: 0; }
+    .bxs-row__aside { flex: 0 0 22%; display: flex; flex-direction: column; }
+    .bxs-row__center { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+    .bxs-row__aside .bxs-zone, .bxs-row__center .bxs-zone { height: 100%; }
+
+    .bxs-list { list-style: none; margin: 0; padding: 6px; min-height: 52px; }
+    .bxs-list.is-over, .bxs-slot.is-over { background: #eef6ff; outline: 2px dashed #1c84c6; outline-offset: -4px; }
+    .bxs-empty { margin: 0; padding: 10px; color: #b3bfcd; font-size: 12px; list-style: none;
+                 border: 1px dashed #e4eaf2; border-radius: 3px; text-align: center; }
+
+    .bxs-card { position: relative; display: flex; align-items: flex-start; gap: 8px;
+                padding: 8px 9px; margin-bottom: 6px; border: 1px solid #e4eaf2; border-radius: 3px;
+                background: #fff; cursor: grab; }
+    .bxs-card:last-child { margin-bottom: 0; }
+    .bxs-card:hover { border-color: #c3d3e6; box-shadow: 0 1px 4px rgba(28, 132, 198, .08); }
+    .bxs-card.is-dragging { opacity: .45; cursor: grabbing; }
+    .bxs-card.is-drop-before { box-shadow: 0 -2px 0 0 #1c84c6; }
+    .bxs-card.is-drop-after { box-shadow: 0 2px 0 0 #1c84c6; }
+    .bxs-card.is-off { background: #fbfbfc; }
+    .bxs-card.is-off .bxs-name { color: #a3aebc; text-decoration: line-through; }
+    /* 布局容器：淡色底 + 虚线内框，视觉上"里面能装东西" */
+    .bxs-card--layout { background: #fbfcfe; border-color: #b9cfe6; }
+    .bxs-card--layout > .bxs-main { border: 1px dashed #c9dcef; border-radius: 3px; padding: 6px; background: #fff; }
+    .bxs-card--layout .bxs-name { font-weight: 600; }
+    .bxs-slot { list-style: none; margin: 6px 0 0; padding: 6px; min-height: 44px;
+                border: 1px dashed #cfd9e6; border-radius: 3px; background: #fafcff; }
+    .bxs-slot.is-empty::after { content: '把区块或布局拖进来'; display: block; text-align: center; color: #b3bfcd; font-size: 12px; padding: 6px 0; }
+    .bxs-handle { flex: 0 0 auto; color: #b3bfcd; font-size: 14px; line-height: 20px; user-select: none; }
+    .bxs-main { flex: 1 1 auto; min-width: 0; }
+    .bxs-name { font-size: 13px; color: #2f4056; line-height: 20px; word-break: break-all; }
+    .bxs-tags { margin-top: 2px; font-size: 11px; color: #8a97a8; }
+    .bxs-tag { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 2px;
+               background: #eef2f7; color: #6b7a8d; font-family: Consolas, monospace; }
+    .bxs-tag--layout { background: #fff4e5; color: #b4770f; }
+    .bxs-tag--off { background: #f5f5f5; color: #a3aebc; }
+    .bxs-tag--used { background: #e8f7ee; color: #1f9d55; }
+    .bxs-tools { flex: 0 0 auto; display: flex; gap: 3px; }
+    .bxs-tools .btn { padding: 0 6px; font-size: 11px; line-height: 20px; }
+
+    .bxs-menu { position: absolute; z-index: 40; min-width: 176px; padding: 4px 0; background: #fff;
+                border: 1px solid #dfe6ef; border-radius: 4px; box-shadow: 0 4px 14px rgba(47, 64, 86, .14); }
+    .bxs-menu a { display: block; padding: 6px 12px; font-size: 12px; color: #2f4056; text-decoration: none; }
+    .bxs-menu a:hover { background: #eef6ff; color: #1c84c6; }
+    .bxs-menu__sep { height: 1px; margin: 4px 0; background: #eef2f7; }
+
+    .bxs-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+               margin-top: 10px; padding: 12px 14px; background: #fff; border-top: 1px solid #e4eaf2;
+               box-shadow: 0 -3px 10px rgba(47, 64, 86, .06); }
+    .bxs-bar__state { flex: 1 1 auto; font-size: 12px; color: #8a97a8; }
+    .bxs-bar__state.is-dirty { color: #e08b1a; }
+    @media (max-width: 860px) {
+        .bxs-wrap { flex-direction: column; }
+        .bxs-pool { flex: 1 1 auto; width: 100%; align-self: auto; position: static; max-height: none; }
+        .bxs-pool .bxs-list { max-height: 200px; }
+        .bxs-row { flex-direction: column; }
+        .bxs-row__aside { flex: 1 1 auto; }
+    }
+</style>
+
+<!-- 编排数据（树）：由 SitePage::sortBlocks() 的 GET 分支输出，前端据此渲染卡片。
+     JSON_HEX_TAG 已把 < 转义，避免内容里的 </script> 截断脚本块。 -->
+<script type="application/json" id="bxsData">{$tree_json|raw}</script>
+
+<div class="ibox float-e-margins" id="blockSortRoot"
+     data-gtsys-form
+     data-save-url="{$save_url}"
+     data-page-id="{$page.id}">
+    <div class="ibox-title">
+        <div class="bxs-head">
+            <h5 class="bxs-head__title">区块编排：{$page.title}</h5>
+            <span class="bxs-head__meta">
+                站点：{$site_name} · 路径：/p/{$page.slug}{if condition="$page.is_home eq 1"}（首页）{/if} · 已放置 {$total} 个区块
+                <span class="bxs-layout" title="骨架决定页面渲染哪些区域">骨架：{$layout.label}</span>
+            </span>
+        </div>
+    </div>
+    <div class="ibox-content">
+        <div class="bxs-tip">
+            右边是<strong>页面示意</strong>，只画当前骨架真正会渲染的区域；左边<strong>区块池</strong>是本站点还没放到本页的区块。
+            <br>拖进区域 = 放入本页（同一区块可被多个页面复用）；拖回池 = 只解除本页放置，<strong>区块本身不会删除</strong>。
+            <br><strong>Banner 区</strong>（2026-12-03）是主区之上的通栏横幅：频道/列表页会用它替代系统自动生成的标题条，普通页面渲染在主区之前。
+            <br><strong>三层继承</strong>（2026-12-03）：页头 / Banner / 页脚 在某页没放区块时，自动用「本页用途对应的默认页」→「站点默认页」（未设站点默认时用首页）。
+            把某一页的<strong>用途</strong>设为站点默认/频道列表默认/详情页默认（页面管理 → 修改 → 基本信息），就能一次配置全站或某类页面通用；
+            个别页面要不同就放自己的区块，或点区域里的「不继承上级」显式关闭。
+            <br>点区域标题右侧的「+ 布局」可以插入一个<strong>容器</strong>（栅格/分栏/页签…），再把区块拖进容器，就能做混排版式。
+            <br>保存后立即写 <code>cd_site_block_placement</code>，同区域内的 <code>sortid</code> 会规范成 <code>10 / 20 / 30 …</code>，前台刷新即生效。
+        </div>
+
+        {if condition="!empty($inherit)"}
+        <div class="bxs-tip" style="background:#f2f8ff;border-left-color:#4b8fd6;">
+            <i class="fa fa-sitemap"></i>
+            本页类型：<strong>{$inherit.type_label}</strong>
+            {if condition="!empty($inherit.type_default)"}
+            · 类型默认页：<strong>{$inherit.type_default.title}</strong>（{$inherit.type_default.role_label}）
+            {/if}
+            {if condition="!empty($inherit.site_default)"}
+            · 站点默认页：<strong>{$inherit.site_default.title}</strong>
+            {if condition="!empty($inherit.site_default.is_fallback_home)"}（未设站点默认，按首页兜底）{/if}
+            {/if}
+            {if condition="!empty($inherit.page_scope_label)"}
+            <br><i class="fa fa-bullhorn"></i> 本页用途是<strong>{$inherit.page_scope_label}</strong>：页头 / Banner / 页脚 没放区块的其它页面会继承本页，改动会影响多处。
+            {/if}
+        </div>
+        {/if}
+
+        {if condition="!empty($inherit.warnings)"}
+        <div class="bxs-warn">
+            <i class="fa fa-exclamation-triangle"></i> 继承设置提醒：
+            {volist name="inherit.warnings" id="iw"}
+            <div style="margin-top:4px;">· {$iw}</div>
+            {/volist}
+        </div>
+        {/if}
+
+        {if condition="!empty($layout.note)"}
+        <div class="bxs-warn"><i class="fa fa-info-circle"></i> {$layout.note}</div>
+        {/if}
+
+        {if condition="!empty($channel_hint)"}
+        <div class="bxs-warn">
+            <i class="fa fa-bullhorn"></i>
+            本页 slug 与内容频道同名：它的<strong>页头 / 页脚 / 侧栏 / Banner 区</strong>会复用到频道页
+            <code>{$channel_hint}</code>（频道页主区仍是内容列表）。给频道换横幅就放 <strong>Banner 区</strong>；
+            没放区块时频道页仍用系统自动生成的标题条。
+        </div>
+        {/if}
+
+        {if condition="!empty($hidden)"}
+        <div class="bxs-warn">
+            <i class="fa fa-eye-slash"></i>
+            当前骨架不渲染以下区域，这里只做提示（区块<strong>保留</strong>，换成会渲染该区域的骨架后自动回来）：
+            {volist name="hidden" id="h"}
+            <div style="margin-top:6px;">
+                <strong>{$h.label}</strong>（{$h.key}）：
+                {volist name="h.items" id="hi"}<span class="bxs-tag">{$hi.display_name}</span>{/volist}
+            </div>
+            {/volist}
+        </div>
+        {/if}
+
+        <div class="bxs-wrap">
+            <aside class="bxs-pool" data-role="pool">
+                <div class="bxs-pool__head">
+                    <h6 class="bxs-pool__title">区块池 · 未放入本页</h6>
+                    <p class="bxs-pool__hint">
+                        这些区块还没放到本页。拖到右侧任一区域或容器里即放入；
+                        把页面上的区块拖回这里 = 移出本页（区块本身保留，其它页面不受影响）。
+                    </p>
+                </div>
+                <ul class="bxs-list" data-role="pool" data-region="" data-parent="0"></ul>
+            </aside>
+
+            <section class="bxs-canvas">
+                <div class="bxs-page">
+                    <p class="bxs-page__label">页面示意 · {$layout.label}（自上而下即前台渲染顺序）</p>
+
+                    {if condition="!empty($zones.top)"}
+                    <div class="bxs-zone bxs-zone--header" data-zone="top">
+                        <div class="bxs-zone__head">
+                            <h6 class="bxs-zone__title">{$zones.top.label}</h6>
+                            <span class="bxs-zone__key">{$zones.top.key}</span>
+                            <p class="bxs-zone__hint">{$zones.top.hint}</p>
+                            <button type="button" class="btn btn-default bxs-zone__add" data-bxs-add-layout="{$zones.top.key}">+ 布局</button>
+                        </div>
+                        {if condition="!empty($zones.top.inherit)"}
+                        <div class="bxs-inherit" data-inherit-region="{$zones.top.key}" data-inherit-off="{$zones.top.inherit.off_int}">
+                            {if condition="$zones.top.inherit.self_has_items"}
+                            <span class="bxs-inherit__self">本区已设置 {$zones.top.inherit.self_count} 个区块，不继承上级（移出后可恢复继承）</span>
+                            {else}
+                            <span class="bxs-inherit__only-on">
+                                {if condition="!empty($zones.top.inherit.source_label)"}本区为空时继承：<strong>{$zones.top.inherit.source_label}</strong>{else}本区为空，且无上级默认可继承{/if}
+                            </span>
+                            <span class="bxs-inherit__only-off">已关闭上级继承：本区为空时<strong>不</strong>回退默认页</span>
+                            <button type="button" class="btn btn-default bxs-inherit__btn" data-bxs-inherit-toggle="{$zones.top.key}">
+                                <span class="bxs-inherit__only-on">不继承上级</span><span class="bxs-inherit__only-off">恢复继承</span>
+                            </button>
+                            {/if}
+                        </div>
+                        {/if}
+                        <ul class="bxs-list" data-region="{$zones.top.key}" data-parent="0"></ul>
+                    </div>
+                    {/if}
+
+                    {if condition="!empty($zones.banner)"}
+                    <div class="bxs-zone bxs-zone--banner" data-zone="banner">
+                        <div class="bxs-zone__head">
+                            <h6 class="bxs-zone__title">{$zones.banner.label}</h6>
+                            <span class="bxs-zone__key">{$zones.banner.key}</span>
+                            <p class="bxs-zone__hint">{$zones.banner.hint}</p>
+                            <button type="button" class="btn btn-default bxs-zone__add" data-bxs-add-layout="{$zones.banner.key}">+ 布局</button>
+                        </div>
+                        {if condition="!empty($zones.banner.inherit)"}
+                        <div class="bxs-inherit" data-inherit-region="{$zones.banner.key}" data-inherit-off="{$zones.banner.inherit.off_int}">
+                            {if condition="$zones.banner.inherit.self_has_items"}
+                            <span class="bxs-inherit__self">本区已设置 {$zones.banner.inherit.self_count} 个区块，不继承上级（移出后可恢复继承）</span>
+                            {else}
+                            <span class="bxs-inherit__only-on">
+                                {if condition="!empty($zones.banner.inherit.source_label)"}本区为空时继承：<strong>{$zones.banner.inherit.source_label}</strong>{else}本区为空，且无上级默认可继承{/if}
+                            </span>
+                            <span class="bxs-inherit__only-off">已关闭上级继承：本区为空时<strong>不</strong>回退默认页</span>
+                            <button type="button" class="btn btn-default bxs-inherit__btn" data-bxs-inherit-toggle="{$zones.banner.key}">
+                                <span class="bxs-inherit__only-on">不继承上级</span><span class="bxs-inherit__only-off">恢复继承</span>
+                            </button>
+                            {/if}
+                        </div>
+                        {/if}
+                        <ul class="bxs-list" data-region="{$zones.banner.key}" data-parent="0"></ul>
+                    </div>
+                    {/if}
+
+                    <div class="bxs-row">
+                        {if condition="!empty($zones.left)"}
+                        <div class="bxs-row__aside" data-zone="left">
+                            <div class="bxs-zone">
+                                <div class="bxs-zone__head">
+                                    <h6 class="bxs-zone__title">{$zones.left.label}</h6>
+                                    <span class="bxs-zone__key">{$zones.left.key}</span>
+                                    <button type="button" class="btn btn-default bxs-zone__add" data-bxs-add-layout="{$zones.left.key}">+ 布局</button>
+                                </div>
+                                <ul class="bxs-list" data-region="{$zones.left.key}" data-parent="0"></ul>
+                            </div>
+                        </div>
+                        {/if}
+
+                        {if condition="!empty($zones.center)"}
+                        <div class="bxs-row__center" data-zone="center">
+                            <div class="bxs-zone bxs-zone--main">
+                                <div class="bxs-zone__head">
+                                    <h6 class="bxs-zone__title">{$zones.center.label}</h6>
+                                    <span class="bxs-zone__key">{$zones.center.key}</span>
+                                    <p class="bxs-zone__hint">{$zones.center.hint}</p>
+                                    <button type="button" class="btn btn-default bxs-zone__add" data-bxs-add-layout="{$zones.center.key}">+ 布局</button>
+                                </div>
+                                <ul class="bxs-list" data-region="{$zones.center.key}" data-parent="0"></ul>
+                            </div>
+                        </div>
+                        {/if}
+
+                        {if condition="!empty($zones.right)"}
+                        <div class="bxs-row__aside" data-zone="right">
+                            <div class="bxs-zone">
+                                <div class="bxs-zone__head">
+                                    <h6 class="bxs-zone__title">{$zones.right.label}</h6>
+                                    <span class="bxs-zone__key">{$zones.right.key}</span>
+                                    <button type="button" class="btn btn-default bxs-zone__add" data-bxs-add-layout="{$zones.right.key}">+ 布局</button>
+                                </div>
+                                <ul class="bxs-list" data-region="{$zones.right.key}" data-parent="0"></ul>
+                            </div>
+                        </div>
+                        {/if}
+                    </div>
+
+                    {if condition="!empty($zones.bottom)"}
+                    <div class="bxs-zone bxs-zone--footer" data-zone="bottom">
+                        <div class="bxs-zone__head">
+                            <h6 class="bxs-zone__title">{$zones.bottom.label}</h6>
+                            <span class="bxs-zone__key">{$zones.bottom.key}</span>
+                            <p class="bxs-zone__hint">{$zones.bottom.hint}</p>
+                            <button type="button" class="btn btn-default bxs-zone__add" data-bxs-add-layout="{$zones.bottom.key}">+ 布局</button>
+                        </div>
+                        {if condition="!empty($zones.bottom.inherit)"}
+                        <div class="bxs-inherit" data-inherit-region="{$zones.bottom.key}" data-inherit-off="{$zones.bottom.inherit.off_int}">
+                            {if condition="$zones.bottom.inherit.self_has_items"}
+                            <span class="bxs-inherit__self">本区已设置 {$zones.bottom.inherit.self_count} 个区块，不继承上级（移出后可恢复继承）</span>
+                            {else}
+                            <span class="bxs-inherit__only-on">
+                                {if condition="!empty($zones.bottom.inherit.source_label)"}本区为空时继承：<strong>{$zones.bottom.inherit.source_label}</strong>{else}本区为空，且无上级默认可继承{/if}
+                            </span>
+                            <span class="bxs-inherit__only-off">已关闭上级继承：本区为空时<strong>不</strong>回退默认页</span>
+                            <button type="button" class="btn btn-default bxs-inherit__btn" data-bxs-inherit-toggle="{$zones.bottom.key}">
+                                <span class="bxs-inherit__only-on">不继承上级</span><span class="bxs-inherit__only-off">恢复继承</span>
+                            </button>
+                            {/if}
+                        </div>
+                        {/if}
+                        <ul class="bxs-list" data-region="{$zones.bottom.key}" data-parent="0"></ul>
+                    </div>
+                    {/if}
+                </div>
+            </section>
+        </div>
+
+        <div class="bxs-bar">
+            <span class="bxs-bar__state" id="bxsState">拖动后记得点「保存编排」</span>
+            <button type="button" class="btn btn-default" id="bxsReset">
+                <i class="fa fa-undo"></i>&nbsp;重置
+            </button>
+            <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                <i class="fa fa-times"></i>&nbsp;取消
+            </button>
+            <button type="button" class="btn btn-primary" id="bxsSave">
+                <i class="fa fa-check"></i>&nbsp;保存编排
+            </button>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script src="__PUBLIC__/admin/js/gtsys-block-sort.js?v=20261203"></script>
+<script>
+    $(function () {
+        gtsys.blockSort && gtsys.blockSort.init(document.getElementById('blockSortRoot'));
+    });
+</script>
+{/block}

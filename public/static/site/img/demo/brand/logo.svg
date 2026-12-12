@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 48" role="img" aria-label="广推科技">
+  <defs>
+    <linearGradient id="gtBrand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f5cff"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <!-- 字母镂空：深色页脚反白后，字母透出底色，不会变成"白块"+“白字” -->
+    <mask id="gtMask">
+      <rect x="0" y="4" width="40" height="40" rx="12" fill="#ffffff"/>
+      <text x="20" y="31" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#000000" letter-spacing=".5">GT</text>
+    </mask>
+  </defs>
+  <rect x="0" y="4" width="40" height="40" rx="12" fill="url(#gtBrand)" mask="url(#gtMask)"/>
+  <text x="52" y="33" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#0f172a" letter-spacing=".5">广推科技</text>
+</svg>

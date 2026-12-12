@@ -1,0 +1,12 @@
+<div class="site-marquee" aria-hidden="true">
+    <div class="site-marquee__track">
+        {for start="1" end="3"}
+        <span class="site-marquee__group">
+            {volist name="props.items" id="item"}
+            <span class="site-marquee__item">{$item['text']|default=''}</span>
+            <span class="site-marquee__dot">·</span>
+            {/volist}
+        </span>
+        {/for}
+    </div>
+</div>

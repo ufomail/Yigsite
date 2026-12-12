@@ -1,0 +1,797 @@
+{extend name='common/_container'}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <!-- ======= 列表工具条 ======= -->
+        <div class="row" id="prtTplToolbar" style="margin-bottom:10px">
+            <div class="col-sm-3">
+                <button type="button" class="btn btn-primary" id="prtTplAdd"><i class="fa fa-plus"></i> 新建模板</button>
+                <button type="button" class="btn btn-default" id="prtTplReload"><i class="fa fa-refresh"></i> 刷新</button>
+                <button type="button" class="btn btn-default" id="prtTplTrash"><i class="fa fa-trash-o"></i> 回收站</button>
+            </div>
+            <div class="col-sm-9 text-right">
+                <span class="help-block" style="display:inline">
+                    <i class="fa fa-info-circle"></i> 模板为菜单级：留空内容 = 默认打印（按导出列渲染表格）；
+                    打印按钮下拉里可直接选用本页模板
+                </span>
+            </div>
+        </div>
+
+        <!-- ======= 列表筛选：只影响显示，不改数据 ======= -->
+        <div class="row" id="prtTplFilterRow" style="margin-bottom:8px">
+            <div class="col-sm-12">
+                <input type="search" id="prtTplSearch" class="form-control input-sm"
+                       style="width:180px;display:inline-block;vertical-align:middle"
+                       placeholder="搜索模板名">
+                <select id="prtTplStatusFilter" class="form-control input-sm"
+                        style="width:120px;display:inline-block;vertical-align:middle;margin-left:6px">
+                    <option value="">全部状态</option>
+                    <option value="1">仅启用</option>
+                    <option value="0">仅停用</option>
+                </select>
+                <span id="prtTplCount" class="text-muted" style="margin-left:8px"></span>
+            </div>
+        </div>
+
+        <!-- ======= 模板列表 ======= -->
+        <table class="table table-bordered table-hover" id="prtTplTable">
+            <thead>
+            <tr>
+                <th>模板名</th>
+                <th style="width:80px">纸张</th>
+                <th style="width:70px">方向</th>
+                <th style="width:120px">内容</th>
+                <th style="width:170px">绑定动作</th>
+                <th style="width:70px">状态</th>
+                <th style="width:190px">操作</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <!-- ======= 回收站（软删模板；可恢复） ======= -->
+        <div id="prtTplTrashWrap" style="display:none">
+            <p class="help-block" style="margin:0 0 8px">
+                <i class="fa fa-info-circle"></i> 这里只列未恢复的模板；同名模板已存在时，恢复会失败（需先改名或删除）。
+            </p>
+            <table class="table table-bordered" id="prtTplTrashTable">
+                <thead>
+                <tr>
+                    <th>模板名</th>
+                    <th style="width:90px">纸张</th>
+                    <th style="width:170px">删除时间</th>
+                    <th style="width:110px">操作</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- ======= 新建/编辑（左编辑 + 右预览） ======= -->
+        <div id="prtTplForm" style="display:none">
+            <div class="row">
+                <!-- 左：编辑区 -->
+                <div class="col-sm-7">
+                    <div class="form-horizontal">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">模板名：</label>
+                            <div class="col-sm-6">
+                                <input type="text" id="prtTplName" class="form-control" maxlength="100"
+                                       placeholder="如：客户对账单（同名模板会被拒绝，动作绑定按名字解析）">
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="checkbox-inline" style="padding-top:7px">
+                                    <input type="checkbox" id="prtTplStatus" checked> 启用（出现在打印下拉中）
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">纸张 / 方向：</label>
+                            <div class="col-sm-3">
+                                <select id="prtTplPaper" class="form-control">
+                                    <option value="">跟随浏览器默认</option>
+                                    <option value="A4">A4</option>
+                                    <option value="A5">A5</option>
+                                    <option value="A3">A3</option>
+                                    <option value="B5">B5</option>
+                                    <option value="Letter">Letter</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select id="prtTplOrientation" class="form-control">
+                                    <option value="">跟随浏览器默认</option>
+                                    <option value="portrait">纵向</option>
+                                    <option value="landscape">横向</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4">
+                                <input type="text" id="prtTplRemark" class="form-control" maxlength="500" placeholder="备注（可选）">
+                            </div>
+                        </div>
+
+                        <!-- 编辑工具条：插字段 / 插内置变量 / 套骨架 -->
+                        <div class="form-group" style="margin-bottom:6px">
+                            <label class="col-sm-2 control-label">插入：</label>
+                            <div class="col-sm-10">
+                                <select id="prtTplTokenPick" class="form-control input-sm" style="width:200px;display:inline-block;vertical-align:middle">
+                                    <option value="">字段占位符…</option>
+                                </select>
+                                <select id="prtTplBuiltinPick" class="form-control input-sm" style="width:170px;display:inline-block;vertical-align:middle">
+                                    <option value="">内置变量…</option>
+                                    <option value="{{__index__}}">行序号 {{__index__}}</option>
+                                    <option value="{{__total__}}">总行数 {{__total__}}</option>
+                                    <option value="{{__date__}}">打印时间 {{__date__}}</option>
+                                    <option value="{{__table__}}">默认表格 {{__table__}}</option>
+                                </select>
+                                <select id="prtTplSketchPick" class="form-control input-sm" style="width:170px;display:inline-block;vertical-align:middle">
+                                    <option value="">模板骨架…</option>
+                                    <option value="list">整表清单（A4）</option>
+                                    <option value="bill">单行单据（A4）</option>
+                                    <option value="label">标签（70×40mm）</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-12">
+                                <textarea id="prtTplContent" class="form-control" rows="18"
+                                          style="font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.5"
+                                          placeholder="留空 = 使用默认打印样式（按导出列渲染表格）。&#10;&#10;可用 {{字段标识}} 取字段值；写 {{__table__}} 按整表一次打印，不写则逐行套模板、行间自动分页。"></textarea>
+                                <div id="prtTplWarn" class="text-danger" style="margin-top:4px;display:none"></div>
+                                <span class="help-block" style="margin:4px 0 0">
+                                    HTML 模板：<code>{{字段标识}}</code> 取该行字段值；<code>{{__index__}}</code> 序号、
+                                    <code>{{__total__}}</code> 总行数、<code>{{__date__}}</code> 打印时间；
+                                    写 <code>{{__table__}}</code> = 整表一次（自动跨页），否则逐行套模板、行间自动分页（标签/单据）。
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 字段面板：点一下插入到光标处 -->
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">可用字段：</label>
+                            <div class="col-sm-10">
+                                <input type="search" id="prtFieldSearch" class="form-control input-sm"
+                                       style="max-width:220px;margin-bottom:6px"
+                                       placeholder="搜索字段（名称 / 标识）">
+                                <div id="prtTplFields" class="prt-fields">加载中…</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-2 col-sm-10">
+                                <button type="button" class="btn btn-primary" id="prtTplSave"><i class="fa fa-check"></i> 保存模板</button>
+                                <button type="button" class="btn btn-success" id="prtTplSavePreview"><i class="fa fa-eye"></i> 保存并预览</button>
+                                <button type="button" class="btn btn-default" id="prtTplCancel"><i class="fa fa-arrow-left"></i> 返回列表</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右：实时预览 -->
+                <div class="col-sm-5">
+                    <div style="border:1px solid #e2e8f0;border-radius:4px;background:#f8fafc">
+                        <div style="padding:6px 10px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:12px">
+                            <b>版式预览</b>
+                            <span id="prtPrevMeta" style="margin-left:8px;color:#94a3b8"></span>
+                            <span style="margin-left:10px;color:#64748b">缩放
+                                <select id="prtPrevZoom" style="height:22px;padding:0 2px;vertical-align:middle">
+                                    <option value="0.5">50%</option>
+                                    <option value="0.75" selected>75%</option>
+                                    <option value="1">100%</option>
+                                </select>
+                            </span>
+                            <button type="button" class="btn btn-xs btn-default pull-right" id="prtPrevRefresh">
+                                <i class="fa fa-refresh"></i> 刷新
+                            </button>
+                        </div>
+                        <iframe id="prtTplPreview" sandbox="" title="模板版式预览"
+                                style="width:100%;height:620px;border:0;background:#fff;display:block"></iframe>
+                    </div>
+                    <div class="help-block" style="margin-top:6px">
+                        预览优先用本菜单的<b>真实首条数据</b>；表内无记录时按字段造样例（页面顶部会标注）。
+                        纸张/方向、逐行分页与正式打印完全同源。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<style>
+    /* 字段面板：按钮密度高，限制高度内部滚动，避免把整个表单撑长 */
+    .prt-fields { max-height: 168px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 4px;
+                  padding: 6px; background: #fbfdff; }
+    .prt-fields .prt-group-title { color: #94a3b8; font-size: 11px; margin: 2px 0 4px; }
+    .prt-fields .prt-token { display: inline-block; margin: 0 4px 4px 0; padding: 1px 6px;
+                             border: 1px solid #cbd5e1; border-radius: 3px; background: #fff;
+                             color: #1e6fd9; font-family: Consolas, Monaco, monospace; font-size: 12px;
+                             cursor: pointer; }
+    .prt-fields .prt-token:hover { background: #e8f2ff; border-color: #1e9fff; }
+    .prt-fields .prt-token small { color: #94a3b8; font-family: inherit; margin-left: 3px; }
+    .prt-fields .prt-token.is-off { border-style: dashed; color: #64748b; }
+    .prt-fields .prt-sys-fields { margin-top: 6px; border-top: 1px dashed #e2e8f0; padding-top: 4px; }
+    .prt-fields .prt-sys-fields > summary { cursor: pointer; color: #94a3b8; font-size: 11px; margin-bottom: 4px; }
+</style>
+<script>
+/* 打印模板管理页（菜单级；入口 Printout::manage?src_menu_id=…，assign 为 printMenuId）
+ * 依赖 base\PrintService + 各应用 controller\Printout 公共 API
+ *   （templates / fields?scope=all / preview / save / duplicate / delete）。
+ *
+ * 2026-11-22 打印功能优化（本页）：
+ *   ① 修复：菜单与模板主键均为 ULID —— 原代码 parseInt + `menu_id` 参数 ⇒ 管理页恒报"缺少菜单参数"、
+ *      多模板互相认错。现统一 **字符串** + **src_menu_id**。
+ *   ② 新增：右侧实时版式预览（preview 接口，真实数据/样例数据自动标注）；
+ *   ③ 新增：字段与内置变量点击插入光标、模板骨架一键套用、复制模板、未定义占位符提示。
+ * 注意：打印动作本身由生成器按菜单产出（type25），本页只管理"打印模板"这一菜单级资产。
+ */
+var MENU_ID = (function () {
+    // 主键原生类型透传：菜单主键可为 ULID（26 位字符串），URL 里取出即可，勿 parseInt
+    // 2026-11-24：模板总表行内「可视化编辑」用 `menu=` 传目标菜单（生成器会给跳转地址补
+    // 自己的 `src_menu_id=<模板总表菜单>`，同名会把目标指错），故 menu 优先。
+    var q = window.location.search || '';
+    var m = q.match(/[?&]menu=([^&]+)/);
+    if (m) { return decodeURIComponent(m[1]); }
+    m = q.match(/[?&]src_menu_id=([^&]+)/);
+    if (m) { return decodeURIComponent(m[1]); }
+    return String('{$printMenuId|default=0}');
+})();
+if (MENU_ID === '0') { MENU_ID = ''; }
+
+var __prtFields = [];      // 字段池（scope=all）
+/* 系统字段：模板作者一般用不到，字段池里默认折叠 */
+var __PRT_SYS_FIELDS = { id: 1, create_time: 1, update_time: 1, delete_time: 1, f_keyword: 1 };
+var __prtPreviewSeq = 0;   // 预览请求序号（丢弃过期响应）
+var __prtPreviewTimer = null;
+var __prtDirty = false;
+
+function prtErr(msg) { Feng.error(msg || '操作失败'); }
+function prtMsg(msg) { layer.msg(msg, { icon: 0, time: 2600 }); }
+function prtEsc(s) { return $('<span>').text(s === null || s === undefined ? '' : s).html(); }
+function prtSameId(a, b) { return String(a) === String(b); }
+
+/* ================= 列表 ================= */
+var __prtTplList = [];
+/* 本菜单的打印动作（绑定用） */
+var __prtActions = [];
+/* 当前是否在「回收站」页签 */
+var __prtTrash = false;
+
+function loadTemplates() {
+    if (!MENU_ID) { prtErr('缺少菜单参数'); return; }
+    $.getJSON(Feng.ctxPath + '/Printout/templates?src_menu_id=' + encodeURIComponent(MENU_ID), function (res) {
+        if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+        __prtTplList = res.data || [];
+        __prtActions = res.actions || [];
+        renderTplRows();
+    });
+}
+
+/** 按名称 / 状态过滤后渲染（纯前端，不重新请求） */
+function renderTplRows() {
+    var kw = ($('#prtTplSearch').val() || '').trim().toLowerCase();
+    var st = $('#prtTplStatusFilter').val();
+    var list = [], i, t;
+    for (i = 0; i < __prtTplList.length; i++) {
+        t = __prtTplList[i];
+        if (kw && String(t.name || '').toLowerCase().indexOf(kw) < 0) { continue; }
+        if (st !== '' && String(parseInt(t.status, 10) ? 1 : 0) !== String(st)) { continue; }
+        list.push(t);
+    }
+    var rows = [];
+    if (!__prtTplList.length) {
+        rows.push('<tr><td colspan="7" class="text-center text-muted">'
+            + '暂无模板：打印按钮将走「默认打印」（按导出列渲染表格）。点左上「新建模板」开始配置。</td></tr>');
+    } else if (!list.length) {
+        rows.push('<tr><td colspan="7" class="text-center text-muted">'
+            + '没有匹配的模板，换个关键词或把状态筛清空。</td></tr>');
+    }
+    for (i = 0; i < list.length; i++) {
+        t = list[i];
+        var contentDesc = t.content_len > 0
+            ? (t.content_len + ' 字符')
+            : '<span class="text-muted">空（默认样式）</span>';
+        // 绑定动作：动作 config 里按模板名绑定（谁在用），无绑定时给破折号
+        var bound = (t.bound && t.bound.length)
+            ? t.bound.map(function (n) {
+                return '<span class="label label-info" style="margin:0 3px 2px 0;display:inline-block">' + prtEsc(n) + '</span>';
+            }).join('')
+            : '<span class="text-muted">—</span>';
+        // 绑定入口：管理页直接改动作 config，不必再进动作管理翻 JSON（独占一行，窄列不折行）
+        bound += '<div style="margin-top:2px"><a href="javascript:;" class="prt-tpl-bind" data-id="' + prtEsc(t.id) + '">'
+            + ((t.bound && t.bound.length) ? '改绑定' : '绑定') + '</a></div>';
+        rows.push('<tr>'
+            + '<td>' + prtEsc(t.name) + '</td>'
+            + '<td>' + prtEsc(t.paper || '默认') + '</td>'
+            + '<td>' + (t.orientation === 'landscape' ? '横向' : (t.orientation === 'portrait' ? '纵向' : '默认')) + '</td>'
+            + '<td>' + contentDesc + '</td>'
+            + '<td>' + bound + '</td>'
+            + '<td>' + (parseInt(t.status, 10) ? '<span class="label label-success">启用</span>' : '<span class="label label-default">停用</span>') + '</td>'
+            + '<td>'
+            +   '<button type="button" class="btn btn-xs btn-info prt-tpl-edit" data-id="' + prtEsc(t.id) + '">编辑</button> '
+            +   '<button type="button" class="btn btn-xs btn-default prt-tpl-dup" data-id="' + prtEsc(t.id) + '">复制</button> '
+            +   '<button type="button" class="btn btn-xs btn-danger prt-tpl-del" data-id="' + prtEsc(t.id) + '">删除</button>'
+            + '</td>'
+            + '</tr>');
+    }
+    $('#prtTplTable tbody').html(rows.join(''));
+    $('#prtTplCount').text('共 ' + __prtTplList.length + ' 个模板'
+        + (list.length !== __prtTplList.length ? '，当前显示 ' + list.length + ' 个' : ''));
+}
+
+/* ================= 回收站 ================= */
+function showTrash(on) {
+    __prtTrash = on;
+    $('#prtTplTable, #prtTplFilterRow').toggle(!on);
+    $('#prtTplTrashWrap').toggle(on);
+    $('#prtTplTrash').toggleClass('btn-primary', on).toggleClass('btn-default', !on);
+    if (on) { loadTrash(); } else { loadTemplates(); }
+}
+
+function loadTrash() {
+    if (!MENU_ID) { prtErr('缺少菜单参数'); return; }
+    $.getJSON(Feng.ctxPath + '/Printout/templates?scope=trash&src_menu_id=' + encodeURIComponent(MENU_ID), function (res) {
+        if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+        var list = res.data || [], rows = [], i;
+        if (!list.length) {
+            rows.push('<tr><td colspan="4" class="text-center text-muted">回收站为空：删除模板后会出现在这里，可恢复。</td></tr>');
+        }
+        for (i = 0; i < list.length; i++) {
+            var t = list[i];
+            rows.push('<tr>'
+                + '<td>' + prtEsc(t.name) + '</td>'
+                + '<td>' + prtEsc(t.paper || '默认') + '</td>'
+                + '<td>' + prtEsc(t.deleted_at || '—') + '</td>'
+                + '<td><button type="button" class="btn btn-xs btn-success prt-tpl-restore" data-id="' + prtEsc(t.id) + '">恢复</button> '
+                + '<button type="button" class="btn btn-xs btn-danger prt-tpl-purge" data-id="' + prtEsc(t.id) + '">彻底删除</button></td>'
+                + '</tr>');
+        }
+        $('#prtTplTrashTable tbody').html(rows.join(''));
+    });
+}
+
+/* ================= 字段池 ================= */
+function loadFields() {
+    if (!MENU_ID) { return; }
+    $.getJSON(Feng.ctxPath + '/Printout/fields?scope=all&src_menu_id=' + encodeURIComponent(MENU_ID), function (res) {
+        if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+        __prtFields = res.data || [];
+        renderFields();
+        renderTokenPick();
+    });
+}
+
+/** 是否在默认打印列：以接口 in_default 为准（旧接口缺该键时回退 export_show 推断） */
+function prtInDefault(f) {
+    if (typeof f.in_default !== 'undefined') { return f.in_default === 1; }
+    return f.export_show === 1 || f.export_show === -1;
+}
+
+function renderFields() {
+    if (!__prtFields.length) {
+        $('#prtTplFields').html('<span class="text-muted">（该菜单未登记业务字段，默认打印将回退主键列）</span>');
+        return;
+    }
+    var kw = ($('#prtFieldSearch').val() || '').trim().toLowerCase();
+    var main = [], other = [], sys = [];
+    for (var i = 0; i < __prtFields.length; i++) {
+        var f = __prtFields[i];
+        // 搜索：字段标识与中文名任一命中即保留
+        if (kw && (String(f.field) + ' ' + String(f.name)).toLowerCase().indexOf(kw) < 0) { continue; }
+        // 系统字段（主键/时间戳/软删/关键字）默认折叠：模板作者一般用不到，但保留可点
+        if (__PRT_SYS_FIELDS[f.field]) { sys.push(f); }
+        else if (prtInDefault(f)) { main.push(f); }
+        else { other.push(f); }
+    }
+    var html = [];
+    if (main.length) {
+        html.push('<div class="prt-group-title">默认打印列（导出显示）</div>');
+        html = html.concat(main.map(function (f) { return tokenBtn(f, false); }));
+    }
+    if (other.length) {
+        html.push('<div class="prt-group-title" style="margin-top:6px">其他字段（模板可直接用，不进默认打印列）</div>');
+        html = html.concat(other.map(function (f) { return tokenBtn(f, true); }));
+    }
+    if (sys.length) {
+        html.push('<details class="prt-sys-fields"><summary>系统字段（' + sys.length + ' 个，点击展开）</summary>');
+        html = html.concat(sys.map(function (f) { return tokenBtn(f, true); }));
+        html.push('</details>');
+    }
+    if (!main.length && !other.length && !sys.length) {
+        html.push('<span class="text-muted">没有匹配的字段，换个关键词试试。</span>');
+    }
+    $('#prtTplFields').html(html.join(''));
+}
+
+function tokenBtn(f, off) {
+    return '<a href="javascript:;" class="prt-token' + (off ? ' is-off' : '') + '" data-token="{{' + prtEsc(f.field) + '}}">'
+        + prtEsc(f.field) + '<small>' + prtEsc(f.name) + '</small></a>';
+}
+
+function renderTokenPick() {
+    var main = [], other = [];
+    for (var i = 0; i < __prtFields.length; i++) {
+        var f = __prtFields[i];
+        if (prtInDefault(f)) { main.push(f); } else { other.push(f); }
+    }
+    var html = ['<option value="">字段占位符…</option>'];
+    if (main.length) {
+        html.push('<optgroup label="默认打印列">');
+        for (var a = 0; a < main.length; a++) {
+            html.push('<option value="{{' + prtEsc(main[a].field) + '}}">' + prtEsc(main[a].name) + '（' + prtEsc(main[a].field) + '）</option>');
+        }
+        html.push('</optgroup>');
+    }
+    if (other.length) {
+        html.push('<optgroup label="其他字段">');
+        for (var b = 0; b < other.length; b++) {
+            html.push('<option value="{{' + prtEsc(other[b].field) + '}}">' + prtEsc(other[b].name) + '（' + prtEsc(other[b].field) + '）</option>');
+        }
+        html.push('</optgroup>');
+    }
+    $('#prtTplTokenPick').html(html.join(''));
+}
+
+/* ================= 编辑器操作 ================= */
+function prtInsert(text) {
+    var ta = document.getElementById('prtTplContent');
+    if (!ta) { return; }
+    var s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+    ta.value = v.slice(0, s) + text + v.slice(e);
+    var pos = s + text.length;
+    ta.focus();
+    if (ta.setSelectionRange) { ta.setSelectionRange(pos, pos); }
+    prtMarkDirty();
+    prtPreviewSoon();
+}
+
+function prtMarkDirty() { __prtDirty = true; }
+
+/** 模板骨架：降低"从空白开始"的门槛；按字段池前几个字段自动填占位符 */
+function prtSketch(kind) {
+    var fs = [];
+    for (var i = 0; i < __prtFields.length && fs.length < 6; i++) {
+        if (prtInDefault(__prtFields[i])) {
+            fs.push('{{' + __prtFields[i].field + '}}');
+        }
+    }
+    if (!fs.length) { fs = ['{{字段名}}']; }
+    if (kind === 'list') {
+        return '<h2 style="text-align:center;margin:0 0 6px">打印清单</h2>\n'
+            + '<p style="text-align:right;margin:0 0 8px">打印时间：{{__date__}}　共 {{__total__}} 条</p>\n'
+            + '{{__table__}}\n';
+    }
+    if (kind === 'bill') {
+        var rows = '';
+        for (var j = 0; j < fs.length; j++) {
+            rows += '  <tr><td style="width:30%">字段' + (j + 1) + '</td><td>' + fs[j] + '</td></tr>\n';
+        }
+        return '<div style="border:1px solid #333;padding:10mm">\n'
+            + '  <h2 style="text-align:center;margin:0 0 8px">单据</h2>\n'
+            + '  <p style="text-align:right;margin:0 0 8px">编号：{{id}}　日期：{{__date__}}</p>\n'
+            + '  <table style="width:100%;border-collapse:collapse">\n' + rows + '  </table>\n'
+            + '  <p style="margin-top:12mm">经办人：__________　　审核：__________</p>\n'
+            + '</div>\n';
+    }
+    // label：70×40mm 标签（配合 LODOP 或浏览器打印需在纸张设置里选自定义纸）
+    return '<div style="width:70mm;height:40mm;box-sizing:border-box;border:1px solid #000;padding:2mm">\n'
+        + '  <div style="font-size:13px;font-weight:700">' + fs[0] + '</div>\n'
+        + '  <div style="font-size:11px;margin-top:1mm">' + (fs[1] || '') + '</div>\n'
+        + '  <div style="font-size:11px">' + (fs[2] || '') + '</div>\n'
+        + '  <div style="font-size:10px;margin-top:2mm">{{__date__}}</div>\n'
+        + '</div>\n';
+}
+
+/* 未定义占位符：只提示不阻断（可能是模板作者自定义的文本，但更可能是拼错字段名） */
+function prtUnknownTokens() {
+    var known = {}, out = {}, i;
+    for (i = 0; i < __prtFields.length; i++) { known[__prtFields[i].field] = 1; }
+    var builtin = { __index__: 1, __total__: 1, __date__: 1, __table__: 1 };
+    var re = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*|__[a-z]+__)\s*\}\}/g;
+    var src = $('#prtTplContent').val() || '', m;
+    while ((m = re.exec(src)) !== null) {
+        if (!known[m[1]] && !builtin[m[1]]) { out[m[1]] = 1; }
+    }
+    return Object.keys(out);
+}
+
+function prtUpdateWarn() {
+    var bad = prtUnknownTokens();
+    if (!bad.length) { $('#prtTplWarn').hide().text(''); return; }
+    $('#prtTplWarn').show().html('<i class="fa fa-exclamation-triangle"></i> 以下占位符在字段池里找不到（检查是否拼错）：'
+        + bad.map(function (k) { return '<code>{{' + prtEsc(k) + '}}</code>'; }).join(' '));
+}
+
+/* ================= 预览 ================= */
+function prtPreviewSoon() {
+    prtUpdateWarn();
+    if (__prtPreviewTimer) { clearTimeout(__prtPreviewTimer); }
+    __prtPreviewTimer = setTimeout(prtPreview, 600);
+}
+
+function prtPreview() {
+    if (!MENU_ID) { return; }
+    if ($('#prtTplForm').is(':hidden')) { return; }
+    var seq = ++__prtPreviewSeq;
+    $('#prtPrevMeta').text('渲染中…');
+    $.post(Feng.ctxPath + '/Printout/preview', {
+        menu_id: MENU_ID,
+        content: $('#prtTplContent').val(),
+        paper: $('#prtTplPaper').val(),
+        orientation: $('#prtTplOrientation').val(),
+        zoom: $('#prtPrevZoom').val() || 0.75
+    }, function (res) {
+        if (seq !== __prtPreviewSeq) { return; }   // 丢弃过期响应（连续输入时）
+        if (!res || res.status !== '00') {
+            $('#prtPrevMeta').text('预览失败').css('color', '#c0392b');
+            return;
+        }
+        var d = res.data || {};
+        var frame = document.getElementById('prtTplPreview');
+        if (frame) { frame.srcdoc = d.html || '<p style="color:#c0392b;padding:16px">预览为空</p>'; }
+        var srcText = d.source === 'data' ? '真实数据' : (d.source === 'sample' ? '样例数据（表内暂无记录）' : '无可用字段');
+        $('#prtPrevMeta').text(srcText + ' · ' + (d.rows || 0) + ' 行').css('color', d.source === 'sample' ? '#b45309' : '#64748b');
+    }, 'json').fail(function () {
+        if (seq !== __prtPreviewSeq) { return; }
+        $('#prtPrevMeta').text('预览失败').css('color', '#c0392b');
+    });
+}
+
+/* ================= 表单切换 ================= */
+function showForm(show) {
+    $('#prtTplToolbar, #prtTplFilterRow, #prtTplTable').toggle(!show);
+    $('#prtTplTrashWrap').toggle(false);
+    $('#prtTplForm').toggle(show);
+    if (show) {
+        window.setTimeout(function () { prtPreview(); }, 80);
+    }
+}
+
+function prtSetId(id) { $('#prtTplForm').attr('data-id', id ? String(id) : ''); }
+function prtGetId() { return $('#prtTplForm').attr('data-id') || ''; }
+
+function openAdd() {
+    $('#prtTplName').val('');
+    $('#prtTplPaper').val('');
+    $('#prtTplOrientation').val('');
+    $('#prtTplRemark').val('');
+    $('#prtTplContent').val('');
+    $('#prtTplStatus').prop('checked', true);
+    prtSetId('');
+    __prtDirty = false;
+    prtUpdateWarn();
+    loadFields();
+    showForm(true);
+}
+
+function openEdit(id) {
+    $.getJSON(Feng.ctxPath + '/Printout/templates?src_menu_id=' + encodeURIComponent(MENU_ID), function (res) {
+        if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+        var list = res.data || [], t = null;
+        for (var i = 0; i < list.length; i++) {
+            // 字符串比对：ULID 用 parseInt 会截成数字前缀，多个模板互相认错
+            if (prtSameId(list[i].id, id)) { t = list[i]; break; }
+        }
+        if (!t) { prtErr('模板不存在（可能已被删除）'); return; }
+        $('#prtTplName').val(t.name || '');
+        $('#prtTplPaper').val(t.paper || '');
+        $('#prtTplOrientation').val(t.orientation || '');
+        $('#prtTplRemark').val(t.remark || '');
+        $('#prtTplContent').val(t.content || '');
+        $('#prtTplStatus').prop('checked', parseInt(t.status, 10) !== 0);
+        prtSetId(t.id);
+        __prtDirty = false;
+        prtUpdateWarn();
+        loadFields();
+        showForm(true);
+    });
+}
+
+/* ================= 保存 ================= */
+function prtPayload() {
+    return {
+        menu_id: MENU_ID,
+        id: prtGetId() || '0',
+        name: $.trim($('#prtTplName').val()),
+        paper: $('#prtTplPaper').val(),
+        orientation: $('#prtTplOrientation').val(),
+        content: $('#prtTplContent').val(),
+        remark: $('#prtTplRemark').val(),
+        status: $('#prtTplStatus').is(':checked') ? 1 : 0
+    };
+}
+
+/**
+ * @param {boolean} keepOpen 保存后留在编辑器（"保存并预览"）
+ * @param {boolean} skipWarn 已确认过未知占位符，不再二次询问
+ */
+function prtSave(keepOpen, skipWarn) {
+    if (!MENU_ID) { prtErr('缺少菜单参数'); return; }
+    var data = prtPayload();
+    if (!data.name) { Feng.info('请填写模板名'); return; }
+    var bad = prtUnknownTokens();
+    if (bad.length && !skipWarn) {
+        layer.confirm('模板里有未定义的占位符：{{' + bad.join('}}、{{') + '}}。<br>仍要保存吗？',
+            { icon: 3, title: '占位符检查' }, function (idx) {
+                layer.close(idx);
+                prtSave(keepOpen, true);
+            });
+        return;
+    }
+    var $btn = keepOpen ? $('#prtTplSavePreview') : $('#prtTplSave');
+    $btn.prop('disabled', true);
+    $.post(Feng.ctxPath + '/Printout/save', data, function (res) {
+        if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+        Feng.success('保存成功');
+        if (res.data && res.data.id) { prtSetId(res.data.id); }
+        __prtDirty = false;
+        loadTemplates();
+        if (keepOpen) { prtPreview(); } else { showForm(false); }
+    }, 'json').fail(function () { prtErr('保存请求失败'); }).always(function () {
+        $btn.prop('disabled', false);
+    });
+}
+
+/* ================= 事件绑定 ================= */
+$('#prtTplAdd').on('click', function () { openAdd(); });
+$('#prtTplReload').on('click', function () { loadTemplates(); });
+/* 回收站页签：在列表与软删模板之间切换 */
+$('#prtTplTrash').on('click', function () { showTrash(!__prtTrash); });
+$('#prtTplTrashTable').on('click', '.prt-tpl-restore', function () {
+    var id = String($(this).attr('data-id'));
+    layer.confirm('恢复该模板？恢复后重新出现在打印下拉里。', { icon: 3 }, function (idx) {
+        layer.close(idx);
+        $.post(Feng.ctxPath + '/Printout/restore', { menu_id: MENU_ID, id: id }, function (res) {
+            if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+            Feng.success(res.msg || '已恢复');
+            loadTrash();
+        }, 'json').fail(function () { prtErr('恢复请求失败'); });
+    });
+});
+/* 彻底删除：物理删除，不可恢复（只对回收站里的模板生效） */
+$('#prtTplTrashTable').on('click', '.prt-tpl-purge', function () {
+    var id = String($(this).attr('data-id'));
+    layer.confirm('彻底删除后不可恢复，确定删除该模板？', { icon: 3, title: '彻底删除' }, function (idx) {
+        layer.close(idx);
+        $.post(Feng.ctxPath + '/Printout/purge', { menu_id: MENU_ID, id: id }, function (res) {
+            if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+            Feng.success(res.msg || '已彻底删除');
+            loadTrash();
+        }, 'json').fail(function () { prtErr('彻底删除请求失败'); });
+    });
+});
+/* 列表筛选：纯前端过滤，输入即时生效 */
+$('#prtTplSearch').on('input', renderTplRows);
+$('#prtTplStatusFilter').on('change', renderTplRows);
+/* 字段池搜索 */
+$('#prtFieldSearch').on('input', renderFields);
+/* 未保存离开提醒：只在编辑态且 dirty 时拦一下（保存成功会清 dirty） */
+window.addEventListener('beforeunload', function (e) {
+    if (!__prtDirty) { return; }
+    e.preventDefault();
+    e.returnValue = '';
+});
+/* Ctrl/Cmd+S 保存：编辑态拦截浏览器默认"保存网页" */
+$(document).on('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 's' && $('#prtTplForm').is(':visible')) {
+        e.preventDefault();
+        $('#prtTplSave').trigger('click');
+    }
+});
+$('#prtTplCancel').on('click', function () {
+    var back = function () { showForm(false); loadTemplates(); };
+    if (__prtDirty) {
+        layer.confirm('有未保存的修改，确定返回列表吗？', { icon: 3 }, function (idx) {
+            layer.close(idx); back();
+        });
+        return;
+    }
+    back();
+});
+
+$('#prtTplTable').on('click', '.prt-tpl-edit', function () { openEdit($(this).attr('data-id')); });
+$('#prtTplTable').on('click', '.prt-tpl-dup', function () {
+    var id = $(this).attr('data-id');
+    layer.confirm('复制该模板为「原名（副本）」？', { icon: 3 }, function (idx) {
+        layer.close(idx);
+        $.post(Feng.ctxPath + '/Printout/duplicate', { menu_id: MENU_ID, id: id }, function (res) {
+            if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+            Feng.success('已复制，可在列表里编辑副本');
+            loadTemplates();
+        }, 'json');
+    });
+});
+$('#prtTplTable').on('click', '.prt-tpl-del', function () {
+    var id = $(this).attr('data-id');
+    layer.confirm('确认删除该打印模板？删除后打印下拉里不再出现。', { icon: 3 }, function (idx) {
+        layer.close(idx);
+        $.post(Feng.ctxPath + '/Printout/delete', { menu_id: MENU_ID, id: id }, function (res) {
+            if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+            Feng.success('删除成功');
+            loadTemplates();
+        }, 'json');
+    });
+});
+
+/* 绑定到动作：勾选本菜单的打印动作，写 cd_action.config.print_template */
+$('#prtTplTable').on('click', '.prt-tpl-bind', function () {
+    var id = String($(this).attr('data-id'));
+    var t = null, i;
+    for (i = 0; i < __prtTplList.length; i++) {
+        if (prtSameId(__prtTplList[i].id, id)) { t = __prtTplList[i]; break; }
+    }
+    if (!t) { return; }
+    if (!__prtActions.length) {
+        prtMsg('本菜单没有打印动作，先到「动作管理」加一个 type25 按钮');
+        return;
+    }
+    var rowsHtml = [];
+    for (i = 0; i < __prtActions.length; i++) {
+        var a = __prtActions[i];
+        var on = String(a.bound || '') === String(t.name);
+        var other = (a.bound && !on) ? ' <span class="text-muted">（当前绑：' + prtEsc(a.bound) + '）</span>' : '';
+        rowsHtml.push('<label style="display:block;margin:5px 0;font-weight:400">'
+            + '<input type="checkbox" class="prt-bind-act" value="' + prtEsc(a.id) + '"' + (on ? ' checked' : '') + '> '
+            + prtEsc(a.name) + other + '</label>');
+    }
+    layer.open({
+        type: 1,
+        title: '绑定到动作：' + prtEsc(t.name),
+        area: ['470px', 'auto'],
+        content: '<div style="padding:12px 18px">'
+            + '<p class="help-block" style="margin:0 0 6px">勾选后这些按钮的打印弹窗默认选中本模板；取消勾选 = 解绑。</p>'
+            + rowsHtml.join('') + '</div>',
+        btn: ['保存', '取消'],
+        yes: function (index) {
+            var ids = [];
+            $('.prt-bind-act:checked').each(function () { ids.push($(this).val()); });
+            $.post(Feng.ctxPath + '/Printout/bind',
+                { menu_id: MENU_ID, id: id, action_ids: ids.join(',') },
+                function (res) {
+                    if (!res || res.status !== '00') { prtErr(res && res.msg); return; }
+                    layer.close(index);
+                    Feng.success(res.msg || '已保存');
+                    loadTemplates();
+                }, 'json').fail(function () { prtErr('绑定请求失败'); });
+        }
+    });
+});
+
+$('#prtTplFields').on('click', '.prt-token', function () { prtInsert($(this).attr('data-token')); });
+$('#prtTplTokenPick').on('change', function () {
+    var v = $(this).val();
+    if (v) { prtInsert(v); $(this).val(''); }
+});
+$('#prtTplBuiltinPick').on('change', function () {
+    var v = $(this).val();
+    if (v) { prtInsert(v); $(this).val(''); }
+});
+$('#prtTplSketchPick').on('change', function () {
+    var kind = $(this).val();
+    $(this).val('');
+    if (!kind) { return; }
+    var body = prtSketch(kind);
+    var apply = function () { $('#prtTplContent').val(body); prtMarkDirty(); prtPreviewSoon(); };
+    if ($.trim($('#prtTplContent').val())) {
+        layer.confirm('当前模板内容将被骨架覆盖，确定吗？', { icon: 3 }, function (idx) { layer.close(idx); apply(); });
+    } else {
+        apply();
+    }
+});
+$('#prtTplContent').on('input', function () { prtMarkDirty(); prtPreviewSoon(); });
+$('#prtTplPaper, #prtTplOrientation').on('change', function () { prtMarkDirty(); prtPreviewSoon(); });
+$('#prtPrevRefresh').on('click', function () { prtPreview(); });
+$('#prtPrevZoom').on('change', function () { prtPreview(); });
+$('#prtTplSave').on('click', function () { prtSave(false, false); });
+$('#prtTplSavePreview').on('click', function () { prtSave(true, false); });
+
+/* ================= 启动 ================= */
+if (MENU_ID) {
+    loadFields();
+    loadTemplates();
+} else {
+    $('#prtTplTable tbody').html('<tr><td colspan="6" class="text-center text-muted">'
+        + '缺少 src_menu_id 参数（请从「打印」按钮下拉的「管理模板」进入）</td></tr>');
+}
+</script>
+{/block}

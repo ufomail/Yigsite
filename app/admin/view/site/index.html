@@ -1,0 +1,127 @@
+{extend name="common/_container"}
+{block name="title"}站点管理{/block}
+{block name="content"}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content ibox">
+                <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+                
+                <!-- 搜索栏 — ViewGenerator 生成搜索字段 HTML，搜索/重置按钮在骨架中固定；
+                     无搜索字段时 ViewGenerator 注入可见性标记 false，整块隐藏，避免孤立搜索/重置按钮。
+                     注意：本注释内严禁书写花括号美元形式的占位符文本，否则 gen 时会被代入值
+                     （tabform 骨架曾因注释泄漏占位符造成双份渲染事故） -->
+                {if condition="true"}
+                <div class="row row-lg">
+                <form id="searchForm">  
+                    <div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">站点名称</button>
+        </div>
+        <input type="text" class="form-control" id="name"
+               placeholder="站点名称" data-search-field>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">站点标识</button>
+        </div>
+        <input type="text" class="form-control" id="code"
+               placeholder="站点标识" data-search-field>
+    </div>
+</div>
+
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">关键字</button>
+        </div>
+        <input type="text" class="form-control" id="f_keyword"
+               placeholder="关键字"
+               data-search-field>
+    </div>
+</div>
+<div class="col-md-2 col-sm-3">
+    <div class="input-group">
+        <div class="input-group-btn">
+            <button class="btn btn-white" type="button">站点负责人</button>
+        </div>
+        <select class="form-control" id="owner_id" data-search-field>
+            <option value="">全部</option>
+                                    {sql connect="" query="SELECT user_id AS id, user AS name FROM cd_user WHERE status = 1 AND delete_time IS NULL ORDER BY user ASC"}
+            <option value="{$sql.id}">{$sql.name}</option>
+            {/sql}
+                    </select>
+    </div>
+</div>
+
+
+                    <div class="col-md-2 col-sm-3">               
+                    <button type="button" class="btn btn-primary" onclick="gtsys.search('SiteTable')">
+                        <i class="fa fa-search"></i> 搜索
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.resetSearch('searchForm', 'SiteTable')">
+                        <i class="fa fa-repeat"></i> 重置
+                    </button>
+                    </div>   
+                </form>
+                </div>
+                {/if}
+                <div class="row row-lg">
+                    <div class="col-sm-12">
+                        <!-- 工具栏按钮 — ViewGenerator 生成工具栏按钮 HTML -->
+                        <div class="btn-group-sm" id="SiteTableToolbar" role="group">
+                        <button type="button" class="btn btn-primary" title="新建站点（可随后在「页面管理」「区块管理」里配置内容）" data-action="add" data-url="Site/add?src_menu_id=01M8P1WM36GPYGQ61SG2NBEFNY" data-title="添加" data-check="0" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WM36GPYGQ61SG2NBEFNY">
+    <i class="fa fa-plus"></i> 添加
+</button>
+<button type="button" class="btn btn-default" title="修改站点基础信息、主题包与 SEO" data-action="edit" data-url="Site/update?src_menu_id=01M8P1WM36GPYGQ61SG2NBEFNY" data-title="修改" data-check="1" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WM36GPYGQ61SG2NBEFNY">
+    <i class="fa fa-pencil"></i> 修改
+</button>
+<button type="button" class="btn btn-danger" data-action="soft_delete" data-url="Site/delete?src_menu_id=01M8P1WM36GPYGQ61SG2NBEFNY" data-title="删除" data-check="2" data-confirm="确定删除该站点吗？站点下的页面与内容不会自动清理。" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WM36GPYGQ61SG2NBEFNY">
+    <i class="fa fa-trash-o"></i> 删除
+</button>
+<button type="button" class="btn btn-default" title="查看已删除的站点，可还原" data-action="recycle" data-url="Site/recycle?src_menu_id=01M8P1WM36GPYGQ61SG2NBEFNY" data-title="回收站" data-check="2" data-confirm="" data-dialog-width="900px" data-dialog-height="100%" data-menu-id="01M8P1WM36GPYGQ61SG2NBEFNY">
+    <i class="fa fa-recycle"></i> 回收站
+</button>
+
+                        </div>
+
+                        <!-- 数据表格 — 列定义由 ViewGenerator 生成时内联 -->
+                        <table id="SiteTable" data-mobile-responsive="true"
+                               data-gtsys-table
+                               data-url="Site/index"
+                               data-page-size="20"
+                               data-tree-config=""
+                               data-default-order="sortid asc,id desc"
+                               data-toolbar="#SiteTableToolbar"
+                               data-pk-id="id"
+                               data-menu-id="01M8P1WM36GPYGQ61SG2NBEFNY"
+                               data-view-name="index"
+                               data-columns='[{"field":"selectItem","checkbox":true,"switchable":false},{"field":"name","title":"站点名称","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"Site\/updateField","formatField":"name","formatPk":"id","width":"260px","fieldsetId":"01M8P1WKMBVKKNSDE00MTNWJ9H","isLang":0},{"field":"code","title":"站点标识","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.text","formatUrl":"Site\/updateField","formatField":"code","formatPk":"id","width":"152px","fieldsetId":"01M8P1WKMB5VJB8TQY7JMQBWEZ","isLang":0},{"field":"theme_code","title":"主题包","align":"center","valign":"middle","sortable":true,"formatMap":{"default":"默认","expo":"科技蓝","erporder":"商务橙","nova":"新星蓝紫","atlas":"环球企业","studio":"留白工作室","aurora":"极光渐变","forest":"森野自然","sunset":"落日暖橙","midnight":"午夜科技","sand":"暖沙大地","coral":"珊瑚创意","slate":"冷灰专业","mint":"薄荷健康","royal":"宝蓝金辉","carbon":"碳纤维","blossom":"樱花美妆","ocean":"深海蓝调","ember":"炭火运动","lavender":"薰衣草学园","copper":"铜质建筑","neon":"霓虹赛博","paper":"纸本文库","glacier":"冰川科技","terracotta":"陶土家居","violet":"紫罗兰 AI","amber":"琥珀食光","graphite":"石墨极简","jade":"青玉东方","rose":"玫瑰金","azure":"天青 SaaS","crimson":"深红权威","mono":"黑白编辑"},"formatCss":{"default":"label-primary","expo":"label-success","erporder":"label-info","nova":"label-warning","atlas":"label-danger","studio":"label-primary","aurora":"label-success","forest":"label-info","sunset":"label-warning","midnight":"label-danger","sand":"label-primary","coral":"label-success","slate":"label-info","mint":"label-warning","royal":"label-danger","carbon":"label-primary","blossom":"label-success","ocean":"label-info","ember":"label-warning","lavender":"label-danger","copper":"label-primary","neon":"label-success","paper":"label-info","glacier":"label-warning","terracotta":"label-danger","violet":"label-primary","amber":"label-success","graphite":"label-info","jade":"label-warning","rose":"label-danger","azure":"label-primary","crimson":"label-success","mono":"label-info"},"formatter":"gtsys.formatter.label","formatUrl":"Site\/updateField","formatField":"theme_code","formatPk":"id","width":"152px","fieldsetId":"01M8P1WKMB75XGEPBEYF2725TN","isLang":0},{"field":"logo","title":"Logo","align":"center","valign":"middle","sortable":false,"formatter":"gtsys.formatter.image","formatUrl":"Site\/updateField","formatField":"logo","formatPk":"id","width":"400px","fieldsetId":"01M8P1WKMB2VM0FCFQRZB0HAS3","isLang":0},{"field":"status","title":"状态","align":"center","valign":"middle","sortable":true,"formatMap":{"1":"启用","0":"停用"},"formatter":"gtsys.formatter.switch","formatUrl":"Site\/updateField","formatField":"status","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P1WKMBRDJR0P4VPZXS84RX","isLang":0},{"field":"sortid","title":"排序","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.input","formatUrl":"Site\/updateField","formatField":"sortid","formatPk":"id","editable":true,"width":"80px","fieldsetId":"01M8P1WKMB595413237D85HJ7A","isLang":0},{"field":"owner_id","title":"站点负责人","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.label","formatUrl":"Site\/updateField","formatField":"owner_id","formatPk":"id","width":"128px","fieldsetId":"01M8TSETF6ZABDJ1DQVKG6ZKK8","isLang":0},{"field":"expire_at","title":"到期时间","align":"center","valign":"middle","sortable":true,"formatter":"gtsys.formatter.date","formatUrl":"Site\/updateField","formatField":"expire_at","formatPk":"id","width":"150px","fieldsetId":"01M8TSEXZKEVWETGVYP0GK7DYN","isLang":0},{"title":"操作","field":"_actions","align":"left","formatter":"gtsys.formatter.actions","formatPk":"id","actions":[{"id":"01M8P1WM3N854R5J08RE5PZPDH","name":"修改","typename":"edit","url":"Site\/update?src_menu_id=01M8P1WM36GPYGQ61SG2NBEFNY","param":"id","confirm":"","css":"btn-default","style":"","tooltip":"修改站点基础信息、主题包与 SEO","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WM36GPYGQ61SG2NBEFNY"},{"id":"01M8RK6T7V74TJ36MR4P811R4Z","name":"访问网站","typename":"redirect","url":"{visit_url}?src_menu_id=01M8P1WM36GPYGQ61SG2NBEFNY","param":"id","confirm":"","css":"btn-default","style":"","tooltip":"在新标签页打开该站点的前台页面（优先用绑定的主域名，未绑定则用开发单入口）","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WM36GPYGQ61SG2NBEFNY"},{"id":"01M8P1WMCK4VP60QX2DR30QNF4","name":"查看","typename":"view","url":"Site\/view?src_menu_id=01M8P1WM36GPYGQ61SG2NBEFNY","param":"id","confirm":"","css":"btn-info btn-outline","style":"","tooltip":"只读查看站点信息与前台地址","dialogWidth":"800px","dialogHeight":"80%","menuId":"01M8P1WM36GPYGQ61SG2NBEFNY"},{"id":"01M8P1WM3NTRKQCZT1807B4359","name":"删除","typename":"soft_delete","url":"Site\/delete?src_menu_id=01M8P1WM36GPYGQ61SG2NBEFNY","param":"id","confirm":"确定删除该站点吗？站点下的页面与内容不会自动清理。","css":"btn-danger btn-outline","style":"","tooltip":"","dialogWidth":"900px","dialogHeight":"100%","menuId":"01M8P1WM36GPYGQ61SG2NBEFNY"}],"width":"170px"}]'>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+if (!window.FMTMAP) window.FMTMAP = {};
+if (!window.FMTMAP['owner_id']) window.FMTMAP['owner_id'] = {};
+{sql connect="" query="SELECT user_id AS id, user AS name FROM cd_user WHERE status = 1 AND delete_time IS NULL ORDER BY user ASC"}
+window.FMTMAP['owner_id']['{$sql.id}'] = {$sql.name|json_encode};
+{/sql}
+</script>
+
+
+<script>
+    $(function () {
+        gtsys.initTable($('#SiteTable'));
+    });
+</script>
+{/block}

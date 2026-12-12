@@ -1,0 +1,131 @@
+{extend name='common/_container'}
+{block name="title"}{$context.name} · 多语言{/block}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <!-- 必须是 form 元素（不可改回 div）：jQuery .serialize() 只收集「表单控件的成功控件」，
+             对 div 容器调用会静默返回空串 → 提交里没有 lang[]，后端报「未提交任何语言内容」
+             （2026-09-15 用户实测报错修复；onsubmit 兜底拦截回车触发的原生提交） -->
+        <form class="form-horizontal" id="LanguageForm" onsubmit="return false;">
+            <!-- 字段信息：说明正在翻译哪张表的哪个字段（只读展示） -->
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-2 control-label">字段：</label>
+                <div class="col-xs-12 col-sm-9">
+                    <p class="form-control-static">
+                        {$context.name}
+                        <span class="text-muted">（{$context.table_name}.{$context.field}）</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 基准语言行标「基准」：其值保存后会同时回写业务主表（列表排序/导出/关联下拉的兜底值） -->
+            {volist name="items" id="item"}
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-2 control-label">
+                    {$item.language_name}：
+                    {if condition="$item.is_base"}<span class="label label-primary">基准</span>{/if}
+                </label>
+                <div class="col-xs-12 col-sm-9">
+                    {if condition="$context.datatype neq 'text'"}
+                    <input type="text" class="form-control"
+                           name="lang[{$item.language_id}]"
+                           value="{$item.value|htmlspecialchars}" autocomplete="off">
+                    {else /}
+                    <textarea class="form-control" rows="4"
+                              name="lang[{$item.language_id}]">{$item.value|htmlspecialchars}</textarea>
+                    {/if}
+                </div>
+            </div>
+            {/volist}
+
+            <div class="hr-line-dashed"></div>
+            <div class="row btn-group-m-t">
+                <div class="col-sm-9 col-sm-offset-1">
+                    <!-- 自动翻译（2026-09-14）：把基准语言内容译为各目标语言并**回填**下方输入框；
+                         只回填不保存 —— 人工确认后再点「确认提交」，避免机翻直接落库 -->
+                    <button type="button" class="btn btn-info" id="LanguageAutoTranslate"
+                            data-fieldset-id="{$fieldset_id}" data-pk-id="{$pk_id}">
+                        <i class="fa fa-language"></i>&nbsp;自动翻译
+                    </button>
+                    <button type="button" class="btn btn-primary" id="LanguageSubmit">
+                        <i class="fa fa-check"></i>&nbsp;确认提交
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script>
+$(function () {
+    // 服务端注入：字段 id / 记录主键 / 父页表单中该字段的控件名
+    var FIELD_ID   = '{$fieldset_id}';
+    var PK_VALUE   = '{$pk_id}';
+    var FORM_INPUT = '{$form_input}';
+
+    // 提交：逐语言 lang[<language_id>]，未提交的语言保持原值不动
+    $('#LanguageSubmit').on('click', function () {
+        // 用 serialize 串提交：数组键名 lang[1] 由 jQuery 编码为 lang%5B1%5D，
+        // PHP 在解析变量名时会先 URL 解码再按数组语法解析，故后端拿到的是 $lang 数组。
+        var payload = $('#LanguageForm').serialize()
+            + '&fieldset_id=' + encodeURIComponent(FIELD_ID)
+            + '&pk_id=' + encodeURIComponent(PK_VALUE);
+
+        var ajax = new $ax(Feng.ctxPath + '/language/update', function (data) {
+            if (data.status === '00') {
+                // 基准语言值回填父页表单控件（按 name 定位，兼容输入框/文本域）
+                var $target = window.parent.$('[name="' + FORM_INPUT + '"]');
+                if ($target.length) {
+                    $target.val(data.text);
+                }
+                Feng.success(data.msg);
+                gtsys.closeDialog();
+            } else {
+                Feng.error(data.msg);
+            }
+        }, function (data) {
+            Feng.error(data.responseJSON && data.responseJSON.msg ? data.responseJSON.msg : '保存失败');
+        });
+
+        ajax.setData(payload);
+        ajax.start();
+    });
+
+    // 自动翻译：取基准语言内容 → 调 /language/translate → 回填各目标语言输入框
+    // 语义：**只回填、不保存**（用户确认后由「确认提交」走 /language/update 落库）
+    $('#LanguageAutoTranslate').on('click', function () {
+        var $btn = $(this);
+        var payload = 'fieldset_id=' + encodeURIComponent($btn.data('fieldset-id'))
+                    + '&pk_id=' + encodeURIComponent($btn.data('pk-id'));
+
+        $btn.prop('disabled', true);
+        var done = function () { $btn.prop('disabled', false); };
+
+        var ajax = new $ax(Feng.ctxPath + '/language/translate', function (data) {
+            if (data.status === '00' && data.data) {
+                var n = 0;
+                // data.data = { language_id: 译文 }（仅含非基准语言）
+                $.each(data.data, function (langId, text) {
+                    var $input = $('#LanguageForm').find('[name="lang[' + langId + ']"]');
+                    if ($input.length) { $input.val(text); n++; }
+                });
+                Feng.success(data.msg || ('已回填 ' + n + ' 种语言译文'));
+            } else {
+                Feng.error(data.msg || '自动翻译失败');
+            }
+            done();
+        }, function (data) {
+            Feng.error(data.responseJSON && data.responseJSON.msg ? data.responseJSON.msg : '自动翻译请求失败');
+            done();
+        });
+
+        ajax.setData(payload);
+        ajax.start();
+    });
+});
+</script>
+{/block}

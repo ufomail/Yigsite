@@ -1,0 +1,26 @@
+{/* 倒计时（2026-12-02）：无 JS 时只显示截止时间文本，有 JS 才逐秒倒数；数据在 data-target 上。 */}
+<section class="site-section site-countdown{if condition="!empty($props['tone']) and $props['tone'] eq 'dark'"} site-countdown--dark{/if}"
+         data-countdown
+         data-target="{$props['target']|default=''}"
+         data-ended="{$props['ended_text']|default=''}">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        <div class="site-countdown__grid">
+            <div class="site-countdown__unit"><strong data-countdown-unit="d">--</strong><span>天</span></div>
+            <div class="site-countdown__unit"><strong data-countdown-unit="h">--</strong><span>时</span></div>
+            <div class="site-countdown__unit"><strong data-countdown-unit="m">--</strong><span>分</span></div>
+            <div class="site-countdown__unit"><strong data-countdown-unit="s">--</strong><span>秒</span></div>
+        </div>
+        {if condition="!empty($props['target'])"}
+        <p class="site-countdown__meta">截止：{$props['target']}</p>
+        {/if}
+        {if condition="!empty($props['button']['text'])"}
+        <a class="site-btn site-btn--{$props['button']['style']|default='primary'}" href="{$props['button']['url']|default='#'}">{$props['button']['text']}</a>
+        {/if}
+    </div>
+</section>

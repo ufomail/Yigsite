@@ -1,0 +1,47 @@
+{/* 评价轮播（2026-12-02）：复用 carousel 的横向滚动 + 指示点机制，只是卡片换成评价；星级由 stars 字段（★ 串）渲染。 */}
+<section class="site-section site-section--soft">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        {if condition="!empty($props['title'])"}
+        <h2 class="site-section__title">{$props['title']}</h2>
+        {/if}
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-carousel site-carousel--quotes" data-carousel
+             data-autoplay="{$props['autoplay']|default='1'}" data-interval="{$props['interval']|default='6'}">
+            <div class="site-carousel__viewport">
+                <div class="site-carousel__track">
+                    {volist name="props.items" id="q"}
+                    <figure class="site-quote">
+                        {if condition="!empty($q['stars'])"}
+                        <div class="site-quote__stars" aria-label="{$q['rating']|default='5'} 星">{$q['stars']}</div>
+                        {/if}
+                        <blockquote class="site-quote__text">{$q['quote']|default=''}</blockquote>
+                        <figcaption class="site-quote__author">
+                            {if condition="!empty($q['avatar'])"}
+                            <img class="site-quote__avatar" src="{$q['avatar']}" alt="{$q['name']|default=''}" loading="lazy">
+                            {/if}
+                            <span>
+                                <strong>{$q['name']|default=''}</strong>
+                                {if condition="!empty($q['company'])"}
+                                <em class="site-quote__company">{$q['company']}</em>
+                                {/if}
+                            </span>
+                        </figcaption>
+                    </figure>
+                    {/volist}
+                </div>
+            </div>
+            <button class="site-carousel__arrow site-carousel__arrow--prev" type="button" data-carousel-prev aria-label="上一条">‹</button>
+            <button class="site-carousel__arrow site-carousel__arrow--next" type="button" data-carousel-next aria-label="下一条">›</button>
+            <div class="site-carousel__dots">
+                {volist name="props.items" id="dot" key="k"}
+                <button class="site-carousel__dot{if condition="$k eq 1"} is-active{/if}" type="button" data-carousel-dot="{$k - 1}" aria-label="第 {$k} 条"></button>
+                {/volist}
+            </div>
+        </div>
+    </div>
+</section>

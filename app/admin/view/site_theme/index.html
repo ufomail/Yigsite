@@ -1,0 +1,143 @@
+{extend name='common/_container'}
+
+{block name="title"}主题样式{/block}
+
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-title">
+        <h5>主题样式文件</h5>
+        <div class="ibox-tools">
+            <span class="text-muted">保存前自动备份到 runtime/theme-backup/</span>
+        </div>
+    </div>
+    <div class="ibox-content">
+        {if condition="empty($files)"}
+        <div class="alert alert-warning">未找到 public/static/site/theme/*.css，请先创建主题文件。</div>
+        {else /}
+        <div class="form-group">
+            <label for="themeFile">选择主题文件</label>
+            <select id="themeFile" class="form-control" style="max-width:420px">
+                {volist name='files' id='f'}
+                <option value="{$f}" {if condition="$f eq $current"}selected{/if}>{$f}</option>
+                {/volist}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="themeContent">CSS 内容</label>
+            <textarea id="themeContent" data-css-editor class="form-control" rows="18"
+                      spellcheck="false">{$content|htmlspecialchars}</textarea>
+            <span class="text-muted">只允许编辑 theme 目录下的 .css 文件；常规单站微调建议用「CSS 管理」片段。</span>
+        </div>
+
+        <div class="form-group">
+            <button type="button" id="themeSave" class="btn btn-primary">
+                <i class="fa fa-save"></i> 保存主题文件
+            </button>
+        </div>
+        {/if}
+    </div>
+</div>
+
+<div class="ibox float-e-margins">
+    <div class="ibox-title">
+        <h5>历史版本{if condition="$current neq ''"} · {$current}{/if}</h5>
+        <div class="ibox-tools">
+            <span class="text-muted">回滚前会自动再备份当前文件，回滚本身可逆</span>
+        </div>
+    </div>
+    <div class="ibox-content">
+        {if condition="empty($versions)"}
+        <p class="text-muted">还没有备份。每次保存主题文件都会自动生成一个版本。</p>
+        {else /}
+        <table class="table table-striped table-condensed">
+            <thead>
+            <tr><th style="width:190px">备份时间</th><th style="width:110px">大小</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            {volist name='versions' id='v'}
+            <tr>
+                <td>{$v.time}</td>
+                <td>{$v.size} B</td>
+                <td>
+                    <button type="button" class="btn btn-xs btn-default js-theme-preview" data-name="{$v.name}">
+                        <i class="fa fa-eye"></i> 预览
+                    </button>
+                    <button type="button" class="btn btn-xs btn-warning js-theme-restore" data-name="{$v.name}">
+                        <i class="fa fa-history"></i> 回滚
+                    </button>
+                </td>
+            </tr>
+            {/volist}
+            </tbody>
+        </table>
+        {/if}
+    </div>
+</div>
+
+<script>
+    (function () {
+        var fileSelect = document.getElementById('themeFile');
+        if (fileSelect) {
+            fileSelect.addEventListener('change', function () {
+                window.location.href = Feng.ctxPath + '/SiteTheme/index?file=' + encodeURIComponent(this.value);
+            });
+        }
+
+        var saveBtn = document.getElementById('themeSave');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function () {
+                var ax = new $ax(Feng.ctxPath + '/SiteTheme/save', function (data) {
+                    Feng.success(data.msg || '保存成功');
+                }, function (data) {
+                    Feng.error(data.msg || '保存失败');
+                });
+                ax.set('file', fileSelect ? fileSelect.value : '');
+                ax.set('content', document.getElementById('themeContent').value);
+                ax.start();
+            });
+        }
+
+        // 预览：把备份内容填进编辑器（覆盖未保存内容，先确认）
+        document.querySelectorAll('.js-theme-preview').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var file = fileSelect ? fileSelect.value : '';
+                if (!file) { return; }
+                if (!window.confirm('预览会把该版本内容填入编辑器（未保存的修改会丢失），继续？')) { return; }
+                var url = Feng.ctxPath + '/SiteTheme/version?file=' + encodeURIComponent(file)
+                    + '&name=' + encodeURIComponent(this.dataset.name);
+                var ax = new $ax(url, function (data) {
+                    if (data.status === '00') {
+                        document.getElementById('themeContent').value = data.data.content;
+                        Feng.info('已载入 ' + data.data.time + ' 的版本，确认后可点「保存主题文件」使其生效');
+                    } else {
+                        Feng.error(data.msg || '预览失败');
+                    }
+                }, function (data) {
+                    Feng.error((data && data.msg) || '预览失败');
+                });
+                ax.type = 'get';
+                ax.start();
+            });
+        });
+
+        // 回滚：二次确认后 POST，成功后刷新版本列表
+        document.querySelectorAll('.js-theme-restore').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var file = fileSelect ? fileSelect.value : '';
+                if (!file) { return; }
+                if (!window.confirm('确定回滚到该版本？当前文件会先自动备份。')) { return; }
+                var ax = new $ax(Feng.ctxPath + '/SiteTheme/restore', function (data) {
+                    Feng.success(data.msg || '回滚成功');
+                    window.location.reload();
+                }, function (data) {
+                    Feng.error((data && data.msg) || '回滚失败');
+                });
+                ax.set('file', file);
+                ax.set('name', this.dataset.name);
+                ax.start();
+            });
+        });
+    })();
+</script>
+{/block}

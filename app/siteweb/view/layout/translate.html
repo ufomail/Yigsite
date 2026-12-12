@@ -1,0 +1,31 @@
+{/* 自动翻译（translate.js，2026-12-08）
+   站点在 `extra.translate` 开启后由本片段输出；官方文档：https://translate.zvo.cn/
+   · 默认走官方 CDN，生产建议把 translate.js 下载到本站 /static 并在站点扩展配置里改成自建路径；
+   · 只做前端展示层翻译：不写库、不改内容，SEO 收录的仍是原页面；
+   · 语言切换器挂载点：position=float 时用本片段的 `#translate`，position=nav 时由导航区块输出。 */}
+{if condition="!empty($translate)"}
+{if condition="$translate['position'] eq 'float'"}
+<div id="translate" class="site-translate site-translate--float" aria-label="语言切换"></div>
+{/if}
+<style>
+.site-translate--float{position:fixed;right:16px;bottom:16px;z-index:80;padding:2px 8px;border:1px solid rgba(0,0,0,.08);border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.site-nav__lang{margin-left:12px;display:inline-flex;align-items:center}
+.site-translate select,.site-nav__lang select{max-width:150px;padding:4px 8px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;font-size:13px;outline:none;cursor:pointer}
+@media (max-width:960px){.site-nav__lang{display:none}}
+</style>
+<script src="{$translate['script']}" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof translate === 'undefined') { return; }
+    translate.language.setLocal('{$translate['local']}');
+    translate.service.use('client.edge');
+    translate.listener.start();
+    translate.request.listener.start();
+    translate.selectLanguageTag.languages = '{$translate['languages']}';
+    {if condition="$translate['auto'] eq 1"}translate.setAutoDiscriminateLocalLanguage();{/if}
+    translate.language.setUrlParamControl();
+    {if condition="$translate['show'] neq 1"}translate.selectLanguageTag.show = false;{/if}
+    translate.execute();
+});
+</script>
+{/if}

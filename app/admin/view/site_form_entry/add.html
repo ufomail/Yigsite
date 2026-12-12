@@ -1,0 +1,240 @@
+{extend name="common/_container"}
+{block name="title"}表单线索{/block}
+{block name="content"}
+<div class="ibox float-e-margins">
+    <div class="ibox-content">
+        <div class="form-horizontal layui-form" id="SiteFormEntryInfoForm" data-gtsys-form data-url="SiteFormEntry/add">
+            <!-- 动作使用帮助：cd_action.note 非空时由 ViewGenerator 注入一段 alert（空则无输出） -->
+            
+            <div class="row">
+                <div class="col-sm-12">
+                    <input type="hidden" id="id" name="id"
+       value="{$info.id|default=''}" data-field="id">
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label"><span class="gtsys-required" title="必填">*</span>站点：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="site_id" name="site_id" data-field="site_id"
+                lay-ignore data-rule='{"notEmpty":{"message":"站点不能为空"}}'                >
+            <option value="">请选择</option>
+                        {sql connect="" query="SELECT id, name FROM cd_site WHERE delete_time IS NULL ORDER BY sortid ASC, id ASC"}
+            <option value="{$sql.id}" {if condition="$info.site_id eq $sql.id"}selected{/if}>{$sql.name}</option>
+            {/sql}
+                    </select>
+            </div>
+</div>
+    
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">表单来源：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="form_key"
+               name="form_key" value="{$info.form_key|default=''}"
+               placeholder="请输入表单来源" data-field="form_key"
+               data-rule='{"stringLength":{"max":32,"message":"「表单来源」最多 32 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">姓名：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="name"
+               name="name" value="{$info.name|default=''}"
+               placeholder="请输入姓名" data-field="name"
+               data-rule='{"stringLength":{"max":50,"message":"「姓名」最多 50 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">联系电话：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="phone"
+               name="phone" value="{$info.phone|default=''}"
+               placeholder="请输入联系电话" data-field="phone"
+               data-rule='{"stringLength":{"max":32,"message":"「联系电话」最多 32 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">邮箱：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="email"
+               name="email" value="{$info.email|default=''}"
+               placeholder="请输入邮箱" data-field="email"
+               data-rule='{"stringLength":{"max":100,"message":"「邮箱」最多 100 个字"}}'               >
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">留言：</label>
+    <div class="col-xs-12 col-sm-9">
+        <textarea class="form-control" id="content" name="content"
+                  rows="4" placeholder="请输入留言" data-field="content"
+                                    >{$info.content|default=''}</textarea>
+            </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">处理状态：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="status" name="status" data-field="status"
+                lay-ignore                 >
+            <option value="">请选择</option>
+                        <option value="0" {if condition="'0' eq '0'"}selected{/if}>待处理</option>
+                    <option value="1" {if condition="'0' eq '1'"}selected{/if}>已联系</option>
+                    <option value="2" {if condition="'0' eq '2'"}selected{/if}>已成交</option>
+                    <option value="3" {if condition="'0' eq '3'"}selected{/if}>无效</option>
+                </select>
+            </div>
+</div>
+    
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">来源信息</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">来源页面：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="source_url"
+               name="source_url" value="{$info.source_url|default=''}"
+               placeholder="请输入来源页面" data-field="source_url"
+               data-rule='{"stringLength":{"max":255,"message":"「来源页面」最多 255 个字"}}'               >
+        <span class="text-muted gtsys-field-note">访客提交时所在页面</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">来源站点：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="referrer"
+               name="referrer" value="{$info.referrer|default=''}"
+               placeholder="请输入来源站点" data-field="referrer"
+               data-rule='{"stringLength":{"max":255,"message":"「来源站点」最多 255 个字"}}'               >
+        <span class="text-muted gtsys-field-note">访客从哪个站点跳转而来</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">UTM 来源：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="utm_source"
+               name="utm_source" value="{$info.utm_source|default=''}"
+               placeholder="请输入UTM 来源" data-field="utm_source"
+               data-rule='{"stringLength":{"max":100,"message":"「UTM 来源」最多 100 个字"}}'               >
+        <span class="text-muted gtsys-field-note">如 baidu / wechat / google</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">UTM 媒介：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="utm_medium"
+               name="utm_medium" value="{$info.utm_medium|default=''}"
+               placeholder="请输入UTM 媒介" data-field="utm_medium"
+               data-rule='{"stringLength":{"max":100,"message":"「UTM 媒介」最多 100 个字"}}'               >
+        <span class="text-muted gtsys-field-note">如 cpc / organic / social</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">UTM 活动：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="utm_campaign"
+               name="utm_campaign" value="{$info.utm_campaign|default=''}"
+               placeholder="请输入UTM 活动" data-field="utm_campaign"
+               data-rule='{"stringLength":{"max":150,"message":"「UTM 活动」最多 150 个字"}}'               >
+        <span class="text-muted gtsys-field-note">投放活动标识</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">来源 IP：</label>
+    <div class="col-xs-12 col-sm-9">
+        <input type="text" class="form-control" id="ip"
+               name="ip" value="{$info.ip|default=''}"
+               placeholder="请输入来源 IP" data-field="ip"
+               data-rule='{"stringLength":{"max":45,"message":"「来源 IP」最多 45 个字"}}'               >
+        <span class="text-muted gtsys-field-note">用于识别重复与异常提交</span>    </div>
+</div>
+
+<div class="form-group gtsys-form-section">
+    <div class="col-sm-12">
+        <div class="gtsys-form-section-title">跟进信息</div>
+    </div>
+</div>
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">跟进记录：</label>
+    <div class="col-xs-12 col-sm-9">
+        <textarea class="form-control" id="follow_remark" name="follow_remark"
+                  rows="4" placeholder="请输入跟进记录" data-field="follow_remark"
+                                    >{$info.follow_remark|default=''}</textarea>
+        <span class="text-muted gtsys-field-note">每次沟通后记录一句，避免线索断档</span>    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-xs-12 col-sm-2 control-label">跟进人：</label>
+    <div class="col-xs-12 col-sm-9">
+        <select class="form-control" id="owner_id" name="owner_id" data-field="owner_id"
+                lay-ignore                 >
+            <option value="">请选择</option>
+                        {sql connect="" query="SELECT user_id AS id, user AS name FROM cd_user WHERE status = 1 AND delete_time IS NULL ORDER BY user ASC"}
+            <option value="{$sql.id}" {if condition="$info.owner_id eq $sql.id"}selected{/if}>{$sql.name}</option>
+            {/sql}
+                    </select>
+        <span class="text-muted gtsys-field-note">谁负责这条线索</span>    </div>
+</div>
+    
+
+                </div>
+            </div>
+            <div class="hr-line-dashed"></div>
+            <div class="row btn-group-m-t">
+                <div class="col-sm-9 col-sm-offset-1">
+                    <button type="button" class="btn btn-primary" data-gtsys-submit data-form-id="SiteFormEntryInfoForm">
+                        <i class="fa fa-check"></i>&nbsp;确认提交
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="gtsys.closeDialog()">
+                        <i class="fa fa-eraser"></i>&nbsp;取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+
+<script src="__PUBLIC__/admin/js/plugins/layui/layui.js"></script>
+<script src="__PUBLIC__/admin/js/plugins/webuploader/webuploader.min.js"></script>
+<script src="__PUBLIC__/admin/js/upload.js?v=1796178508"></script>
+<script>
+    layui.use(['form'], function () {
+        var form = layui.form;
+        $(function () {
+            // layui 重新渲染开关/单选/多选等原生 form 控件
+            form.render();
+            // form.render() 对 lay-ignore 的 select 会强制 show()，撤销字段增强模板（如 chosen）
+            // 对原生 select 的隐藏；此处执行字段模板注册的渲染后钩子统一恢复
+            (window.__gtsysAfterFormRender || []).forEach(function (fn) { fn(); });
+            // 批量修改/选中操作弹窗：URL 携带 ids 时注入隐藏域（data-field=ids），
+            // 提交时经 gtsys.collectFormData 自动包含，后端 batchUpdate 按 ids 批量定位记录
+            var m = location.search.match(/[?&]ids=([^&]+)/);
+            if (m && !$('#SiteFormEntryInfoForm [name="ids"]').length) {
+                // 解码容错（2026-09-15）：原先此处直接 decodeURIComponent(m[1])，畸形百分号序列
+                // （如 ?ids=%E4）会抛 URIError 并中断整个 $(function(){}) —— 其后的上传/编辑器初始化、
+                // gtsys.initForm、gtsys.initSubmit 全部不执行，表现为"弹窗控件不渲染、点确认提交毫无
+                // 反应"（浏览器实测：validator 未初始化 + 提交按钮无 click 绑定）。解码失败回退原始串。
+                // 注：form / tabform / masterform 三处表单骨架必须保持同源实现（契约测试锁定）。
+                var idsVal = m[1];
+                try {
+                    idsVal = decodeURIComponent(idsVal);
+                } catch (e) {
+                    idsVal = m[1];
+                }
+                // 隐藏域用 DOM 构造而非字符串拼接：值含引号时不会截断属性/注入标签
+                $('#SiteFormEntryInfoForm').append(
+                    $('<input type="hidden">').attr({ name: 'ids', 'data-field': 'ids' }).val(idsVal));
+            }
+            // 上传字段初始化：ViewGenerator 按字段输出 uploader() 调用（无上传字段时为空串，零开销）
+            
+            gtsys.initForm($('#SiteFormEntryInfoForm'));
+            gtsys.initSubmit($('[data-gtsys-submit]'));
+        });
+    });
+</script>
+{/block}

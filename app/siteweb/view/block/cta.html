@@ -1,0 +1,13 @@
+<section class="site-section">
+    <div class="site-container">
+        <div class="site-cta">
+            <h2>{$props['title']|default='开始合作'}</h2>
+            {if condition="!empty($props['html'])"}
+            <p>{$props['html']|raw}</p>
+            {/if}
+            {if condition="!empty($props['button'])"}
+            <a class="site-btn site-btn--secondary" href="{$props['button']['url']|default='#'}">{$props['button']['text']|default='联系我们'}</a>
+            {/if}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,626 @@
+/**
+ * API 调试台公共样式（2026-11-24）
+ *
+ * 两处页面共用：sys 后台「API 调试台」（app/sys/view/apidebug/index.html）与
+ * api 应用骨架内置调试页（蓝图 app/sys/template/api/view/debug/index.html → app/{应用}/view/debug/index.html）。
+ * 作用域一律挂在 #apiDebugRoot 上，不影响宿主页面其它区域。
+ *
+ * 版式：顶部命令条 + 左导航（接口清单）+ 右工作区（请求 → 响应）；页面本身不滚动，
+ *       左栏与右栏各自内滚，一次调试在视口内完成。
+ * 间距：全部容器级留白由 --ad-pad（10px）单点控制。
+ * 外观：沿用 sys 工具台的 layui 皮肤与卡片语汇；方法色只出现在方法徽章上。
+ *
+ * 页面专属差异各留一处，不写进本文件：
+ *   sys 页 —— .wrapper-content 的 20px 收到 10px（视图内联覆盖）；
+ *   api 内置页 —— body 的 10px 内边距（蓝图内联覆盖）。
+ */
+/* ===== 设计令牌（本页作用域，不污染其它页面） ===== */
+    #apiDebugRoot {
+        --ad-pad: 10px;                          /* 全页统一留白 */
+        --ad-bd: #e6e8eb;                        /* 分隔线 / 卡片描边 */
+        --ad-bg: #f7f8fa;                        /* 浅底（卡片头、代码块） */
+        --ad-bg-hover: #f2faf8;                  /* 悬停浅底（与主色同源） */
+        --ad-txt: #2b2f36;
+        /* 灰阶三档都按 WCAG AA 校过（白底）：#4b5563≈7.6:1，#6b7280≈4.8:1；
+           原 #9aa1ab 只有 2.6:1，路径与 placeholder 会糊在背景里。 */
+        --ad-txt-2: #4b5563;
+        --ad-txt-3: #6b7280;
+        /* 强调色 = 本页 layui 组件的主题青 #009688：主操作、当前选中、状态指示共用一支，
+           不在同一屏里再引入第二种强调色（按钮 teal + 链接蓝会读成两套语义）。
+           注：admin 后台主体（H+）的主色是 #1AB394，与本页分属不同 UI 体系；本页整页 layui 皮肤，
+           跟随 layui 才能与页内按钮同源（范围声明见 DESIGN.md 的 Overview）。
+           文字场景另用更深的 brand-ink：纯 #009688 作文字白底仅 3.7:1，未达 AA。 */
+        --ad-brand: #009688;
+        --ad-brand-ink: #00796b;
+        --ad-brand-weak: rgba(0, 150, 136, .14);
+        --ad-danger: #b3261e;
+        --ad-warn: #8a6100;
+        --ad-ok: #1a7f45;
+        --ad-r: 3px;
+        --ad-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+
+        display: flex;
+        flex-direction: column;
+        gap: var(--ad-pad);
+        /* 覆盖 layui-fluid 自带的左右 15px，页面留白只由外层 wrapper 的 10px 提供 */
+        padding: 0;
+        /* 视口内一屏：外层上下各 10px（sys 是 .wrapper-content、api 内置页是 body） */
+        height: calc(100vh - (var(--ad-pad) * 2));
+        min-height: 520px;
+        color: var(--ad-txt);
+        font-size: 13px;
+    }
+
+
+
+    /* ===== 浏览器表面（选区 / 焦点环 / 滚动条）——默认值不属于任何设计系统 ===== */
+    #apiDebugRoot ::selection { background: rgba(0, 150, 136, .20); }
+    #apiDebugRoot :focus-visible { outline: 2px solid rgba(0, 150, 136, .5); outline-offset: 1px; }
+    #apiDebugRoot .ad-scroll { scrollbar-width: thin; scrollbar-color: #c8ced6 transparent; }
+    #apiDebugRoot .ad-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    #apiDebugRoot .ad-scroll::-webkit-scrollbar-thumb { background: #ccd2da; border-radius: 4px; }
+    #apiDebugRoot .ad-scroll::-webkit-scrollbar-thumb:hover { background: #b4bcc7; }
+    #apiDebugRoot .ad-scroll::-webkit-scrollbar-track { background: transparent; }
+
+    /* ===== 开关关闭提示（JS 写 #adNotes；为空时不占位） ===== */
+    #apiDebugRoot #adNotes {
+        padding: var(--ad-pad);
+        border: 1px solid #ffe1a8;
+        border-left-width: 1px;
+        border-radius: var(--ad-r);
+        background: #fff8e6;
+        color: var(--ad-warn);
+        font-size: 12px;
+        line-height: 18px;
+    }
+    #apiDebugRoot #adNotes:empty { display: none; }
+
+    /* ===== 统一卡片语汇：无外边距，间距一律由 flex gap 给 ===== */
+    #apiDebugRoot .layui-card {
+        margin-bottom: 0;
+        border: 1px solid var(--ad-bd);
+        border-radius: var(--ad-r);
+        box-shadow: 0 1px 2px rgba(17, 24, 39, .04);
+    }
+    #apiDebugRoot .layui-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        /* 固定 38px 视觉高度，但上下留 10px 内边距（与全页留白同档，也避免文字贴描边） */
+        min-height: 38px;
+        padding: var(--ad-pad);
+        border-bottom: 1px solid var(--ad-bd);
+        background: var(--ad-bg);
+        border-radius: var(--ad-r) var(--ad-r) 0 0;
+        color: var(--ad-txt);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 18px;
+    }
+    #apiDebugRoot .layui-card-header .layui-icon { color: var(--ad-txt-2); font-size: 14px; }
+    #apiDebugRoot .layui-card-body { padding: var(--ad-pad); }
+
+    /* ===== 顶部命令条 ===== */
+    #apiDebugRoot .ad-toolbar { flex: 0 0 auto; }
+    #apiDebugRoot .ad-toolbar .layui-card-body { padding: var(--ad-pad); }
+    #apiDebugRoot .ad-toolbar-form {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--ad-pad);
+        /* 右侧让出 76px 给 common/_container 的右上浮动工具（刷新 / 新窗口），避免压住按钮 */
+        padding-right: 76px;
+    }
+    #apiDebugRoot .ad-tb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    #apiDebugRoot .ad-tb-label {
+        color: var(--ad-txt-2);
+        font-size: 12px;
+        white-space: nowrap;
+    }
+    #apiDebugRoot .ad-tb-app { width: 230px; }
+    #apiDebugRoot .ad-tb-mode { width: 150px; }
+    #apiDebugRoot .ad-tb-sep {
+        width: 1px;
+        height: 20px;
+        background: var(--ad-bd);
+    }
+    #apiDebugRoot .ad-tb-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+    }
+    /* layui 原生 select 在本页统一压到 32px 高、13px 字号（工具条密度） */
+    #apiDebugRoot .ad-tb .layui-input-inline,
+    #apiDebugRoot .ad-tb select { width: 100%; }
+    #apiDebugRoot .ad-tb .layui-form-select dl { top: 34px; }
+
+    /* ===== 主体两栏 ===== */
+    #apiDebugRoot .ad-main {
+        display: flex;
+        gap: var(--ad-pad);
+        flex: 1 1 auto;
+        min-height: 0;                            /* 关键：允许子项内部滚动而不是撑破 */
+    }
+
+    /* 左：接口导航 */
+    #apiDebugRoot .ad-side {
+        flex: 0 0 320px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+    #apiDebugRoot .ad-side .layui-card-header { justify-content: space-between; }
+    #apiDebugRoot .ad-count {
+        color: var(--ad-txt-3);
+        font-size: 12px;
+        font-weight: 400;
+    }
+    #apiDebugRoot .ad-side-search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: var(--ad-pad);
+        border-bottom: 1px solid var(--ad-bd);
+    }
+    #apiDebugRoot .ad-side-search .layui-icon {
+        position: absolute;
+        left: calc(var(--ad-pad) + 8px);
+        color: var(--ad-txt-3);
+        font-size: 14px;
+        pointer-events: none;
+    }
+    #apiDebugRoot .ad-side-search input {
+        width: 100%;
+        height: 32px;
+        padding: 0 28px 0 30px;
+        border: 1px solid var(--ad-bd);
+        border-radius: var(--ad-r);
+        background: #fff;
+        color: var(--ad-txt);
+        font-size: 13px;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    #apiDebugRoot .ad-side-search input::placeholder { color: var(--ad-txt-3); }
+    #apiDebugRoot .ad-side-search input:hover { border-color: #cfd5dd; }
+    #apiDebugRoot .ad-side-search input:focus {
+        border-color: var(--ad-brand);
+        box-shadow: 0 0 0 2px rgba(0, 150, 136, .14);
+        outline: none;
+    }
+    #apiDebugRoot #adSearchClear {
+        position: absolute;
+        right: calc(var(--ad-pad) + 3px);
+        display: none;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #eceff3;
+        color: var(--ad-txt-2);
+        font-size: 13px;
+        line-height: 22px;
+        cursor: pointer;
+    }
+    #apiDebugRoot #adSearchClear:hover { background: #dfe4ea; color: var(--ad-txt); }
+    #apiDebugRoot #adSearchClear.is-on { display: block; }
+
+    #apiDebugRoot .ad-side-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: var(--ad-pad);
+    }
+
+    /* 清单：分组 + 条目（条目水平内边距与容器同 10px，形成一条对齐线） */
+    #apiDebugRoot .ad-list { font-size: 13px; min-height: 120px; }
+    #apiDebugRoot .ad-group { margin-bottom: 6px; }
+    #apiDebugRoot .ad-group:last-child { margin-bottom: 0; }
+    #apiDebugRoot .ad-group-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: var(--ad-r);
+        color: var(--ad-txt-2);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    #apiDebugRoot .ad-group-title:hover { background: var(--ad-bg); color: var(--ad-txt); }
+    #apiDebugRoot .ad-group-title .layui-icon {
+        color: var(--ad-txt-3);
+        font-size: 12px;
+        transition: transform .15s ease;
+    }
+    #apiDebugRoot .ad-group-title.is-folded .layui-icon { transform: rotate(-90deg); }
+    #apiDebugRoot .ad-group-title .ad-group-num {
+        margin-left: auto;
+        color: var(--ad-txt-3);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+    #apiDebugRoot .ad-group-body { padding-top: 2px; }
+
+    #apiDebugRoot .ad-item {
+        display: block;
+        padding: 5px var(--ad-pad);
+        margin: 0;
+        border-radius: var(--ad-r);
+        color: var(--ad-txt);
+        text-decoration: none;
+        line-height: 20px;
+        transition: background .12s ease;
+    }
+    #apiDebugRoot .ad-item:hover { background: var(--ad-bg-hover); }
+    #apiDebugRoot .ad-item-active { background: #e8f4f1 !important; box-shadow: inset 2px 0 0 var(--ad-brand); }
+    #apiDebugRoot .ad-item-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+    }
+    #apiDebugRoot .ad-item-name {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #apiDebugRoot .ad-item-flag {
+        flex: 0 0 auto;
+        padding: 0 4px;
+        border-radius: 2px;
+        background: #fdecea;
+        color: var(--ad-danger);
+        font-size: 10px;
+        line-height: 16px;
+    }
+    #apiDebugRoot .ad-item-path {
+        display: block;
+        overflow: hidden;
+        color: var(--ad-txt-3);
+        font-family: var(--ad-mono);
+        font-size: 11px;
+        line-height: 16px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #apiDebugRoot .ad-item-danger .ad-item-name { color: var(--ad-danger); }
+    #apiDebugRoot .ad-item-recent .ad-item-name { color: var(--ad-txt-2); }
+
+    /* 方法徽章：覆盖 layui 的胶囊底色（layui-bg-* 带 !important，故这里也必须 !important），
+       改用低饱和语义色；内置页没有 #apiDebugRoot 作用域，仍用 layui 原色（零回退）。 */
+    #apiDebugRoot .ad-m {
+        flex: 0 0 auto;
+        min-width: 42px;
+        padding: 0 5px !important;
+        border-radius: 2px !important;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 16px;
+        letter-spacing: .02em;
+        text-align: center;
+    }
+    #apiDebugRoot .ad-m-get { background: #e8f7ee !important; color: var(--ad-ok) !important; }
+    #apiDebugRoot .ad-m-post { background: #e8f2ff !important; color: #1666c0 !important; }
+    #apiDebugRoot .ad-m-put,
+    #apiDebugRoot .ad-m-patch { background: #fff4e0 !important; color: #9a6100 !important; }
+    #apiDebugRoot .ad-m-delete { background: #fdecea !important; color: var(--ad-danger) !important; }
+    #apiDebugRoot .ad-m-other { background: #f0f2f5 !important; color: var(--ad-txt-2) !important; }
+
+    /* 空态：教用户下一步做什么，而不是只说"没有" */
+    #apiDebugRoot .ad-empty {
+        padding: 14px var(--ad-pad);
+        border: 1px dashed var(--ad-bd);
+        border-radius: var(--ad-r);
+        color: var(--ad-txt-2);
+        font-size: 12px;
+        line-height: 20px;
+    }
+    #apiDebugRoot .ad-empty b { color: var(--ad-txt); font-weight: 600; }
+    #apiDebugRoot .ad-empty code {
+        padding: 1px 4px;
+        border-radius: 2px;
+        background: var(--ad-bg);
+        color: #b3261e;
+        font-family: var(--ad-mono);
+        font-size: 11px;
+    }
+    #apiDebugRoot .ad-empty .layui-icon { color: var(--ad-txt-3); margin-right: 4px; }
+
+    /* ===== 右：工作区（请求在上、响应占满剩余高度） ===== */
+    #apiDebugRoot .ad-work {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: var(--ad-pad);
+        min-height: 0;
+        min-width: 0;
+    }
+    #apiDebugRoot .ad-req { flex: 0 0 auto; }
+
+    /* 选中接口摘要：放进「请求」卡头右侧，替代原先只在按钮旁的一句灰字 */
+    #apiDebugRoot .ad-selected {
+        margin-left: auto;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--ad-txt-2);
+        font-size: 12px;
+        font-weight: 400;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #apiDebugRoot .ad-kbd {
+        flex: 0 0 auto;
+        padding: 0 5px;
+        border: 1px solid var(--ad-bd);
+        border-radius: 2px;
+        background: #fff;
+        color: var(--ad-txt-3);
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 16px;
+    }
+
+    #apiDebugRoot .ad-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: var(--ad-pad);
+    }
+    #apiDebugRoot .ad-row:last-of-type { margin-bottom: 0; }
+    #apiDebugRoot .ad-method { flex: 0 0 96px; }
+    #apiDebugRoot .ad-method select { width: 100%; }
+    #apiDebugRoot .ad-path,
+    #apiDebugRoot .ad-auth {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 32px;
+        font-family: var(--ad-mono);
+        font-size: 12px;
+    }
+    #apiDebugRoot .ad-uid {
+        flex: 0 0 150px;
+        height: 32px;
+        font-family: var(--ad-mono);
+        font-size: 12px;
+    }
+    #apiDebugRoot .ad-label-mini {
+        flex: 0 0 auto;
+        color: var(--ad-txt-3);
+        font-size: 11px;
+    }
+    #apiDebugRoot .layui-input {
+        height: 32px;
+        border-color: var(--ad-bd);
+        border-radius: var(--ad-r);
+        font-size: 13px;
+    }
+    #apiDebugRoot .layui-input:hover { border-color: #cfd5dd !important; }
+    #apiDebugRoot .layui-input:focus {
+        border-color: var(--ad-brand) !important;
+        box-shadow: 0 0 0 2px rgba(0, 150, 136, .14);
+    }
+    #apiDebugRoot .layui-textarea {
+        border-color: var(--ad-bd);
+        border-radius: var(--ad-r);
+        font-family: var(--ad-mono);
+        font-size: 12px;
+    }
+    #apiDebugRoot .layui-textarea:hover { border-color: #cfd5dd !important; }
+    #apiDebugRoot .layui-textarea:focus {
+        border-color: var(--ad-brand) !important;
+        box-shadow: 0 0 0 2px rgba(0, 150, 136, .14);
+    }
+
+    /* Tab：标题行压到 34px，内容区 10px 上留白 */
+    #apiDebugRoot .layui-tab { margin: 0; }
+    #apiDebugRoot .layui-tab-title { border-bottom-color: var(--ad-bd); }
+    #apiDebugRoot .layui-tab-title li {
+        min-width: 0;
+        padding: 0 12px;
+        color: var(--ad-txt-2);
+        font-size: 13px;
+        line-height: 34px;
+        cursor: pointer;
+        transition: color .15s ease;
+    }
+    #apiDebugRoot .layui-tab-title li:hover { color: var(--ad-txt); }
+    #apiDebugRoot .layui-tab-title .layui-this { color: var(--ad-brand-ink); }
+    #apiDebugRoot .layui-tab-title .layui-this:after { height: 34px; border-bottom-width: 2px; }
+    #apiDebugRoot .layui-tab-content { padding: var(--ad-pad) 0 0; }
+    #apiDebugRoot .ad-req .layui-tab-content {
+        max-height: 32vh;                        /* 字段多时区内滚动，响应区不被顶掉 */
+        overflow: auto;
+    }
+    /* 矮视口（如 768 高的笔记本）再收一档：给响应区留出可读高度，又不至于只露出两行字段 */
+    @media (max-height: 820px) {
+        #apiDebugRoot .ad-req .layui-tab-content { max-height: 26vh; }
+    }
+
+    #apiDebugRoot .ad-send-row {
+        display: flex;
+        align-items: center;
+        gap: var(--ad-pad);
+        padding-top: var(--ad-pad);
+        margin-top: var(--ad-pad);
+        border-top: 1px dashed var(--ad-bd);
+        flex-wrap: wrap;
+    }
+    #apiDebugRoot #adHint {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--ad-txt-3);
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #apiDebugRoot .layui-btn {
+        border-radius: var(--ad-r);
+        font-size: 12px;
+        transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    #apiDebugRoot .layui-btn-sm { height: 30px; line-height: 30px; padding: 0 12px; }
+    #apiDebugRoot #adSend { height: 32px; line-height: 32px; padding: 0 16px; }
+    #apiDebugRoot #adSend[disabled] { opacity: .72; cursor: progress; }
+    #apiDebugRoot .layui-btn-primary:hover { border-color: #cfd5dd; color: var(--ad-txt); }
+
+    /* 危险操作确认：只有选中删除族接口时才出现（JS 控制 display） */
+    #apiDebugRoot #adConfirmWrap {
+        display: none;
+        align-items: center;
+        padding: 0 8px;
+        border: 1px solid #ffd8d2;
+        border-radius: var(--ad-r);
+        background: #fff6f4;
+    }
+
+    /* 响应区：占满「请求」之后剩余的高度，内容区内滚动。
+       min-height 必须为 0：给硬下限会在矮视口把整栏顶出容器（实测 900 高时溢出 9px）。 */
+    #apiDebugRoot .ad-resp {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+    #apiDebugRoot .ad-resp > .layui-card-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+    #apiDebugRoot .ad-resp .layui-tab {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    #apiDebugRoot .ad-resp .layui-tab-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+    #apiDebugRoot .ad-resp .layui-tab-item { height: 100%; }
+    #apiDebugRoot .ad-resp pre {
+        max-height: none;
+        height: 100%;
+        min-height: 60px;
+        margin: 0;
+        padding: var(--ad-pad);
+        border: 1px solid var(--ad-bd);
+        border-radius: var(--ad-r);
+        background: var(--ad-bg);
+        color: #2b2f36;
+        font-family: var(--ad-mono);
+        font-size: 12px;
+        line-height: 18px;
+        white-space: pre-wrap;
+        word-break: break-all;
+        overflow: auto;
+    }
+    /* 响应状态 chip：覆盖 layui-badge 的胶囊形，压成工具条高度 */
+    #apiDebugRoot #adHttpCode,
+    #apiDebugRoot #adBizStatus {
+        padding: 0 6px;
+        border-radius: 2px;
+        font-size: 11px;
+        line-height: 18px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+    #apiDebugRoot .ad-meta {
+        color: var(--ad-txt-3);
+        font-size: 11px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    #apiDebugRoot .ad-resp-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    /* 「接口说明」明细表：表头浅底、行高紧凑 */
+    #apiDebugRoot .layui-table { margin: 6px 0 12px; }
+    #apiDebugRoot .layui-table th {
+        background: var(--ad-bg);
+        color: var(--ad-txt-2);
+        font-size: 12px;
+        font-weight: 600;
+    }
+    #apiDebugRoot .layui-table td { font-size: 12px; }
+    #apiDebugRoot .layui-table code {
+        padding: 1px 4px;
+        border-radius: 2px;
+        background: var(--ad-bg);
+        color: #b3261e;
+        font-family: var(--ad-mono);
+        font-size: 11px;
+    }
+
+    /* 字段区：两列栅格，标签正常字重、字段名单等宽 */
+    #apiDebugRoot .ad-field { margin-bottom: 8px; }
+    #apiDebugRoot .ad-field > label {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--ad-txt-2);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 18px;
+    }
+    #apiDebugRoot .ad-field > label code {
+        padding: 0 3px;
+        border-radius: 2px;
+        background: var(--ad-bg);
+        color: var(--ad-txt-3);
+        font-family: var(--ad-mono);
+        font-size: 11px;
+    }
+    #apiDebugRoot .ad-field .ad-req-star { color: var(--ad-danger); }
+    #apiDebugRoot .ad-field .ad-tip { color: var(--ad-txt-3); font-size: 11px; }
+
+    /* layui 表单内 label 与输入块的既有宽度，保持原始请求页对齐（原 82/112） */
+    #apiDebugRoot .layui-form-label {
+        width: 82px;
+        padding: 9px var(--ad-pad);
+        color: var(--ad-txt-2);
+        font-size: 12px;
+    }
+    #apiDebugRoot .layui-input-block { margin-left: 112px; }
+    #apiDebugRoot .layui-word-aux { color: var(--ad-txt-3); font-size: 12px; }
+    #apiDebugRoot .layui-badge-rim {
+        height: 18px;
+        padding: 0 6px;
+        border-radius: 2px;
+        color: var(--ad-txt-2);
+        font-size: 11px;
+        line-height: 16px;
+    }
+
+    /* 文件输入：交给 gtsys-file-drop 增强成拖拽区，这里只兜底原生外观 */
+    #apiDebugRoot #adFiles { padding: 4px 8px; height: auto; }
+    #apiDebugRoot #adFilesInfo { padding-top: 4px; line-height: 18px; }
+
+    /* ===== 响应式：<992px 纵向堆叠，页面恢复整页滚动 ===== */
+    @media (max-width: 991px) {
+        #apiDebugRoot { height: auto; min-height: 0; }
+        #apiDebugRoot .ad-main { flex-direction: column; }
+        #apiDebugRoot .ad-side { flex: 0 0 auto; max-height: 320px; }
+        #apiDebugRoot .ad-work { min-height: 480px; }
+        #apiDebugRoot .ad-toolbar-form { padding-right: 0; }
+        #apiDebugRoot .ad-tb-app,
+        #apiDebugRoot .ad-tb-mode { flex: 1 1 160px; width: auto; }
+        #apiDebugRoot .ad-tb-actions { margin-left: 0; }
+        #apiDebugRoot .ad-req .layui-tab-content { max-height: none; }
+        #apiDebugRoot .ad-resp { min-height: 320px; }
+    }

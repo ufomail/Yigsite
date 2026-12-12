@@ -1,0 +1,17 @@
+{/* 数据指标（2026-12-01 契约对齐）：补副标题输出。 */}
+<section class="site-section">
+    <div class="site-container">
+        <h2 class="site-section__title">{$props['title']|default=''}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-stats">
+            {volist name="props.items" id="item"}
+            <div class="site-stat">
+                <strong class="site-stat__value">{$item['value']|default=''}</strong>
+                <span class="site-stat__label">{$item['label']|default=''}</span>
+            </div>
+            {/volist}
+        </div>
+    </div>
+</section>

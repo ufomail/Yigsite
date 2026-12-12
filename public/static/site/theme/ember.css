@@ -1,0 +1,127 @@
+/* ==========================================================================
+   主题包：炭火运动（ember）
+   设计参考：汽车 / 运动 / 力量感
+   用法：cd_site.theme_code = 'ember'（后台「站点管理 → 主题」选择）
+   只覆盖 tokens + 少量组件微调，HTML 结构不变（见 public/static/site/css/tokens.css）
+   ========================================================================== */
+
+:root {
+    --color-brand: #e03c1f;
+    --color-brand-strong: #b52c13;
+    --color-brand-soft: #fdece9;
+    --color-text: #f4ece9;
+    --color-text-muted: #c2b0a8;
+    --color-bg: #121110;
+    --color-bg-soft: #1b1917;
+    --color-border: #2e2a27;
+    --color-footer-bg: #0a0908;
+    --color-footer-text: #c4b8b0;
+
+    /* 主按钮配色：生成期按 WCAG 4.5:1 算好，不在运行期判断 */
+    --color-btn-bg: #d5391d;
+    --color-btn-bg-strong: #b52c13;
+    --color-btn-ink: #ffffff;
+
+    /* 焦点环：与底色对比 ≥3:1（深色主题若沿用浏览器默认环会 1:1 看不清） */
+    --color-focus: #e03c1f;
+
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+}
+
+/* 深色表面：tokens.css 里这些组件硬编码了 #fff，必须逐一覆盖 */
+.site-card,
+.site-stat,
+.site-faq__item,
+.site-form,
+.site-table-wrap,
+.site-nav__mobile-panel,
+.site-nav__sub,
+.site-filter__item,
+.site-pager__btn,
+.site-pager__item,
+.site-btn--secondary {
+    background: var(--color-bg-soft);
+    border-color: var(--color-border);
+}
+
+.site-header {
+    background: rgba(11, 16, 24, .82);
+    border-bottom-color: var(--color-border);
+}
+
+.site-table thead th {
+    background: var(--color-brand);
+    color: #07121b;
+}
+
+.site-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, .03);
+}
+
+.site-hero {
+    background:
+        radial-gradient(900px 420px at 78% -10%, rgba(77, 155, 255, .18), transparent 60%),
+        linear-gradient(180deg, #0b1018 0%, #0e141d 100%);
+}
+
+.site-hero::after {
+    opacity: .5;
+}
+
+.site-section--soft {
+    background: var(--color-bg-soft);
+}
+
+.site-card__title,
+.site-card__desc,
+.site-price__amount {
+    color: var(--color-text);
+}
+
+.site-btn--primary {
+    /* 不再写死深墨色：交给 --color-btn-ink（生成期按对比度算过）。
+       写死 #07121b 会让深红底(ember)/青底(neon)的按钮掉到 4:1 以下。 */
+    color: var(--color-btn-ink);
+}
+
+/* 强对比营销：超大字号、厚重字重、强调块 */
+.site-hero__title {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 900;
+    letter-spacing: -.04em;
+}
+
+.site-section__title {
+    font-weight: 900;
+    letter-spacing: -.03em;
+}
+
+.site-btn--primary {
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    letter-spacing: .02em;
+}
+
+.site-card {
+    border-width: 2px;
+}
+
+.site-card__title {
+    font-weight: 800;
+}
+
+.site-hero__eyebrow {
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+}
+
+.site-cta {
+    border-radius: var(--radius-md);
+}
+
+.site-cta h2 {
+    font-weight: 900;
+}

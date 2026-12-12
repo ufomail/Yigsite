@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="avatar tech 头像示意">
+
+  <defs>
+    <linearGradient id="a-g" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(160 .5 .5)">
+      <stop offset="0" stop-color="#5b5bd6"/>
+      <stop offset="0.55" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="a-r" cx="0.72" cy="0.18" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="a-veil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1020" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#0b1020" stop-opacity="0.62"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#a-g)"/>
+  <circle cx="210" cy="150" r="120" fill="#fff" opacity="0.08"/>
+  <circle cx="200" cy="158" r="62" fill="#ffffff" opacity="0.82"/>
+  <path d="M92 400c0-62 48-112 108-112s108 50 108 112z" fill="#ffffff" opacity="0.82"/>
+</svg>

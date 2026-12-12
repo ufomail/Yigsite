@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="96" viewBox="0 0 320 96" role="img" aria-label="logo nature logo 示意">
+  <rect width="320" height="96" fill="none"/>
+  <g transform="translate(24 24) rotate(-17 24 24)">
+    <rect width="48" height="48" rx="12" fill="#2f7d4f"/>
+    <path d="M14 34l10-12 10 12z" fill="#fff" opacity="0.9"/>
+  </g>
+  <rect x="92" y="36" width="173" height="12" rx="6" fill="#12211a" opacity="0.72"/>
+  <rect x="92" y="56" width="71" height="8" rx="4" fill="#12211a" opacity="0.32"/>
+</svg>

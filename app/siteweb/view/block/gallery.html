@@ -1,0 +1,23 @@
+<section class="site-section">
+    <div class="site-container">
+        {if condition="!empty($props['eyebrow'])"}
+        <span class="site-section__eyebrow">{$props['eyebrow']}</span>
+        {/if}
+        <h2 class="site-section__title">{$props['title']|default='案例图集'}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-gallery site-gallery--{$props['columns']|default='3'}{if condition="!empty($props['axis']) and $props['axis'] eq 'horizontal'"} site-gallery--horizontal{/if}" data-lightbox-group="gallery-{$block['block_key']|default='gallery'}">
+            {volist name="props.items" id="item"}
+            <figure class="site-gallery__item">
+                <a href="{$item['image']|default='#'}" target="_blank" rel="noopener" data-lightbox>
+                    {:site_picture($item['image'] ?? '', $item['title'] ?? '')}
+                </a>
+                {if condition="!empty($item['title'])"}
+                <figcaption class="site-gallery__cap">{$item['title']}</figcaption>
+                {/if}
+            </figure>
+            {/volist}
+        </div>
+    </div>
+</section>

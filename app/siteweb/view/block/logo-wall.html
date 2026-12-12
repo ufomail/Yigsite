@@ -1,0 +1,16 @@
+{/* logo 墙（2026-12-01 契约对齐）：读契约的 items（image/title/link）；存量 images 字符串数组由 Base::normalizeBlockProps 转成 items。注意：注释体内不要再写花括号，会被模板解析器当变量打断、原样输出到页面。 */}
+<section class="site-section">
+    <div class="site-container">
+        <h2 class="site-section__title">{$props['title']|default=''}</h2>
+        {if condition="!empty($props['subtitle'])"}
+        <p class="site-section__subtitle">{$props['subtitle']}</p>
+        {/if}
+        <div class="site-logos">
+            {volist name="props.items" id="item"}
+            {if condition="!empty($item['image'])"}
+            <img src="{$item['image']}" alt="{$item['title']|default=''}" loading="lazy">
+            {/if}
+            {/volist}
+        </div>
+    </div>
+</section>
