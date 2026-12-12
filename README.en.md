@@ -6,7 +6,7 @@
 English ｜ [简体中文](README.md)
 
 - Version: `v0.1.0` · Built: `2026-12-13`
-- Size: 57.8 MB / 6118 files (vendored, no `composer install` needed)
+- Size: 57.2 MB / 6122 files (vendored, no `composer install` needed)
 - Runtime: PHP 8.0+ (verified on 8.4)
 - License: MIT (see `LICENSE`)
 
