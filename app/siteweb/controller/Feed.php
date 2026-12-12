@@ -351,6 +351,16 @@ class Feed extends Base
         ];
 
         // 普通页面（首页已在上面）
+        // 频道外壳页（slug 与频道路径同名，如 `cases`）不单独收录：`/p/cases` 与 `/cases`
+        // 是同一份内容的两个入口，同时提交会形成重复 URL，而外壳页本身也没有独立正文。
+        $channelSlugs = [];
+        foreach ($this->contentTypes() as $def) {
+            $ch = $def['channel'] ?? null;
+            if (is_array($ch) && !empty($ch['path'])) {
+                $channelSlugs[] = trim((string) $ch['path'], '/');
+            }
+        }
+
         $pages = SitePage::where('site_id', $this->site->id)
             ->where('status', 1)
             ->whereNull('delete_time')
@@ -360,6 +370,9 @@ class Feed extends Base
 
         foreach ($pages as $page) {
             if ((int) $page['is_home'] === 1) {
+                continue;
+            }
+            if (in_array(trim((string) $page['slug']), $channelSlugs, true)) {
                 continue;
             }
             $urls[] = [
@@ -394,7 +407,17 @@ class Feed extends Base
             $urls[] = ['loc' => $domain . $channel['path'], 'lastmod' => $today, 'priority' => '0.9'];
         }
 
-        // 分类页（只收录启用分类）
+        // 分类页（只收录启用分类，且该分类下确实有已发布内容）
+        // 2026-12-13：空分类页与空频道页同性质——200 但无内容，提交只会稀释站点质量。
+        // 注：这里判断的是「内容直接挂在分类上」；当前站群的分类都是单层，
+        // 若将来出现父子分类，父分类需改用后代分类集合判断（Page::categoryDescendantIds）。
+        $usedCatIds = array_map('intval', SiteContent::where('site_id', $this->site->id)
+            ->where('status', 1)
+            ->whereNull('delete_time')
+            ->where('category_id', '>', 0)
+            ->group('category_id')
+            ->column('category_id'));
+
         $categories = SiteContentCategory::where('site_id', $this->site->id)
             ->where('status', 1)
             ->whereNull('delete_time')
@@ -403,6 +426,9 @@ class Feed extends Base
             ->toArray();
 
         foreach ($categories as $category) {
+            if (!in_array((int) $category['id'], $usedCatIds, true)) {
+                continue;
+            }
             $urls[] = [
                 'loc'      => $domain . '/category/' . $category['slug'],
                 'lastmod'  => $today,
