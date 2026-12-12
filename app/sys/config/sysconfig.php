@@ -66,7 +66,7 @@ return [
                 'label'       => '系统名称',
                 'type'        => 1,
                 'required'    => true,
-                'placeholder' => '例如：广推数据中台',
+                'placeholder' => '例如：艺个站',
                 'section'     => 'brand',
             ],
             'site_logo'      => [

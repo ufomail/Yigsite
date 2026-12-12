@@ -1,6 +1,6 @@
 <?php
 return array (
-  'site_title' => '广推数据中台',
+  'site_title' => '艺个站',
   'site_logo' => '/admin/img/logo.png',
   'keyword' => 'aasd',
   'description' => 'asdfasdfasdf

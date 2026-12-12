@@ -77,7 +77,7 @@
                             },
                             "example": {
                                 "username": "admin",
-                                "password": "abc123"
+                                "password": "demo123"
                             }
                         }
                     }
@@ -525,7 +525,7 @@
                                 "additionalProperties": true
                             },
                             "example": {
-                                "name": "广推展会",
+                                "name": "示例展会",
                                 "code": "expo2",
                                 "theme_code": "nova",
                                 "layout_key": "default",

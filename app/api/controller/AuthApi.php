@@ -35,7 +35,7 @@ class AuthApi extends Api
      * 账号密码登录
      *
      * POST /api/auth/login
-     * Body: {"username":"admin","password":"abc123"}
+     * Body: {"username":"admin","password":"demo123"}
      *
      * @return \think\response\Json
      */

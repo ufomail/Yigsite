@@ -193,7 +193,7 @@ return [
 	
 	'upload_hash_status'=>true,	//检测是否存在已上传的图片并返回原来的图片路径 true 检测 false 不检测  默认为true如果不设置
 	'filed_name_status'=>false,		//true 设置字段时自动读取拼音作为字段名
-	'captcha_master'	=> '9527',				//万能验证码，开发测试环境使用，生产环境请勿设置
+	'captcha_master'	=> '',				//万能验证码：留空即关闭。实际闸门读的是 config('base.captcha_master')（.env 的 CAPTCHA_MASTER），本键为历史遗留、无人读取
 
 	'reset_button_status'=> false,	//列表搜索重置按钮状态 true开启 false关闭 需要重新生成
 	'api_upload_auth'=> true,	//api应用上传是否验证token  true 验证 false不验证 需要重新生成
@@ -203,7 +203,7 @@ return [
 		'api_comment'=>true,	//api接口详细注释 true生成 false不生成  
 		'file_comment'=>true,	//文件头部注释  true生成 false不生成
 		'author'=>'guangtui',
-		'contact'=>'ufomail@foxmail.com',
+		'contact'=>'',
 	],
 	'layui'=>'v2.13.6',//layui 的版本号，用于更新
 	

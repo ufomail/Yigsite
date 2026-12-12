@@ -86,7 +86,7 @@ class Site extends Api
      * 新建站点
      *
      * POST /api/sites
-     * Body: {"name":"广推展会","code":"expo2","theme_code":"nova","layout_key":"default",
+     * Body: {"name":"示例展会","code":"expo2","theme_code":"nova","layout_key":"default",
      *        "seo_title":"...","seo_description":"...","logo":"/uploads/...","status":1,
      *        "with_defaults":1}
      *

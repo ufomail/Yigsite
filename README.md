@@ -57,7 +57,54 @@ database/yigsite.db      # 唯一的数据文件（SQLite）：站点/页面/区
 public/uploads/          # 上传的图片（默认空）
 ```
 
-备份 = 复制 `database/` 目录；迁移 = 整包拷贝。没有外部依赖，也没有云服务锁定。
+备份 = 复制 `database/` 与 `public/uploads/` 两个目录；迁移 = 整包拷贝。没有外部依赖，也没有云服务锁定。
+
+## 3.5 文件存储：默认本地，可切对象存储
+
+**默认（本包当前状态）：本地磁盘**
+
+- 落盘根目录：`public/uploads`（`config/filesystem.php` 的 `public` 盘，URL 前缀 `/uploads`）
+- 目录规则：`public/uploads/site/{站点code}/{年月}/文件名`；无站点归属时是 `public/uploads/{年月}/`
+- 元数据：每次上传在 `cd_file` 记一行（路径 / 哈希 / 上传者 / 站点），用于秒传去重与素材库
+- 对外访问：直接走 `/uploads/...` 静态文件，不需要任何云服务
+
+**要存到阿里云 OSS：改 5 处**
+
+1. `.env` 的 `[APP]` 段填密钥（**不要写进 `config/my.php`**，那个文件会被提交）：
+
+```ini
+[APP]
+ALI_OSS_ACCESS_KEY_ID = 你的AccessKeyId
+ALI_OSS_ACCESS_KEY_SECRET = 你的AccessKeySecret
+```
+
+2. `config/my.php` 打开开关并填桶信息：
+
+```php
+'oss_status'             => true,                              // 总开关：true = 走对象存储
+'oss_upload_type'        => 'server',                          // server = 服务端上传；client = 浏览器直传
+'oss_default_type'       => 'ali',                             // ali | qiniuyun
+'ali_oss_endpoint'       => 'oss-cn-shenzhen.aliyuncs.com',    // 地域节点
+'ali_oss_bucket'         => '你的桶名',
+```
+
+3. **桶权限设为「公共读」**。代码里的访问地址是拼出来的：
+   `https://{bucket}.{endpoint}/{objectKey}`，桶私有会 403。
+
+4. 对象键与本地同构：`site/{站点code}/{年月}/xxx.png`，便于按站点备份/清理。
+
+5. 验证：后台上传一张图 → 看返回 URL 是否已是 `https://桶名.节点/...` →
+   再查 `cd_file` 最新一行的 `filepath` 是否为该 URL。
+
+**七牛云**：`oss_default_type` 改 `qiniuyun`，填 `qny_oss_accessKey` / `qny_oss_secretKey`，
+外加 **`qny_oss_domain`**（七牛必须有自己的访问域名，阿里云不需要单独配）。
+
+**两个已知边界（如实说明）**
+
+- **CDN / 自定义域名**：阿里云分支没有独立「访问域名」配置，URL 由 `endpoint + bucket` 拼成；
+  想用 CDN 需要改 `extend/utils/oss/OssService.php` 或在前面套一层反代。
+- **切换不迁移**：`oss_status` 一旦打开，**新上传**走 OSS；已在 `public/uploads` 的历史文件仍按原 URL 访问，
+  不会自动搬到 OSS。要迁移需自己同步对象并改 `cd_file.filepath`。
 
 ## 4. 目录速览
 
