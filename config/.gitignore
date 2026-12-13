@@ -1,7 +1,0 @@
-/composer.lock
-/vendor
-.idea
-.DS_Store
-# 金蝶云星辰连接凭据（明文 ClientId/Secret，禁提交；示例模板见 config/jdy/*.ini.example）
-/jdy/*.ini
-/kingdee.php

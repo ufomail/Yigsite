@@ -6,7 +6,7 @@
 [English](README.en.md) ｜ 简体中文
 
 - 版本：`v0.1.0`　构建日期：`2026-12-13`
-- 体积：55.4 MB / 5459 个文件（含 vendor，无需 composer install）
+- 体积：55.4 MB / 5460 个文件（含 vendor，无需 composer install）
 - 环境：PHP 8.0+（本包在 8.4 上验证）
 - 许可证：MIT（见 `LICENSE`）
 
