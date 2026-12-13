@@ -1,0 +1,76 @@
+{
+  "dry_run": 1,
+  "mode": "merge",
+  "blueprint": {
+    "site": {
+      "name": "示例站点",
+      "code": "example",
+      "theme_code": "nova",
+      "layout_key": "default",
+      "default_lang": "zh-cn",
+      "seo_title": "示例站点",
+      "seo_description": "用于验证 API 接入的最小站点",
+      "status": 1
+    },
+    "pages": [
+      {
+        "title": "首页",
+        "slug": "home",
+        "is_home": 1,
+        "layout_key": "default",
+        "status": 1,
+        "blocks": [
+          {
+            "block_type": "nav",
+            "block_key": "nav-main",
+            "title": "主导航",
+            "region": "header",
+            "config": { "cta_text": "联系我们", "cta_url": "/p/contact" }
+          },
+          {
+            "block_type": "hero",
+            "block_key": "hero-home",
+            "title": "首屏",
+            "region": "main",
+            "config": {
+              "title": "示例站点",
+              "subtitle": "验证 API 接入的最小页面：先干跑，再落库。",
+              "ctas": [{ "text": "联系我们", "url": "/p/contact", "style": "primary" }]
+            }
+          },
+          {
+            "block_type": "feature-grid",
+            "block_key": "feature-home",
+            "title": "能力",
+            "region": "main",
+            "config": {
+              "title": "能做什么",
+              "items": [
+                { "title": "建站", "desc": "蓝图一次落地，可重放" },
+                { "title": "运维", "desc": "巡检评分 + 发布快照" }
+              ]
+            }
+          },
+          {
+            "block_type": "footer-links",
+            "block_key": "footer-links",
+            "title": "页脚导航",
+            "region": "footer",
+            "config": {}
+          },
+          {
+            "block_type": "copyright",
+            "block_key": "footer-copy",
+            "title": "版权",
+            "region": "footer",
+            "config": {}
+          }
+        ]
+      }
+    ],
+    "menus": {
+      "header": [{ "title": "首页", "url": "/" }],
+      "footer": []
+    }
+  }
+}

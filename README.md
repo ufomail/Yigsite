@@ -6,7 +6,7 @@
 [English](README.en.md) ｜ 简体中文
 
 - 版本：`v0.1.0`　构建日期：`2026-12-13`
-- 体积：55.1 MB / 5432 个文件（含 vendor，无需 composer install）
+- 体积：55.4 MB / 5459 个文件（含 vendor，无需 composer install）
 - 环境：PHP 8.0+（本包在 8.4 上验证）
 - 许可证：MIT（见 `LICENSE`）
 
@@ -120,7 +120,33 @@ ALI_OSS_ACCESS_KEY_SECRET = 你的AccessKeySecret
 - **不支持 CDN / 自定义域名**：阿里云分支没有独立「访问域名」配置，URL 由 `bucket + endpoint` 硬拼。
 - **切换不迁移**：`oss_status` 打开只影响新上传，`public/uploads` 里的历史文件仍走原 URL。
 
-## 8. 常用改动
+## 8. 用 AI 建站（可选，随包附带）
+
+`aiwork/siteweb-builder/` 是一套**给 AI Agent 用的技能包**：把建站/改版/发内容/调样式的流程写成文档，
+连同接口参考、区块目录、蓝图 schema 一起给 Agent 读，它就能直接调本包的 `/api` 操作站点。
+
+两者分工：**本包提供接口**（JWT 鉴权 + 蓝图接口），**技能包教 Agent 怎么用这些接口**。
+
+装到哪里：WorkBuddy、Claude Code、OpenCode 等支持「技能/插件目录」的 Agent —— 把
+`aiwork/siteweb-builder/` 整个目录放进去即可；不想装，也能当文档直接读。
+
+三步开始：
+
+1. 配 API 根与账号（**口令只放环境变量**，别写进文件）：
+
+```ini
+GT_API_BASE = http://127.0.0.1:9000/api
+GT_API_USER = admin
+GT_API_PASS = 你的口令
+```
+
+2. 自检连通性：`tools/gt-api.ps1 doctor`（Windows）/ `tools/gt-api.sh doctor`（macOS·Linux）
+3. 让 Agent 读 `SKILL.md`，用一句话说需求即可开工
+
+完整说明见 `aiwork/siteweb-builder/INSTALL.md`；它发的是**同一份 MIT**，
+不含任何商业许可与内部上架文档。
+
+## 9. 常用改动
 
 | 想做什么 | 改哪里 |
 |---|---|
@@ -130,7 +156,7 @@ ALI_OSS_ACCESS_KEY_SECRET = 你的AccessKeySecret
 | 绑域名 | 后台「域名绑定」加域名；反向代理指到本服务即可 |
 | 改上传大小限制 | `config/base.php` 的 `file_size`（单位 MB，默认 20）；接口另有 `config/my.php` 的 `api_upload_max` |
 
-## 9. 已知边界（如实说明）
+## 10. 已知边界（如实说明）
 
 - **单站点**：一个库管一个站点，没有多站点矩阵与代码生成器（那是另一条产品线）。
 - **没有安装器**：包内已带演示库，删库无法自举；新建站点在后台「站点管理」里建。
@@ -139,7 +165,7 @@ ALI_OSS_ACCESS_KEY_SECRET = 你的AccessKeySecret
 - **Docker 镜像未在本机构建验证**（构建环境未运行 Docker 守护进程），只验证了 `docker compose config` 通过。
 - 后台部分页面引用了未随包的「工具台」能力，运行到那些分支会提示不可用，属预期。
 
-## 10. 许可与声明
+## 11. 许可与声明
 
 - 代码以 **MIT** 发布，见 `LICENSE`。
 - 演示数据（站点名、产品、文章、联系方式、ICP 号）全部虚构，仅用于展示。

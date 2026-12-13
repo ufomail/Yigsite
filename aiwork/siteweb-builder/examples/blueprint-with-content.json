@@ -1,0 +1,173 @@
+{
+  "dry_run": 1,
+  "mode": "merge",
+  "blueprint": {
+    "site": {
+      "name": "示例内容站",
+      "code": "example-content",
+      "theme_code": "azure",
+      "layout_key": "full-width",
+      "default_lang": "zh-cn",
+      "seo_title": "示例内容站｜新闻与产品动态",
+      "seo_description": "示例内容站：公司新闻、产品动态与资料下载，按频道组织内容。",
+      "status": 1
+    },
+    "categories": [
+      { "name": "公司新闻", "slug": "news", "content_type": 2, "sortid": 10 },
+      { "name": "产品动态", "slug": "product-news", "content_type": 2, "sortid": 20 }
+    ],
+    "menus": {
+      "header": [
+        { "title": "首页", "url": "/" },
+        { "title": "新闻动态", "url": "/news" },
+        { "title": "资料下载", "url": "/downloads" },
+        { "title": "联系我们", "url": "/p/contact" }
+      ],
+      "footer": [
+        { "title": "新闻动态", "url": "/news" },
+        { "title": "资料下载", "url": "/downloads" },
+        { "title": "联系我们", "url": "/p/contact" }
+      ]
+    },
+    "contents": [
+      {
+        "type": 2,
+        "title": "示例：我们发布了新版控制台",
+        "slug": "news-console-2026",
+        "summary": "新版控制台把常用操作收到一屏，支持批量导入与到点发布。",
+        "body": "<p>这是一条示例新闻。首段写结论：这次更新解决了什么问题。</p><h2>改了什么</h2><ul><li>常用操作收到一屏</li><li>支持批量导入与到点发布</li></ul><p>不写无出处的数字；有数字必须能指出出处。</p>",
+        "category_slug": "product-news",
+        "status": 1,
+        "publish_at": "2026-01-15 09:00:00",
+        "sortid": 10
+      },
+      {
+        "type": 2,
+        "title": "示例：行业观察——内容运营的三条经验",
+        "slug": "news-content-ops-2026",
+        "summary": "稳定更新、结构统一、可核对，是内容能被搜到与被引用的三个前提。",
+        "body": "<p>首段给结论，后面再展开。</p><h2>三条经验</h2><ol><li>有排期：没有稳定更新就不要建空频道</li><li>有结构：案例/新闻用固定结构，机器与人都好读</li><li>有出处：每个数字都能对上来源</li></ol>",
+        "category_slug": "news",
+        "status": 1,
+        "publish_at": "2026-12-20 09:00:00",
+        "sortid": 20
+      }
+    ],
+    "pages": [
+      {
+        "title": "首页",
+        "slug": "home",
+        "is_home": 1,
+        "default_scope": "site",
+        "layout_key": "full-width",
+        "status": 1,
+        "sortid": 0,
+        "blocks": [
+          {
+            "block_type": "nav",
+            "block_key": "nav-main",
+            "title": "主导航",
+            "region": "header",
+            "config": { "cta_text": "联系我们", "cta_url": "/p/contact" }
+          },
+          {
+            "block_type": "hero",
+            "block_key": "hero-home",
+            "title": "首屏",
+            "region": "main",
+            "config": {
+              "eyebrow": "内容站示例",
+              "title": "新闻、动态与资料，按频道组织",
+              "subtitle": "内容统一走内容库；列表页自动成频道，详情页自动成 /c/{slug}。",
+              "ctas": [{ "text": "看新闻", "url": "/news", "style": "primary" }],
+              "motion": "fade-up"
+            }
+          },
+          {
+            "block_type": "news-list",
+            "block_key": "news-home",
+            "title": "最新动态",
+            "region": "main",
+            "config": { "title": "最新动态", "limit": 4, "columns": "2", "motion": "stagger-up" }
+          },
+          {
+            "block_type": "download",
+            "block_key": "download-home",
+            "title": "资料下载",
+            "region": "main",
+            "config": {
+              "title": "资料下载",
+              "items": [
+                { "title": "示例白皮书", "desc": "PDF · 2.1MB", "url": "/p/contact" }
+              ]
+            }
+          },
+          {
+            "block_type": "footer-links",
+            "block_key": "footer-links",
+            "title": "页脚导航",
+            "region": "footer",
+            "config": { "brand_name": "示例内容站", "brand_desc": "新闻与产品动态。" }
+          },
+          {
+            "block_type": "copyright",
+            "block_key": "footer-copy",
+            "title": "版权",
+            "region": "footer",
+            "config": { "text": "示例内容站" }
+          }
+        ]
+      },
+      {
+        "title": "新闻动态",
+        "slug": "news",
+        "layout_key": "full-width",
+        "status": 1,
+        "sortid": 10,
+        "blocks": [
+          {
+            "block_type": "hero",
+            "block_key": "hero-news",
+            "title": "频道横幅",
+            "region": "main",
+            "config": {
+              "eyebrow": "新闻动态",
+              "title": "新闻动态",
+              "subtitle": "产品更新、行业观察与客户动态。"
+            }
+          },
+          {
+            "block_type": "news-list",
+            "block_key": "news-list",
+            "title": "新闻列表",
+            "region": "main",
+            "config": { "title": "全部动态", "limit": 12, "columns": "3", "motion": "stagger-up" }
+          }
+        ]
+      },
+      {
+        "title": "联系我们",
+        "slug": "contact",
+        "layout_key": "full-width",
+        "status": 1,
+        "sortid": 20,
+        "blocks": [
+          {
+            "block_type": "hero",
+            "block_key": "hero-contact",
+            "title": "联系页头",
+            "region": "main",
+            "config": { "title": "联系我们", "subtitle": "留个联系方式，我们把资料发给你。" }
+          },
+          {
+            "block_type": "contact-form",
+            "block_key": "contact-form",
+            "title": "询价表单",
+            "region": "main",
+            "config": { "title": "在线咨询", "info": [{ "label": "邮箱", "value": "hello@example.com" }] }
+          }
+        ]
+      }
+    ]
+  }
+}

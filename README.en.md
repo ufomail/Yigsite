@@ -6,7 +6,7 @@
 English ｜ [简体中文](README.md)
 
 - Version: `v0.1.0` · Built: `2026-12-13`
-- Size: 55.1 MB / 5432 files (vendored, no `composer install` needed)
+- Size: 55.4 MB / 5459 files (vendored, no `composer install` needed)
 - Runtime: PHP 8.0+ (verified on 8.4)
 - License: MIT (see `LICENSE`)
 
@@ -129,7 +129,36 @@ plus **`qny_oss_domain`** (Qiniu requires its own access domain).
 - **No migration on switch**: enabling `oss_status` only affects new uploads; existing files under
   `public/uploads` keep serving from their original URLs.
 
-## 8. Common changes
+## 8. Build with an AI agent (optional, bundled)
+
+`aiwork/siteweb-builder/` is a **skill package for AI agents**: it documents the whole workflow
+(build, redesign, publish content, tune styles) together with an API reference, block catalog and
+blueprint schema, so an agent can drive this package's `/api` directly.
+
+Division of labour: **this package provides the API** (JWT auth + blueprint endpoints);
+**the skill package teaches the agent how to use it**.
+
+Where it installs: any agent that supports a skills/plugins directory (WorkBuddy, Claude Code,
+OpenCode, …) — drop the whole `aiwork/siteweb-builder/` directory in. It also reads fine as plain
+documentation if you do not want to install anything.
+
+Three steps:
+
+1. Configure the API root and account (**password via environment variables only**, never in files):
+
+```ini
+GT_API_BASE = http://127.0.0.1:9000/api
+GT_API_USER = admin
+GT_API_PASS = your-password
+```
+
+2. Check connectivity: `tools/gt-api.ps1 doctor` (Windows) / `tools/gt-api.sh doctor` (macOS·Linux)
+3. Point the agent at `SKILL.md` and state your request in one sentence
+
+Full details: `aiwork/siteweb-builder/INSTALL.md`. It ships under the **same MIT license** —
+the commercial delivery license and internal publishing notes are not included.
+
+## 9. Common changes
 
 | Goal | Where |
 |---|---|
@@ -139,7 +168,7 @@ plus **`qny_oss_domain`** (Qiniu requires its own access domain).
 | Bind a domain | Admin → *Domain binding*; point your reverse proxy at this service |
 | Upload size limits | `file_size` in `config/base.php` (in MB, default 20); the API has `api_upload_max` in `config/my.php` |
 
-## 9. Known limitations (stated honestly)
+## 10. Known limitations (stated honestly)
 
 - **Single site**: one database manages one website. No multi-site network, no code generator.
 - **No installer**: the demo database is bundled; deleting it will not bootstrap the app.
@@ -152,7 +181,7 @@ plus **`qny_oss_domain`** (Qiniu requires its own access domain).
 - A few admin screens reference an internal "toolbench" that is not shipped; those branches report
   the capability as unavailable, which is expected.
 
-## 10. License and notices
+## 11. License and notices
 
 - Source code is released under **MIT**, see `LICENSE`.
 - All demo data (site name, products, articles, contact details, ICP number) is fictional and for

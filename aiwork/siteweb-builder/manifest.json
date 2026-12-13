@@ -1,0 +1,153 @@
+{
+  "name": "siteweb-builder",
+  "version": "1.8.0",
+  "built_at": "2026-12-12T01:24:35+0800",
+  "file_count": 29,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 83,
+      "sha256": "e61d624a8848bc93027677894def10cde33c0efc118c4354bc30b7a67a922986"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 12451,
+      "sha256": "3eb33a12959eec59fc4a45f7558589884e8c85f7471f6682877886a51d610132"
+    },
+    {
+      "path": "INSTALL.md",
+      "bytes": 4901,
+      "sha256": "cd683b15e70016c5b9eeed0780c4d223f999ec65f1df819235ccf3a0ac3650bf"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 2499,
+      "sha256": "ce1bb5b31e26438da79add08c836150b265cb2f74719b5c145a0b7c5ec63ab2d"
+    },
+    {
+      "path": "PUBLISH.md",
+      "bytes": 3841,
+      "sha256": "bf352edfb433d23a2644a28cb72697c496307507c58934d5afce9e071b966dfe"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8327,
+      "sha256": "5cc1a91acbb346389ad7f7b9dd668d5b339d3bab7a28a16c2a5d43af26ec9527"
+    },
+    {
+      "path": "SKILL.md",
+      "bytes": 52657,
+      "sha256": "5fdf05111df36c1c85995356b0c31d06a3e9f118dce767cb59f3460fcceccef8"
+    },
+    {
+      "path": "SUPPORT.md",
+      "bytes": 3024,
+      "sha256": "eeaa84cbb00f739dfcf9ba8ef203ff4ee0b19139fe8ef43a8a064bda5d9dc57a"
+    },
+    {
+      "path": "config.example.env",
+      "bytes": 840,
+      "sha256": "4ad16c99bcb4c7a121a35d31906db39ccb112a51af89bdfb12151b3bc5466506"
+    },
+    {
+      "path": "examples/blueprint-company-5p.json",
+      "bytes": 10651,
+      "sha256": "ed98d66b9b45f688a7b36d02f9ed47bc5a2fdc6662ab94a0fcadd3e5a4911e03"
+    },
+    {
+      "path": "examples/blueprint-minimal.json",
+      "bytes": 2127,
+      "sha256": "8eb5f88b0eedb6d0482b19128785c052404b68867e81476bf4183e4fad313e03"
+    },
+    {
+      "path": "examples/blueprint-with-content.json",
+      "bytes": 6170,
+      "sha256": "1a44d3650617926ad58305d9fa2c530e34f6f9a5ddb8fb38cabc928628ca362a"
+    },
+    {
+      "path": "handover.md",
+      "bytes": 3146,
+      "sha256": "042c77207ea04497d803dc3f6f44794de5703ed3e5f0b751fbeefc95d590e838"
+    },
+    {
+      "path": "preflight-checklist.md",
+      "bytes": 3970,
+      "sha256": "1a590b82bf077f8dc4b80f82bb54d613035d8cb72391b5faa73980ef879cda92"
+    },
+    {
+      "path": "prompts.md",
+      "bytes": 5058,
+      "sha256": "c820769623f638933d3f755aabd599cb03a80a5f6bf8064cf68670a868435e75"
+    },
+    {
+      "path": "references/api-reference.md",
+      "bytes": 18462,
+      "sha256": "7345c6e87fdec0452b0b38c3eaeca7806af66371b541dceb79286c0c5a5098a9"
+    },
+    {
+      "path": "references/block-catalog.md",
+      "bytes": 10580,
+      "sha256": "d96b249c1e18a5d3e8180a59887cfa2763b441dc38430b85f46c8e8384b33404"
+    },
+    {
+      "path": "references/blueprint-schema.md",
+      "bytes": 13372,
+      "sha256": "9b60695fc2694c3ef971429c16f0e2b5e766574042730ade8af1894a096065eb"
+    },
+    {
+      "path": "references/boundaries.md",
+      "bytes": 4594,
+      "sha256": "c20fff0861a1758a73ed13a96cdecf5553d93b30571b99062768b4afc7325a15"
+    },
+    {
+      "path": "references/clone-playbook.md",
+      "bytes": 13378,
+      "sha256": "3e672574be1cd37fe476a054d9233b97e632347f92ee37e1751a5ae7d9d88cba"
+    },
+    {
+      "path": "references/content-playbook.md",
+      "bytes": 14342,
+      "sha256": "dad2f78ddd2584900cdd7c3cbe925c2549e0e2b4f8d55f39844ddc46efc61816"
+    },
+    {
+      "path": "references/operations-runbook.md",
+      "bytes": 10671,
+      "sha256": "3a37e5125bd7885f4859265c8ca67118d05fe6d7e056bafe221317545d6d7a40"
+    },
+    {
+      "path": "references/screenshot-to-change-sop.md",
+      "bytes": 9903,
+      "sha256": "5f48ebacadf8e9134cde1493fb56b0e14c63b26c1a5399abcd7edc6fdc8394d2"
+    },
+    {
+      "path": "references/theme-layout-guide.md",
+      "bytes": 13723,
+      "sha256": "689488872a7a97cf2a95b835087469a85dbd9b7c8d555bafa6d6ed92e0ba3d63"
+    },
+    {
+      "path": "references/troubleshooting.md",
+      "bytes": 7071,
+      "sha256": "fa54073cb10fe2328b915338e1b86d33e9a9e3fdf5eeb3573bb7777b918f431c"
+    },
+    {
+      "path": "roles-quickstart.md",
+      "bytes": 3619,
+      "sha256": "069e33448211f32f7284f84aa90fb79ec85ae0bb4a62838cf9df9836e3e1c4b9"
+    },
+    {
+      "path": "tools/gt-api.ps1",
+      "bytes": 7897,
+      "sha256": "598e7e05c14a396b68427a02d06fcf5387688cf9a7e41fbbca1c770f0a54227e"
+    },
+    {
+      "path": "tools/gt-api.sh",
+      "bytes": 4966,
+      "sha256": "dc5153da79e9238eb642ebc3b4193bf3afcb4017a42e8a8350f5f74dda2688d0"
+    },
+    {
+      "path": "upgrade.md",
+      "bytes": 4205,
+      "sha256": "7cb2df2f4bc82e7ba50f262ec68cb8647e1a0d54afceb0826d85f6b8fdff717e"
+    }
+  ]
+}

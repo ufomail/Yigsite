@@ -1,0 +1,296 @@
+{
+  "dry_run": 1,
+  "mode": "merge",
+  "blueprint": {
+    "site": {
+      "name": "示例企业官网",
+      "code": "example-corp",
+      "theme_code": "nova",
+      "layout_key": "full-width",
+      "default_lang": "zh-cn",
+      "phone": "020-0000-0000",
+      "email": "hello@example.com",
+      "address": "示例省示例市示例路 1 号",
+      "seo_title": "示例企业｜一句话说清你做什么",
+      "seo_keywords": "示例,企业官网,产品,案例",
+      "seo_description": "面向某某行业的产品与服务，覆盖售前咨询、实施交付与售后支持。",
+      "status": 1
+    },
+    "menus": {
+      "header": [
+        { "title": "首页", "url": "/" },
+        { "title": "产品", "url": "/p/products" },
+        { "title": "案例", "url": "/p/cases" },
+        { "title": "关于我们", "url": "/p/about" },
+        { "title": "联系我们", "url": "/p/contact" }
+      ],
+      "footer": [
+        { "title": "快速入口", "url": "#", "children": [
+          { "title": "产品", "url": "/p/products" },
+          { "title": "案例", "url": "/p/cases" },
+          { "title": "关于我们", "url": "/p/about" }
+        ] },
+        { "title": "联系我们", "url": "#", "children": [
+          { "title": "在线咨询", "url": "/p/contact" }
+        ] }
+      ]
+    },
+    "css": [
+      {
+        "title": "站点级微调",
+        "page_slug": "",
+        "status": 1,
+        "sortid": 0,
+        "content": "/* 示例：容器与按钮的站点级微调，不改主题文件 */\n.site-section { padding-top: 72px; padding-bottom: 72px; }\n.site-btn { border-radius: 8px; }\n@media (max-width: 768px) {\n  .site-section { padding-top: 48px; padding-bottom: 48px; }\n}"
+      }
+    ],
+    "pages": [
+      {
+        "title": "首页",
+        "slug": "home",
+        "is_home": 1,
+        "default_scope": "site",
+        "layout_key": "full-width",
+        "status": 1,
+        "sortid": 0,
+        "blocks": [
+          {
+            "block_type": "nav",
+            "block_key": "nav-main",
+            "title": "主导航",
+            "region": "header",
+            "config": { "cta_text": "预约演示", "cta_url": "/p/contact" }
+          },
+          {
+            "block_type": "hero",
+            "block_key": "hero-home",
+            "title": "首屏",
+            "region": "main",
+            "config": {
+              "eyebrow": "示例行业 · 一句定位",
+              "title": "把「你能解决什么问题」写在首屏",
+              "subtitle": "一句话说清给谁、解决什么；具体动作与数字放下面几屏。",
+              "ctas": [
+                { "text": "预约演示", "url": "/p/contact", "style": "primary" },
+                { "text": "看案例", "url": "/p/cases", "style": "ghost" }
+              ],
+              "motion": "fade-up"
+            }
+          },
+          {
+            "block_type": "feature-grid",
+            "block_key": "feature-home",
+            "title": "核心能力",
+            "region": "main",
+            "config": {
+              "eyebrow": "能力",
+              "title": "三件事，说清你能交付什么",
+              "subtitle": "每张卡写一个可核对的动作，不写形容词。",
+              "columns": "3",
+              "items": [
+                { "title": "能力一", "desc": "做什么 + 交付什么（可核对）" },
+                { "title": "能力二", "desc": "做什么 + 交付什么（可核对）" },
+                { "title": "能力三", "desc": "做什么 + 交付什么（可核对）" }
+              ],
+              "motion": "stagger-up"
+            }
+          },
+          {
+            "block_type": "stats",
+            "block_key": "stats-home",
+            "title": "数据指标",
+            "region": "main",
+            "config": {
+              "items": [
+                { "value": "10 年", "label": "行业经验" },
+                { "value": "200+", "label": "服务客户" },
+                { "value": "24h", "label": "响应支持" }
+              ]
+            }
+          },
+          {
+            "block_type": "case-list",
+            "block_key": "cases-home",
+            "title": "案例精选",
+            "region": "main",
+            "config": { "title": "案例", "subtitle": "只放有授权的案例", "limit": 3 }
+          },
+          {
+            "block_type": "cta",
+            "block_key": "cta-home",
+            "title": "行动号召",
+            "region": "main",
+            "config": {
+              "title": "把你的场景说给我们听",
+              "html": "留个联系方式，我们按你的场景给一版建议。",
+              "button": { "text": "联系我们", "url": "/p/contact" }
+            }
+          },
+          {
+            "block_type": "footer-links",
+            "block_key": "footer-links",
+            "title": "页脚导航",
+            "region": "footer",
+            "config": {
+              "brand_name": "示例企业",
+              "brand_desc": "一句话说清你做什么。",
+              "items": [
+                { "title": "产品", "text": "产品", "url": "/p/products" },
+                { "title": "案例", "text": "案例", "url": "/p/cases" },
+                { "title": "关于", "text": "关于我们", "url": "/p/about" },
+                { "title": "联系", "text": "联系我们", "url": "/p/contact" }
+              ]
+            }
+          },
+          {
+            "block_type": "copyright",
+            "block_key": "footer-copy",
+            "title": "版权",
+            "region": "footer",
+            "config": { "text": "示例企业", "icp": "示例ICP备00000000号" }
+          }
+        ]
+      },
+      {
+        "title": "产品",
+        "slug": "products",
+        "layout_key": "full-width",
+        "status": 1,
+        "sortid": 10,
+        "blocks": [
+          {
+            "block_type": "hero",
+            "block_key": "hero-products",
+            "title": "产品页头",
+            "region": "main",
+            "config": {
+              "eyebrow": "产品中心",
+              "title": "产品与规格",
+              "subtitle": "按场景拆开的产品清单，点进去看规格与适用边界。"
+            }
+          },
+          {
+            "block_type": "spec-table",
+            "block_key": "spec-products",
+            "title": "规格参数",
+            "region": "main",
+            "config": {
+              "title": "规格参数",
+              "items": [
+                { "label": "适用场景", "value": "示例场景 A / B" },
+                { "label": "交付形式", "value": "示例：部署 + 培训" },
+                { "label": "支持周期", "value": "示例：12 个月" }
+              ]
+            }
+          },
+          {
+            "block_type": "cta",
+            "block_key": "cta-products",
+            "title": "行动号召",
+            "region": "main",
+            "config": { "title": "要一份详细规格？", "html": "留下联系方式，我们发你完整清单。", "button": { "text": "联系我们", "url": "/p/contact" } }
+          }
+        ]
+      },
+      {
+        "title": "案例",
+        "slug": "cases",
+        "layout_key": "full-width",
+        "status": 1,
+        "sortid": 20,
+        "blocks": [
+          {
+            "block_type": "hero",
+            "block_key": "hero-cases",
+            "title": "案例页头",
+            "region": "main",
+            "config": { "eyebrow": "客户案例", "title": "客户案例", "subtitle": "只放获得授权、能公开的案例。" }
+          },
+          {
+            "block_type": "case-list",
+            "block_key": "cases-list",
+            "title": "案例列表",
+            "region": "main",
+            "config": { "title": "全部案例", "limit": 12, "columns": "3", "motion": "stagger-up" }
+          }
+        ]
+      },
+      {
+        "title": "关于我们",
+        "slug": "about",
+        "layout_key": "full-width",
+        "status": 1,
+        "sortid": 30,
+        "blocks": [
+          {
+            "block_type": "hero",
+            "block_key": "hero-about",
+            "title": "关于页头",
+            "region": "main",
+            "config": { "eyebrow": "关于我们", "title": "关于示例企业", "subtitle": "谁在做、做了多久、擅长什么。" }
+          },
+          {
+            "block_type": "rich-text",
+            "block_key": "about-intro",
+            "title": "公司简介",
+            "region": "main",
+            "config": {
+              "title": "公司简介",
+              "html": "<p>用 3~5 句写清：成立时间、主营方向、服务过哪些类型的客户、你与同行的差异。</p><p>不写「赋能/闭环/颠覆」这类空话；数字要有出处。</p>"
+            }
+          },
+          {
+            "block_type": "timeline",
+            "block_key": "about-timeline",
+            "title": "发展历程",
+            "region": "main",
+            "config": {
+              "items": [
+                { "date": "2015", "title": "成立", "desc": "示例：进入某行业" },
+                { "date": "2020", "title": "扩展", "desc": "示例：新增某产品线" },
+                { "date": "2025", "title": "现在", "desc": "示例：服务 N 家客户" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "title": "联系我们",
+        "slug": "contact",
+        "layout_key": "full-width",
+        "status": 1,
+        "sortid": 40,
+        "blocks": [
+          {
+            "block_type": "hero",
+            "block_key": "hero-contact",
+            "title": "联系页头",
+            "region": "main",
+            "config": { "eyebrow": "联系我们", "title": "聊聊你的场景", "subtitle": "留个联系方式，我们按你的场景给建议。" }
+          },
+          {
+            "block_type": "contact-form",
+            "block_key": "contact-form",
+            "title": "询价表单",
+            "region": "main",
+            "config": {
+              "title": "在线咨询",
+              "info": [
+                { "label": "电话", "value": "020-0000-0000" },
+                { "label": "邮箱", "value": "hello@example.com" },
+                { "label": "地址", "value": "示例省示例市示例路 1 号" }
+              ]
+            }
+          },
+          {
+            "block_type": "map",
+            "block_key": "contact-map",
+            "title": "地图",
+            "region": "main",
+            "config": { "address": "示例省示例市示例路 1 号" }
+          }
+        ]
+      }
+    ]
+  }
+}
