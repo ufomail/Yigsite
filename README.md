@@ -1,6 +1,12 @@
 # 艺个站 Yigsite
 
-> 一个后台管一个网站：PHP + SQLite，下载解压 `php think run` 就能用。
+[![Release](https://img.shields.io/github/v/release/ufomail/Yigsite?color=4f46e5)](https://github.com/ufomail/Yigsite/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4)](https://github.com/ufomail/Yigsite)
+[![Database](https://img.shields.io/badge/DB-SQLite-003b57)](https://github.com/ufomail/Yigsite)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ed)](https://github.com/ufomail/Yigsite/blob/main/Dockerfile)
+
+> 一个人，一个网站。PHP + SQLite，下载解压 `php think run` 就能用。
 > 数据是本地一个文件，不需要 MySQL、Redis 或任何外部服务。
 
 [English](README.en.md) ｜ 简体中文
@@ -15,9 +21,12 @@
 ## 1. 这是什么
 
 一个可自托管的**单站点建站后台**：后台改内容、前台自动出页面、接口给程序（或 AI 助手）调用。
-适合「一个人 / 一个小团队维护一个官网」的场景。
+为「一个人维护一个官网」而做——不用装 MySQL，不用配 Redis，不用 npm build。
 
-**不是**什么：不是多站点矩阵，不是低代码平台，不带 SaaS 计费、多租户、审批流。
+**为什么不用 WordPress**：如果你只是要一个自己的官网、又不想维护一整套 LAMP 环境，
+这个包解压就能跑；坏处照实说——它没有 WordPress 的插件与模板生态。
+
+**不是什么**：不是多站点矩阵，不是建站服务商的中台，不带 SaaS 计费、多租户、审批流。
 
 ## 2. 两种方式跑起来
 

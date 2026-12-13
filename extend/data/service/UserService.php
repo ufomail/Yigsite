@@ -78,6 +78,8 @@ class UserService extends CommonService
             unset($data['pwd']);
         }
         $data = self::encryptPwd($data);
+        // 用户-角色：先摘出虚拟字段 role_id（未提交时返回 null，不清空既有角色）
+        $roleIds = self::pullRoleIds($data);
         $model = User::create($data);
         // 级联新增子表 file 
         if ($cascade && !empty($data['file'])) {
@@ -85,6 +87,10 @@ class UserService extends CommonService
                 $subRow['user_id'] = $model->user_id;
                 \data\service\FileService::add($subRow);
             }
+        }
+        // 主键落库后再同步中间表（add 的 $data 已摘除 role_id）
+        if ($roleIds !== null) {
+            self::syncRoles($model->user_id, $roleIds);
         }
 
         return $model->user_id;
@@ -105,6 +111,7 @@ class UserService extends CommonService
     //    而产物里的结束标记会提前终止 PHP 模式 → 语法错误（2026-09-24 实测踩过）。
     public static function update(array $data, bool $cascade = true): int|string
     { 
+        $roleIds = self::pullRoleIds($data);
         // 级联更新子表 file：已有 id 更新 / 缺 id 新增 / 显式声明的删除
         if ($cascade && isset($data['file'])) {
             $keepIds = [];   // 本次提交保留的行（更新 + 新增落库后）
@@ -153,6 +160,10 @@ class UserService extends CommonService
         }
         $data = self::encryptPwd($data);
         User::update($data);
+        // 主表落库后同步中间表（role_id 已在入口摘除）
+        if ($roleIds !== null) {
+            self::syncRoles($data['user_id'], $roleIds);
+        }
         return $data['user_id'];
     }
     //@gen:end update

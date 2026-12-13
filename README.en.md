@@ -1,7 +1,13 @@
 # Yigsite
 
-> One admin panel, one website: PHP + SQLite. Unzip it, run `php think run`, done.
-> All data lives in a single local file — no MySQL, no Redis, no external services.
+[![Release](https://img.shields.io/github/v/release/ufomail/Yigsite?color=4f46e5)](https://github.com/ufomail/Yigsite/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4)](https://github.com/ufomail/Yigsite)
+[![Database](https://img.shields.io/badge/DB-SQLite-003b57)](https://github.com/ufomail/Yigsite)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ed)](https://github.com/ufomail/Yigsite/blob/main/Dockerfile)
+
+> One person, one website. PHP + SQLite — unzip it, run `php think run`, done.
+> All data lives in a single local file: no MySQL, no Redis, no external services.
 
 English ｜ [简体中文](README.md)
 
@@ -15,10 +21,14 @@ English ｜ [简体中文](README.md)
 ## 1. What this is
 
 A self-hosted **single-site website builder**: edit content in the admin panel, the public site is
-rendered from the same data, and a REST API lets programs (or an AI assistant) manage it.
-Built for "one person or a small team maintaining one website".
+rendered from the same data, and a REST API lets programs (or an AI agent) manage it.
+Built for "one person maintaining one website" — no MySQL to install, no Redis, no npm build.
 
-**What it is not**: not a multi-site network manager, not a low-code platform.
+**Why not WordPress**: if all you need is your own site and you would rather not maintain a full
+LAMP stack, this package runs after unzipping. The honest trade-off: it has no plugin or theme
+ecosystem like WordPress.
+
+**What it is not**: not a multi-site network manager, not a builder agency's console.
 No SaaS billing, no multi-tenancy, no approval workflows.
 
 ## 2. Two ways to run it

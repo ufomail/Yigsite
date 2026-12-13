@@ -100,9 +100,11 @@ class Role extends Admin
         if (array_key_exists('description', $data)) {
             $data['description'] = html_out((string) $data['description']);
         }
-        // 应用归属强制（本表按 app_id 归属应用）：非平台应用的新建/修改把归属定为本应用，
-        // 防绕过界面伪造 app_id 跨应用写入（平台级后台不受限，可指定任意应用）
+        // 应用归属（本表按 app_id 归属应用）：非平台应用强制本应用；平台级后台未显式指定时
+        // 归当前应用 —— 否则会建出 app_id 为空、用户-角色下拉永远选不到的"孤儿角色"
         if (!is_platform_app()) {
+            $data['app_id'] = current_app_id();
+        } elseif (trim((string) ($data['app_id'] ?? '')) === '') {
             $data['app_id'] = current_app_id();
         }
         // 验证器校验
