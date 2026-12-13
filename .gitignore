@@ -17,3 +17,6 @@ vendor/.cache
 # · .env **要入库**（本包刻意提供一个可直接运行的默认配置，里面没有任何密钥；
 #   密钥类一律在部署时通过环境变量注入）——所以这里不忽略 .env。
 # · database/*.db **要入库**（演示站点的全部数据，删了包就跑不起来）。
+# AI 技能跑 doctor 会写令牌缓存，绝不入库
+aiwork/siteweb-builder/.gt-api-token
+aiwork/siteweb-builder/.credentials.ps1
