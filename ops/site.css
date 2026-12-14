@@ -166,3 +166,17 @@ body.site-theme-nova .site-btn--primary{
 body.site-theme-nova .site-btn--primary:hover{
   box-shadow:0 10px 22px rgba(21,23,28,.18) !important;
 }
+/* 深色模式：站点级变量（本文件在主题 tokens.css 之后加载，必须在这里覆盖） */
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#12141a;
+    --ink:#e8e9f2;
+    --muted:#a2a7bb;
+    --line:#2a2e3c;
+    --accent:#8b8bf5;
+  }
+  body{ background:var(--paper) !important; color:var(--ink) !important; }
+  body.site-theme-nova .site-hero{ background:#181b24 !important; border-bottom-color:var(--line); }
+  body.site-theme-nova .site-section table thead th{ background:#0c0e14 !important; }
+  body.site-theme-nova .site-cta{ background:#0c0e14 !important; }
+}

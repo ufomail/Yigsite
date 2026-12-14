@@ -73,3 +73,130 @@
 .site-hero__media {
     box-shadow: 0 30px 70px rgba(0, 0, 0, .14);
 }
+
+/* ==========================================================================
+   深色模式（2026-12-14 新增）
+   为什么放在主题层：nova.css 在 tokens.css 之后加载，:root 变量会覆盖前者，
+   把深色块写在 tokens.css 里等于没写（实测 body 仍是白底）。
+   口径：跟随系统偏好，只覆盖颜色与表面，不动布局与字号。
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-brand: #8b8bf5;
+        --color-brand-strong: #a5a5ff;
+        --color-brand-soft: #23244a;
+        --color-text: #e8e9f2;
+        --color-text-muted: #a2a7bb;
+        --color-bg: #12141a;
+        --color-bg-soft: #181b24;
+        --color-border: #2a2e3c;
+        --color-footer-bg: #0c0e14;
+        --color-footer-text: #a9aec1;
+        --color-btn-bg: #6366f1;
+        --color-btn-bg-strong: #818cf8;
+        --color-btn-ink: #ffffff;
+    }
+
+    html { color-scheme: dark; }
+    body { background: #12141a; color: #e8e9f2; }
+
+    /* 导航 */
+    .site-header { background: rgba(18, 20, 26, .88); border-bottom: 1px solid var(--color-border); }
+    .site-nav__list a, .site-nav__brand { color: #e8e9f2; }
+    .site-nav__mobile-panel { background: #181b24; border-color: var(--color-border); }
+    .site-nav__mobile-panel a { color: #e8e9f2; }
+
+    /* 首屏：去掉径向光斑，保留一层极浅的面 */
+    .site-hero { background: #181b24; }
+    .site-hero::after { display: none; }
+    .site-hero__desc { color: var(--color-text-muted); }
+    .site-hero__eyebrow { background: #23244a; color: #b9bbff; }
+
+    /* 卡片 / 步骤 / FAQ / 图文媒体 / 表格容器 */
+    .site-card,
+    .site-step,
+    .site-stat,
+    .site-faq__item,
+    .site-image-text__media,
+    .site-table-wrap,
+    .site-search input,
+    .site-form input,
+    .site-form textarea,
+    .site-form select {
+        background: #181b24 !important;
+        border-color: var(--color-border) !important;
+        color: var(--color-text) !important;
+        box-shadow: none !important;
+    }
+
+    .site-card__title,
+    .site-card__desc,
+    .site-step__title,
+    .site-step__desc,
+    .site-stat__label,
+    .site-faq__q,
+    .site-faq__a,
+    .site-section__subtitle,
+    .site-footer__desc { color: var(--color-text); }
+    .site-card__desc,
+    .site-step__desc,
+    .site-stat__label,
+    .site-faq__a,
+    .site-section__subtitle { color: var(--color-text-muted); }
+
+    /* 小标签：浅底变深底，字色提亮 */
+    .site-tag { background: #23244a; color: #b9bbff; border-color: #32355f; }
+
+    /* 幽灵按钮在白底上可用，在白底之外要跟底色走 */
+    .site-btn--ghost { background: transparent; color: #e8e9f2; border-color: #3a3f52; }
+    .site-btn--ghost:hover { background: #23244a; border-color: #4a4f6a; }
+
+    /* 表格 */
+    .site-section table thead th { background: #0c0e14 !important; color: #e8e9f2 !important; }
+    .site-section table td { border-color: var(--color-border); color: var(--color-text); }
+    .site-section table tbody tr:nth-child(even) { background: rgba(255, 255, 255, .02); }
+
+    /* 代码 */
+    pre { background: #0b0d12; border: 1px solid var(--color-border); }
+    :not(pre) > code { background: #1d212c; border-color: var(--color-border); color: #d9dceb; }
+
+    /* 图片与页脚 */
+    .site-section img { border: 1px solid var(--color-border); }
+    .site-footer { background: var(--color-footer-bg); }
+    .site-footer__title, .site-footer a { color: #e8e9f2; }
+    .site-cta { background: #0c0e14 !important; }
+
+    /* 浏览器自带面 */
+    ::selection { background: #3a3f8f; color: #fff; }
+    * { scrollbar-color: #3a3f52 transparent; }
+    *::-webkit-scrollbar-thumb { background: #3a3f52; border-color: #12141a; }
+}
+/* 首屏幽灵按钮：主题里有一条高权重规则把它钉成白底白框，深色下必须按同等权重覆盖 */
+@media (prefers-color-scheme: dark) {
+    body:not(.site-hero-overlay) .site-hero:not(.site-hero--video) .site-btn--ghost {
+        background: transparent;
+        border-color: #3a3f52;
+        color: #e8e9f2;
+    }
+    body:not(.site-hero-overlay) .site-hero:not(.site-hero--video) .site-btn--ghost:hover {
+        background: #23244a;
+        border-color: #4a4f6a;
+    }
+}
+/* 次级按钮：主题给的是白底 + 正文色，深色下正文被提亮 → 白底白字。这里按底色分两种场景 */
+@media (prefers-color-scheme: dark) {
+    .site-btn--secondary {
+        background: #181b24;
+        border-color: var(--color-border);
+        color: #e8e9f2;
+    }
+    .site-cta .site-btn--secondary {
+        background: #ffffff;
+        border-color: #ffffff;
+        color: #12141a;
+    }
+    .site-cta .site-btn--secondary:hover {
+        background: #e8e9f2;
+        border-color: #e8e9f2;
+    }
+}
