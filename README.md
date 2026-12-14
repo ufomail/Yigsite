@@ -14,7 +14,7 @@
 > **在线演示**（免安装，数据每天重置）→ <https://demo.yigsite.cn>
 > **项目主页** → <https://yigsite.cn>　｜　**仓库** → <https://github.com/ufomail/Yigsite>
 
-- 版本：`v0.1.0`
+- 版本：`v0.1.1`
 - 形态：**社区版**，独立演进（与商业版的关系见 [`UPSTREAM.md`](UPSTREAM.md)）
 - 环境：PHP 8.3+（CI 跑 8.3 / 8.4；vendor 按 8.3 锁定，低于 8.3 起不来）
 - 依赖：仓库已带 `vendor/`，开箱可跑

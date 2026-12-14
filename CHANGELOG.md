@@ -1,5 +1,31 @@
 # 更新日志
 
+## v0.1.1（2026-12-14）
+
+**首个真正能跑起来的版本。** v0.1.0 的 vendor 被锁在 PHP 8.4，用 8.0～8.3 部署会在启动时
+报 `Composer detected issues in your platform` —— 请直接用这一版。
+
+### 修复
+
+- **PHP 门槛修正**：vendor 此前是在 PHP 8.4 下安装的，symfony/finder 与 symfony/var-dumper
+  的 v8.1 要求 `php >= 8.4.1`，导致 8.3 及以下一律起不来。现在 composer.json 用
+  `config.platform.php = 8.3.0` 锁定依赖，两个包降到 v7.4，**最低支持版本变成 PHP 8.3**。
+- README / composer.json / Dockerfile / CI 五处版本声明统一为 8.3。
+- Dockerfile 基础镜像 `php:8.2-cli` → `php:8.3-cli`（原来镜像一启动就崩）。
+- 新增 `.gitattributes`：文本统一 LF、Windows 脚本 CRLF、二进制不转换。
+
+### 为什么最低是 8.3 而不是 8.0
+
+依赖链里 maennchen/zipstream-php 3.x 要求 `php-64bit ^8.3`（phpoffice/phpspreadsheet 的依赖）。
+降到 8.2 需连带降级 phpspreadsheet，风险大于收益，所以如实标到 8.3。
+
+### CI
+
+- 修好一直全红的 GitHub Actions。冒烟步骤原用 `set -e`，curl 连不上时整步直接退出（exit 7），
+  真实原因被掩盖；现在会打印 server.log 并输出成 annotation。
+- 矩阵从 8.1/8.2/8.3 调整为 **8.3 / 8.4**，语法检查 + 自检 + 冒烟全部通过。
+
+---
 ## v0.1.0（2026-12-13）
 
 首个可运行版本。

@@ -14,7 +14,7 @@ English ｜ [简体中文](README.md)
 > **Live demo** (no install, data resets daily) → <https://demo.yigsite.cn>
 > **Project site** → <https://yigsite.cn> | **Repo** → <https://github.com/ufomail/Yigsite>
 
-- Version: `v0.1.0`
+- Version: `v0.1.1`
 - Edition: **community edition**, evolves on its own (see [`UPSTREAM.md`](UPSTREAM.md))
 - Runtime: PHP 8.3+ (CI on 8.3 / 8.4; vendor is locked for 8.3)
 - Dependencies: `vendor/` is committed — runs out of the box
