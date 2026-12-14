@@ -1,14 +1,24 @@
 <?php
 /**
  * 把主站实例的库从「晨光咖啡演示站」换成「艺个站项目站」。
- * 用法：php apply-marketing.php /path/to/marketing-blueprint.json
- * 说明：只在主站实例执行；演示站实例保持原样。
+ *
+ * 用法：php ops/apply-marketing.php ops/marketing-blueprint.json
+ *
+ * 说明：
+ *   - 只在主站实例执行；演示站实例保持原样。
+ *   - **会自动把 ops/site.css 注入蓝图的站点 CSS**（2026-12-14）：
+ *     以前「改 site.css → 跑 inject-css.php → 再 apply」是两条命令，漏一步就等于白改；
+ *     而且 inject 脚本曾放在 .deploy 下读另一份 site.css，形成双源。
+ *     现在只有一条命令，site.css 是唯一样式源。
  */
 declare(strict_types=1);
 
 // 既支持在项目根运行，也支持在 ops/ 下运行
 $root = is_file(__DIR__ . '/vendor/autoload.php') ? __DIR__ : dirname(__DIR__);
 require $root . '/vendor/autoload.php';
+
+$opsDir = is_dir($root . '/ops') ? $root . '/ops' : __DIR__;
+$cssFile = $opsDir . '/site.css';
 
 $bpFile = $argv[1] ?? '';
 if ($bpFile === '' || !is_file($bpFile)) {
@@ -20,6 +30,22 @@ $bp  = $raw['blueprint'] ?? null;
 if (!is_array($bp)) {
     fwrite(STDERR, "蓝图 JSON 无法解析或缺 blueprint 段\n");
     exit(2);
+}
+
+// 自动注入站点 CSS（唯一源：ops/site.css）
+if (is_file($cssFile)) {
+    $css = (string) file_get_contents($cssFile);
+    if (trim($css) !== '') {
+        $raw['blueprint']['css'] = $raw['blueprint']['css'] ?? [];
+        if ($raw['blueprint']['css'] === []) {
+            $raw['blueprint']['css'][] = ['title' => '主站设计层', 'page_slug' => '', 'status' => 1, 'sortid' => 0];
+        }
+        $raw['blueprint']['css'][0]['content'] = $css;
+        // 写回蓝图，保证仓库里的蓝图与线上库里的一致（可复现）
+        file_put_contents($bpFile, json_encode($raw, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n");
+        $bp = $raw['blueprint'];
+        printf("已注入 ops/site.css：%d 字节\n", strlen($css));
+    }
 }
 
 $app = new \think\App();

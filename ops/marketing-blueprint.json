@@ -310,7 +310,7 @@
                                 },
                                 {
                                     "q": "怎么备份？",
-                                    "a": "复制 database/ 和 public/uploads/ 两个目录即可。"
+                                    "a": "复制 database/ 与 public/uploads/ 两个目录。注意 SQLite 跑在 WAL 模式，database/ 下会多出 .db-wal 与 .db-shm 两个附属文件——最稳的做法是先停站再复制三个文件；不停站的话，三个一起复制也能拿到一致快照，但别只复制主库文件（WAL 里还有没合并进主库的增量）。"
                                 },
                                 {
                                     "q": "AI 建站是怎么实现的？",

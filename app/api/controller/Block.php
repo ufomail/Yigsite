@@ -185,7 +185,10 @@ class Block extends Api
                     $patch[$field] = (int) $in[$field];
                 }
             }
-            if ($patch === []) {
+            // 只改区块参数（config）是最常见的操作，不能因为顶层白名单为空就拒绝。
+            // 2026-12-14：之前只传 config 会报「没有可更新的字段」，逼调用方塞一个假 title。
+            $hasConfig = array_key_exists('config', $in);
+            if ($patch === [] && !$hasConfig) {
                 throw new ValidateException('没有可更新的字段');
             }
 

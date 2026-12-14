@@ -39,6 +39,43 @@ use PDO;
 class SqliteConnector extends \think\db\connector\Sqlite
 {
     /**
+     * 建立连接后立即设置 SQLite 的写并发参数（2026-12-14）
+     *
+     * 为什么需要：默认的 rollback journal 模式下，写事务期间读会被阻塞；
+     * 而且**没有 busy_timeout** 时，遇到锁冲突是立刻抛 `SQLITE_BUSY`，
+     * 而不是等一会儿重试 —— 单机小流量站点最可能踩到的就是这个。
+     *
+     * 三个 PRAGMA：
+     *   · `journal_mode = WAL`  —— 读不阻塞写、写不阻塞读（同机多进程同一个库时尤其明显）
+     *   · `busy_timeout = 5000` —— 锁冲突等 5 秒再放弃，把「偶发失败」变成「稍慢但成功」
+     *   · `synchronous = NORMAL`—— WAL 下的常规折中（掉电最多丢最后一个事务，不会损坏库）
+     *
+     * 失败一律吞掉：只读目录、网络盘、内存库等场景 WAL 建不起来，
+     * 这时退回驱动默认行为即可，不能因为优化参数让站点起不来。
+     */
+    public function connect(array $config = [], $linkNum = 0, $autoConnection = false): PDO
+    {
+        $pdo = parent::connect($config, $linkNum, $autoConnection);
+        $this->applyConcurrencyPragmas($pdo);
+
+        return $pdo;
+    }
+
+    /**
+     * 给连接设置并发相关 PRAGMA（幂等；失败静默降级）
+     */
+    private function applyConcurrencyPragmas(PDO $pdo): void
+    {
+        try {
+            $pdo->exec('PRAGMA journal_mode = WAL');
+            $pdo->exec('PRAGMA busy_timeout = 5000');
+            $pdo->exec('PRAGMA synchronous = NORMAL');
+        } catch (\Throwable $e) {
+            // 故意忽略：优化失败不影响可用性
+        }
+    }
+
+    /**
      * 取得数据表的字段信息（覆盖上游实现，仅修正 autoinc 判定，其余字段保持原语义）
      */
     public function getFields(string $tableName): array
