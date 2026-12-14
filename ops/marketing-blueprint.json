@@ -674,16 +674,6 @@
                         "sortid": 50
                     },
                     {
-                        "block_type": "rich-text",
-                        "block_key": "aiwork-usage",
-                        "title": "命令与示例",
-                        "region": "main",
-                        "config": {
-                            "title": "实际长这样",
-                            "html": "<h3>1. 配置</h3><pre><code># 三个环境变量（口令只放环境，不写进文件）\nGT_API_BASE=https://demo.yigsite.cn/api\nGT_API_USER=admin\nGT_API_PASS=你的口令</code></pre><h3>2. 自检</h3><pre><code># Windows\nphp aiwork/siteweb-builder/tools/gt-api.ps1 doctor\n\n# macOS / Linux\nbash aiwork/siteweb-builder/tools/gt-api.sh doctor</code></pre><p>正常输出长这样（五项全过才算通）：</p><pre><code>== 1/5 service health (public)        ok\n== 2/5 account and managed sites      sites: 1\n== 3/5 contract fingerprint\n== 4/5 block contract (block-types)\n== 5/5 site-level connectivity        errors: 0\n== doctor: OK (no blockers)</code></pre><h3>3. 让它动手</h3><p>对 Agent 说的话，越具体越好：</p><pre><code>给「晨光咖啡」这个站加两个页面：\n/p/wholesale 批发合作（首屏 + 三条合作方式 + 询价表单）\n/p/roastery 烘焙间（图文 + 时间线）\n首页的在售咖啡豆改成 4 列，并加一个「本周出炉」的提示条。\n配色沿用现在的靛蓝，不要改动导航结构。</code></pre><p>它会先回一份结构（页面 / 区块 / 内容清单）让你确认，再通过蓝图接口一次性写入。改坏了也不要紧——演示站每天重置。</p><h3>4. 不想装技能也能用</h3><p>所有能力都在接口上：登录拿 JWT，然后调 <code>POST /api/sites/apply</code> 灌蓝图，或逐条调页面、区块、内容接口。技能包只是把这套流程写成了 Agent 看得懂的说明书。</p>"
-                        }
-                    },
-                    {
                         "block_type": "faq",
                         "block_key": "aiwork-faq",
                         "title": "AI 建站问答",
