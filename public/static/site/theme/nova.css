@@ -92,8 +92,8 @@
         --color-border: #2a2e3c;
         --color-footer-bg: #0c0e14;
         --color-footer-text: #a9aec1;
-        --color-btn-bg: #6366f1;
-        --color-btn-bg-strong: #818cf8;
+        --color-btn-bg: #5b5bd6;
+        --color-btn-bg-strong: #4f46e5;  /* hover 保持白字 4.5:1 以上，不能用浅靛蓝 */
         --color-btn-ink: #ffffff;
     }
 
