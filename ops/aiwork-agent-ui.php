@@ -150,9 +150,7 @@ $html = <<<HTML
     <div class="yg-ag-tabs">{$tabs}</div>
     <div class="yg-ag-body">{$panels}</div>
   </div>
-  <p class="yg-ag-note">装修、加动效、定时发文、批量传图四条是本机实跑记录（状态码与返回体为真实响应）；
-    即时演示、本地测试、截图改站、快速仿站按技能包文档与安装流程整理。接口名、参数与返回结构未虚构。
-    想让 Agent 替你改站，把 <code>aiwork/siteweb-builder</code> 装进它的技能目录即可。</p>
+
 </div>
 <style>
 .yg-wrap{max-width:1180px;margin:0 auto;padding:0 24px}
@@ -186,7 +184,6 @@ $html = <<<HTML
 .yg-ag-st{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#12a150;min-width:30px}
 .yg-ag-call em{font-style:normal;color:var(--color-text-muted);font-size:12.5px}
 .yg-ag-done{margin:0;padding:11px 14px;border:1px solid var(--color-border);border-left:3px solid var(--color-brand);border-radius:10px;background:var(--color-bg);font-size:14px;max-width:70ch}
-.yg-ag-note{font-size:13px;color:var(--color-text-muted);margin:14px 0 0;max-width:82ch}
 @media (prefers-reduced-motion: no-preference){
   .yg-ag-panel.is-on{animation:ygAgIn .28s ease both}
   @keyframes ygAgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
