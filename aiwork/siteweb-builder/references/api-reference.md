@@ -1,4 +1,4 @@
-# 站群 api 接口速查表
+# 站点 API 接口速查表
 
 > 前缀统一为 `/api`。除标注「公开」外均需 `Authorization: Bearer <token>`。
 > 统一信封：`{"status":"200","msg":"…","data":…}`；业务失败 `status=201`（HTTP 仍 200）。

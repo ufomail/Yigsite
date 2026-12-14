@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 站群 API 客户端 —— 登录 / 请求 / 冒烟 / 体检 / 蓝图检查 / 上传。
+# 站点 API 客户端 —— 登录 / 请求 / 冒烟 / 体检 / 蓝图检查 / 上传。
 # 依赖：curl、sed（不需要 jq）。用法见 README.md。
 set -euo pipefail
 

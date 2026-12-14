@@ -157,7 +157,7 @@ CTA：预约演示 / 看看案例
 
 ### 4.1 GEO：让 AI 搜索能引用你（生成式引擎优化）
 
-AI 搜索（ChatGPT / Claude / Perplexity…）与本站在**机器可读产物**上对接，站群已自动生成四件：
+AI 搜索（ChatGPT / Claude / Perplexity…）与本站在**机器可读产物**上对接，站点已自动生成四件：
 `/robots.txt`（AI 爬虫策略）、`/llms.txt`（精选入口，≤30 条）、`/sitemap.xml`（+ 分片）、每页 **JSON-LD**。
 内容侧要做的是「让它们能读到可引用的东西」：
 

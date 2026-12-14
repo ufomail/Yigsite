@@ -1,18 +1,27 @@
 ---
 name: siteweb-builder
 version: "1.8.0"
-display_name: "官网站群建设与运维"
-display_name_en: "Siteweb Builder"
-description: 用站群 api（/api）完成 siteweb 站群从需求确认、客户文档分析、资料分拆、导航菜单、页面布局、内容上传、CSS 设计、JS 交互、发布与自动更新的全流程。触发词：建站、做官网、改官网、站点管理、页面布局、上传内容、网站菜单、CSS 设计、JS 管理、JS 交互、发布网站、站点巡检、截图改站、按图改站、页面截图、设计稿还原、照图修改、EditHere、改这里、siteweb、站群接口。
-description_zh: "用站群 API 完成官网从需求确认、客户文档分析、页面布局、内容上传、CSS/JS 设计到发布与巡检的全流程，支持仿站、截图改站和自动更新。触发词：建站、做官网、改官网、站点管理、页面布局、上传内容、发布网站、站点巡检、截图改站、按图改站、siteweb、站群接口。"
-description_en: "Build and maintain a website group through the Siteweb API: requirement intake, document analysis, navigation, page layout, content upload, CSS/JS design, publishing, and ongoing QA. Supports site cloning, screenshot-driven edits, and scheduled updates."
-author: "gt_saas"
+display_name: "艺个站 · AI 建站与装修"
+display_name_en: "Yigsite · AI Site Builder"
+description: 用站点 API（/api）完成单站点官网从需求确认、页面布局、区块编排、内容上传、CSS 设计、动效配置到发布与巡检的全流程。触发词：建站、做官网、改官网、装修网站、站点管理、页面布局、区块、加动效、上传内容、网站菜单、CSS 设计、发布网站、站点巡检、截图改站、按图改站、页面截图、设计稿还原、照图修改、仿站、siteweb、AI 建站。
+description_zh: "用站点 API 完成单站点官网从需求确认、页面布局、内容上传、CSS 设计到发布与巡检的全流程，支持仿站、截图改站与动效配置。触发词：建站、做官网、改官网、站点管理、页面布局、上传内容、发布网站、站点巡检、截图改站、按图改站、仿站、siteweb、AI 建站。"
+description_en: "Build and maintain a single-site website through the Siteweb API: requirement intake, navigation, page layout, content upload, CSS/JS design, motion, publishing, and ongoing QA. Supports site cloning and screenshot-driven edits."
+author: "Yigsite"
+examples_zh:
+  - "帮我把首页首屏标题改成「每周三烘一次，周四送到你家」，副标题缩短一点"
+  - "给功能网格加淡入上浮的动效，时长 900，子项错峰 120"
+  - "写一篇烘焙笔记，下周一早上 9 点自动发布"
+examples_en:
+  - "Change the homepage hero title and shorten the subtitle"
+  - "Add a fade-up motion to the feature grid, 900ms, 120ms stagger"
+  - "Write a roasting note and schedule it for next Monday 9am"
 user-invocable: true
 ---
 
-# 官网站群建设与运维（站群 api 技能说明书）
+# 艺个站 AI 建站与装修（站点 API 技能说明书）
 
 > 适用对象：AI Agent / 建站实施人员。
+> 本技能面向**单站点部署**（开源版 Yigsite）；接口路径与多站点结构一致，只是只管一个站。
 > 目标：把"客户资料"变成"可上线、可维护、可巡检"的站点，而不是只生成几个页面。
 > 唯一写入口：`/api`（JWT）；唯一事实源：`GET /api/system/catalog` 与站点上下文 `GET /sites/{site}/context`。
 

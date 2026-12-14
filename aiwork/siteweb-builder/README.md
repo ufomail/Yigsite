@@ -1,7 +1,7 @@
-# siteweb-builder v1.8 · 站群建站与运维技能包
+# siteweb-builder v1.8 · 单站点建站与运维技能包
 
 > 给 AI Agent（Claude Code / DSH / Cursor / 自研 agent）用的一套「说明书 + 流程 + 接口契约」，
-> 让它能通过本站群 API 完成：建站、改版、发内容、调样式、发布、巡检、回滚。
+> 让它能通过本站 API 完成：建站、改版、发内容、调样式、发布、巡检、回滚。
 > **给你的 agent 读的就是这个目录。**
 
 ---
