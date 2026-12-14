@@ -180,3 +180,30 @@ body.site-theme-nova .site-btn--primary:hover{
   body.site-theme-nova .site-section table thead th{ background:#0c0e14 !important; }
   body.site-theme-nova .site-cta{ background:#0c0e14 !important; }
 }
+/* ==== 区块与版式页（/p/blocks）细节修正 ==== */
+/* 版式表：键名列不换行，避免 default / full-width 被挤成两行 */
+body.site-theme-nova .yg-table td:first-child{ white-space:nowrap; }
+body.site-theme-nova .yg-table td:first-child code{ background:transparent; border:0; padding:0; }
+
+/* 区块清单：把一串 code 读成一行 chips，而不是一堵黑墙 */
+body.site-theme-nova .site-rich-text code{
+  display:inline-block;
+  margin:0 4px 6px 0;
+  padding:2px 8px;
+  border-radius:6px;
+  font-size:12.5px;
+  line-height:1.7;
+}
+
+/* 主题色卡：底部压一条主色，配色一眼能看出来 */
+body.site-theme-nova .yg-theme{
+  position:relative;
+  padding-bottom:6px;
+}
+body.site-theme-nova .yg-theme::after{
+  content:"";
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:6px;
+  background:var(--sw-brand);
+}
