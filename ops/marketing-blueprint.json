@@ -85,6 +85,10 @@
                         {
                             "title": "技能包说明",
                             "url": "https://github.com/ufomail/Yigsite/tree/main/aiwork/siteweb-builder"
+                        },
+                        {
+                            "title": "安装教程",
+                            "url": "/p/install"
                         }
                     ]
                 },
@@ -601,16 +605,31 @@
                         "region": "main",
                         "config": {
                             "title": "让 AI 替你建站",
-                            "subtitle": "仓库里附了一个技能包：把它装进 Claude Code / WorkBuddy / OpenCode，Agent 就能读文档、调接口，直接给你搭出一整套页面。",
+                            "subtitle": "技能包装好，Agent 就能读文档、调接口，直接给你搭出整套页面。先装它——一句话的事；装完跑一次自检，再看它能干什么。",
                             "align": "left",
                             "ctas": [
                                 {
-                                    "text": "看技能包说明",
-                                    "url": "https://github.com/ufomail/Yigsite/tree/main/aiwork/siteweb-builder",
+                                    "text": "一句话安装",
+                                    "url": "#install",
                                     "style": "primary"
+                                },
+                                {
+                                    "text": "看四个场景",
+                                    "url": "#scenes",
+                                    "style": "ghost"
                                 }
                             ]
                         }
+                    },
+                    {
+                        "block_type": "raw-html",
+                        "block_key": "aiwork-install",
+                        "title": "一句话安装",
+                        "region": "main",
+                        "config": {
+                            "html": "<div class=\"yg-wrap\" id=\"install\">\n  <div class=\"yg-head\">\n    <h2>一句话，把技能装进你的 Agent</h2>\n    <p>技能包就是一个目录（<code>SKILL.md</code> + 参考文档 + 两个接口脚本）。\n       选你用的 Agent，复制一条命令，它自己会下载解压到正确的技能目录。</p>\n  </div>\n\n  <div class=\"yg-in\">\n    <div class=\"yg-in-tabs\"><button type=\"button\" class=\"yg-in-tab is-on\" data-t=\"claude\">Claude Code</button><button type=\"button\" class=\"yg-in-tab\" data-t=\"opencode\">opencode / DSH</button><button type=\"button\" class=\"yg-in-tab\" data-t=\"workbuddy\">WorkBuddy</button><button type=\"button\" class=\"yg-in-tab\" data-t=\"windows\">Windows (PowerShell)</button></div>\n    <div class=\"yg-in-panels\"><div class=\"yg-in-panel is-on\" data-p=\"claude\"><div class=\"yg-in-cmd\"><code>mkdir -p .claude/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .claude/skills &amp;&amp; rm sb.zip</code><button type=\"button\" class=\"yg-in-copy\" data-copy=\"mkdir -p .claude/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .claude/skills &amp;&amp; rm sb.zip\">复制</button></div><p class=\"yg-in-note\">项目级装到 <code>.claude/skills/</code>；想全局可用就把路径换成 <code>~/.claude/skills/</code></p></div><div class=\"yg-in-panel\" data-p=\"opencode\"><div class=\"yg-in-cmd\"><code>mkdir -p .opencode/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .opencode/skills &amp;&amp; rm sb.zip</code><button type=\"button\" class=\"yg-in-copy\" data-copy=\"mkdir -p .opencode/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .opencode/skills &amp;&amp; rm sb.zip\">复制</button></div><p class=\"yg-in-note\">与 DSH 同构：都在工作区的 <code>.opencode/skills/</code> 下被扫描</p></div><div class=\"yg-in-panel\" data-p=\"workbuddy\"><div class=\"yg-in-cmd\"><code>mkdir -p .workbuddy/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .workbuddy/skills &amp;&amp; rm sb.zip</code><button type=\"button\" class=\"yg-in-copy\" data-copy=\"mkdir -p .workbuddy/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .workbuddy/skills &amp;&amp; rm sb.zip\">复制</button></div><p class=\"yg-in-note\">装好后技能面板里出现 <code>siteweb-builder</code> 即可用</p></div><div class=\"yg-in-panel\" data-p=\"windows\"><div class=\"yg-in-cmd\"><code>iwr https://yigsite.cn/static/download/siteweb-builder.zip -OutFile sb.zip; Expand-Archive sb.zip -DestinationPath .claude\\skills -Force; Remove-Item sb.zip</code><button type=\"button\" class=\"yg-in-copy\" data-copy=\"iwr https://yigsite.cn/static/download/siteweb-builder.zip -OutFile sb.zip; Expand-Archive sb.zip -DestinationPath .claude\\skills -Force; Remove-Item sb.zip\">复制</button></div><p class=\"yg-in-note\">没有 <code>unzip</code> 的 Windows 用这条；把路径换成你所用 Agent 的技能目录</p></div></div>\n    <div class=\"yg-in-foot\">\n      <a class=\"yg-in-dl\" href=\"/static/download/siteweb-builder.zip\" download>直接下载 zip（118 KB）</a>\n      <a class=\"yg-in-doc\" href=\"/p/install\">看完整教程：安装 → 自检 → 第一次改站 →</a>\n    </div>\n  </div>\n\n  <ol class=\"yg-in-next\">\n    <li><b>装完先自检</b>：<code>bash tools/gt-api.sh doctor</code>（Windows 用 <code>tools\\gt-api.ps1 doctor</code>）——五项全过才算通。</li>\n    <li><b>再把这三样给它</b>：<code>GT_API_BASE</code>、<code>GT_API_USER</code>、<code>GT_API_PASS</code>。口令只放环境变量。</li>\n    <li><b>然后直接说需求</b>：「给首页加一个批发合作页」——它会先给结构，再调接口。</li>\n  </ol>\n</div>\n<style>\n.yg-wrap{max-width:1180px;margin:0 auto;padding:0 24px}\n.yg-head h2{margin:0 0 .4em;font-size:clamp(24px,2.4vw,32px);letter-spacing:-.018em}\n.yg-head p{margin:0 0 22px;color:var(--color-text-muted);max-width:74ch}\n.yg-in{border:1px solid var(--color-border);border-radius:16px;overflow:hidden;background:var(--color-bg-soft)}\n.yg-in-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-bottom:1px solid var(--color-border);background:var(--color-bg)}\n.yg-in-tab{padding:7px 14px;border:1px solid var(--color-border);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}\n.yg-in-tab:hover{border-color:var(--color-brand)}\n.yg-in-tab.is-on{background:var(--color-brand);border-color:var(--color-brand);color:#fff}\n.yg-in-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:3px}\n.yg-in-panel{display:none;padding:16px}\n.yg-in-panel.is-on{display:block}\n.yg-in-cmd{position:relative;display:flex;gap:10px;align-items:flex-start}\n.yg-in-cmd code{\n  flex:1;display:block;padding:14px 16px;border-radius:12px;\n  background:#0a101b;border:1px solid #243149;color:#dbe6f5;\n  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;\n  font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-all;\n}\n.yg-in-copy{\n  flex:none;padding:10px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:13px;\n  border:1px solid var(--color-border);background:var(--color-bg);color:inherit;\n}\n.yg-in-copy:hover{border-color:var(--color-brand);color:var(--color-brand)}\n.yg-in-copy.is-ok{border-color:#12a150;color:#12a150}\n.yg-in-note{margin:10px 0 0;font-size:13px;color:var(--color-text-muted)}\n.yg-in-note code{font-size:12.5px}\n.yg-in-foot{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:14px 16px;border-top:1px solid var(--color-border);background:var(--color-bg)}\n.yg-in-dl{font-size:13.5px;font-weight:600;color:var(--color-brand);text-decoration:none}\n.yg-in-dl:hover{text-decoration:underline}\n.yg-in-doc{font-size:13.5px;color:var(--color-text-muted);text-decoration:none}\n.yg-in-doc:hover{color:var(--color-brand)}\n.yg-in-next{margin:22px 0 0;padding-left:1.2em;color:var(--color-text-muted);font-size:14px;line-height:1.9}\n.yg-in-next b{color:var(--color-text)}\n.yg-in-next code{font-size:12.5px}\n</style>\n<script>\n(function(){\n  var tabs = [].slice.call(document.querySelectorAll('.yg-in-tab'));\n  var panels = [].slice.call(document.querySelectorAll('.yg-in-panel'));\n  tabs.forEach(function(t){\n    t.addEventListener('click', function(){\n      var id = t.getAttribute('data-t');\n      tabs.forEach(function(x){ x.classList.toggle('is-on', x === t); });\n      panels.forEach(function(p){ p.classList.toggle('is-on', p.getAttribute('data-p') === id); });\n    });\n  });\n  [].slice.call(document.querySelectorAll('.yg-in-copy')).forEach(function(btn){\n    btn.addEventListener('click', function(){\n      var text = btn.getAttribute('data-copy') || '';\n      var done = function(){ btn.textContent = '已复制'; btn.classList.add('is-ok'); setTimeout(function(){ btn.textContent = '复制'; btn.classList.remove('is-ok'); }, 1600); };\n      if (navigator.clipboard && navigator.clipboard.writeText) {\n        navigator.clipboard.writeText(text).then(done, function(){ btn.textContent = '请手动复制'; });\n      } else {\n        var ta = document.createElement('textarea');\n        ta.value = text; document.body.appendChild(ta); ta.select();\n        try { document.execCommand('copy'); done(); } catch(e) { btn.textContent = '请手动复制'; }\n        document.body.removeChild(ta);\n      }\n    });\n  });\n})();\n</script>"
+                        },
+                        "sortid": 12
                     },
                     {
                         "block_type": "raw-html",
@@ -618,7 +637,7 @@
                         "title": "四场景演示",
                         "region": "main",
                         "config": {
-                            "html": "<div class=\"yg-wrap\">\n  <div class=\"yg-head\">\n    <h2>在 Agent 里，你只需要说一句话</h2>\n    <p>下面不是后台截图，是<strong>会话过程</strong>：你提需求，Agent 读结构、调接口、回报结果。切换标签看四个最常被问到的场景。</p>\n  </div>\n  <div class=\"yg-ag\">\n    <div class=\"yg-ag-bar\">\n      <span class=\"yg-ag-dots\"><i></i><i></i><i></i></span>\n      <span class=\"yg-ag-title\">WorkBuddy / OpenCode · 站点：晨光咖啡</span>\n    </div>\n    <div class=\"yg-ag-tabs\"><button type=\"button\" class=\"yg-ag-tab is-on\" data-scene=\"decorate\">装修站点</button><button type=\"button\" class=\"yg-ag-tab\" data-scene=\"motion\">加动效</button><button type=\"button\" class=\"yg-ag-tab\" data-scene=\"schedule\">定时发文</button><button type=\"button\" class=\"yg-ag-tab\" data-scene=\"upload\">批量传图</button></div>\n    <div class=\"yg-ag-body\">    <div class=\"yg-ag-panel is-on\" data-panel=\"decorate\">\n      <div class=\"yg-ag-msg yg-ag-user\"><span class=\"yg-ag-who\">你</span><p>把首页首屏标题改成「每周三烘一次，周四送到你家」，副标题也顺手缩短一点。</p></div>\n      <div class=\"yg-ag-msg yg-ag-ai\">\n        <span class=\"yg-ag-who\">Agent</span>\n        <p class=\"yg-ag-say\">先读页面结构，确认首屏区块是哪个，再改它的参数。</p>\n        <div class=\"yg-ag-calls\"><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">GET</span><code>/api/pages/411/layout</code><span class=\"yg-ag-st\">200</span><em>main 区 7 个区块</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">PUT</span><code>/api/blocks/1885</code><span class=\"yg-ag-st\">200</span><em>区块已更新</em></div></div>\n        <p class=\"yg-ag-done\">首屏标题已改，刷新前台就能看到。要顺便把这段文案的颜色调浅一点吗？</p>\n      </div>\n    </div>    <div class=\"yg-ag-panel\" data-panel=\"motion\">\n      <div class=\"yg-ag-msg yg-ag-user\"><span class=\"yg-ag-who\">你</span><p>给首页那个功能网格加淡入上浮，时长 900，子项错峰 120。</p></div>\n      <div class=\"yg-ag-msg yg-ag-ai\">\n        <span class=\"yg-ag-who\">Agent</span>\n        <p class=\"yg-ag-say\">先取现有 config，合并 motion 再写回——只传 motion 会被契约校验拦下。</p>\n        <div class=\"yg-ag-calls\"><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">GET</span><code>/api/blocks/1887</code><span class=\"yg-ag-st\">200</span><em>取回 items 等原有配置</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">PUT</span><code>/api/blocks/1887</code><span class=\"yg-ag-st\">200</span><em>区块已更新</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">GET</span><code>/</code><span class=\"yg-ag-st\">200</span><em>data-motion=&quot;fade-up&quot; --motion-duration:900ms</em></div></div>\n        <p class=\"yg-ag-done\">动效已生效。这是区块级参数，用户系统开「减少动态效果」时会自动跳过。</p>\n      </div>\n    </div>    <div class=\"yg-ag-panel\" data-panel=\"schedule\">\n      <div class=\"yg-ag-msg yg-ag-user\"><span class=\"yg-ag-who\">你</span><p>写一篇烘焙笔记「水温这件事」，下周一早上 9 点发，类型选新闻。</p></div>\n      <div class=\"yg-ag-msg yg-ag-ai\">\n        <span class=\"yg-ag-who\">Agent</span>\n        <p class=\"yg-ag-say\">内容写入时把 publish_at 设成未来时间即可——前台按时间过滤，不需要定时任务。</p>\n        <div class=\"yg-ag-calls\"><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">POST</span><code>/api/sites/yigsite/contents/batch</code><span class=\"yg-ag-st\">200</span><em>批量操作完成</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">GET</span><code>/</code><span class=\"yg-ag-st\">200</span><em>此刻前台不含该条（未到发布时间）</em></div></div>\n        <p class=\"yg-ag-done\">已创建，发布时间到点后自动出现在前台，最多延迟约 1 分钟（整页缓存 60 秒）。</p>\n      </div>\n    </div>    <div class=\"yg-ag-panel\" data-panel=\"upload\">\n      <div class=\"yg-ag-msg yg-ag-user\"><span class=\"yg-ag-who\">你</span><p>把这批产品图传到媒体库，按「产品名-序号」命名，然后分别设成对应产品的封面。</p></div>\n      <div class=\"yg-ag-msg yg-ag-ai\">\n        <span class=\"yg-ag-who\">Agent</span>\n        <p class=\"yg-ag-say\">上传接口每次收一个文件，我逐张上传拿到 URL，再批量回填封面字段。</p>\n        <div class=\"yg-ag-calls\"><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">POST</span><code>/api/upload/image</code><span class=\"yg-ag-st\">200</span><em>/uploads/site/yigsite/202612/…jpg</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">POST</span><code>/api/sites/yigsite/contents/batch</code><span class=\"yg-ag-st\">200</span><em>批量更新封面</em></div></div>\n        <p class=\"yg-ag-done\">图片已入库并回填封面。后台一次只能传一张，批量靠接口循环——这是接口能力，不在界面上。</p>\n      </div>\n    </div></div>\n  </div>\n  <p class=\"yg-ag-note\">会话内容按本机真实调用整理：登录、读布局、改区块、加动效、批量写内容、上传图片都是实跑过的，\n    状态码与返回结构未虚构。想让 Agent 替你改站，把 <code>aiwork/siteweb-builder</code> 装进它的技能目录即可。</p>\n</div>\n<style>\n.yg-wrap{max-width:1180px;margin:0 auto;padding:0 24px}\n.yg-head h2{margin:0 0 .4em;font-size:clamp(24px,2.4vw,32px);letter-spacing:-.018em}\n.yg-head p{margin:0 0 24px;color:var(--color-text-muted);max-width:74ch}\n.yg-ag{border:1px solid var(--color-border);border-radius:16px;overflow:hidden;background:var(--color-bg-soft)}\n.yg-ag-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--color-border);background:var(--color-bg)}\n.yg-ag-dots{display:flex;gap:6px}\n.yg-ag-dots i{width:10px;height:10px;border-radius:99px;background:var(--color-border);display:block}\n.yg-ag-dots i:first-child{background:#f0685f}\n.yg-ag-dots i:nth-child(2){background:#f3bd4e}\n.yg-ag-dots i:nth-child(3){background:#5ac07a}\n.yg-ag-title{font-size:12.5px;color:var(--color-text-muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}\n.yg-ag-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-bottom:1px solid var(--color-border);background:var(--color-bg)}\n.yg-ag-tab{padding:7px 14px;border:1px solid var(--color-border);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}\n.yg-ag-tab:hover{border-color:var(--color-brand)}\n.yg-ag-tab.is-on{background:var(--color-brand);border-color:var(--color-brand);color:#fff}\n.yg-ag-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:3px}\n.yg-ag-body{padding:20px 18px 24px}\n.yg-ag-panel{display:none}\n.yg-ag-panel.is-on{display:block}\n.yg-ag-msg{margin-bottom:16px}\n.yg-ag-who{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--color-text-muted);margin-bottom:6px}\n.yg-ag-user p{margin:0;padding:12px 14px;border:1px solid var(--color-border);border-radius:12px 12px 12px 2px;background:var(--color-bg);max-width:70ch}\n.yg-ag-ai{padding-left:0}\n.yg-ag-say{margin:0 0 10px;color:var(--color-text-muted);font-size:14.5px;max-width:70ch}\n.yg-ag-calls{display:grid;gap:6px;margin:0 0 10px}\n.yg-ag-call{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--color-bg);border:1px solid var(--color-border);font-size:13px}\n.yg-ag-m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:600;color:var(--color-brand);min-width:38px}\n.yg-ag-call code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:transparent;border:0;padding:0;color:inherit}\n.yg-ag-st{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#12a150;min-width:30px}\n.yg-ag-call em{font-style:normal;color:var(--color-text-muted);font-size:12.5px}\n.yg-ag-done{margin:0;padding:11px 14px;border:1px solid var(--color-border);border-left:3px solid var(--color-brand);border-radius:10px;background:var(--color-bg);font-size:14px;max-width:70ch}\n.yg-ag-note{font-size:13px;color:var(--color-text-muted);margin:14px 0 0;max-width:82ch}\n@media (prefers-reduced-motion: no-preference){\n  .yg-ag-panel.is-on{animation:ygAgIn .28s ease both}\n  @keyframes ygAgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n}\n</style>\n<script>\n(function(){\n  var tabs = [].slice.call(document.querySelectorAll('.yg-ag-tab'));\n  var panels = [].slice.call(document.querySelectorAll('.yg-ag-panel'));\n  function pick(id){\n    tabs.forEach(function(t){ t.classList.toggle('is-on', t.getAttribute('data-scene') === id); });\n    panels.forEach(function(p){ p.classList.toggle('is-on', p.getAttribute('data-panel') === id); });\n  }\n  tabs.forEach(function(t){ t.addEventListener('click', function(){ pick(t.getAttribute('data-scene')); }); });\n})();\n</script>"
+                            "html": "<div class=\"yg-wrap\" id=\"scenes\">\n  <div class=\"yg-head\">\n    <h2>在 Agent 里，你只需要说一句话</h2>\n    <p>下面不是后台截图，是<strong>会话过程</strong>：你提需求，Agent 读结构、调接口、回报结果。切换标签看四个最常被问到的场景。</p>\n  </div>\n  <div class=\"yg-ag\">\n    <div class=\"yg-ag-bar\">\n      <span class=\"yg-ag-dots\"><i></i><i></i><i></i></span>\n      <span class=\"yg-ag-title\">WorkBuddy / OpenCode · 站点：晨光咖啡</span>\n    </div>\n    <div class=\"yg-ag-tabs\"><button type=\"button\" class=\"yg-ag-tab is-on\" data-scene=\"decorate\">装修站点</button><button type=\"button\" class=\"yg-ag-tab\" data-scene=\"motion\">加动效</button><button type=\"button\" class=\"yg-ag-tab\" data-scene=\"schedule\">定时发文</button><button type=\"button\" class=\"yg-ag-tab\" data-scene=\"upload\">批量传图</button></div>\n    <div class=\"yg-ag-body\">    <div class=\"yg-ag-panel is-on\" data-panel=\"decorate\">\n      <div class=\"yg-ag-msg yg-ag-user\"><span class=\"yg-ag-who\">你</span><p>把首页首屏标题改成「每周三烘一次，周四送到你家」，副标题也顺手缩短一点。</p></div>\n      <div class=\"yg-ag-msg yg-ag-ai\">\n        <span class=\"yg-ag-who\">Agent</span>\n        <p class=\"yg-ag-say\">先读页面结构，确认首屏区块是哪个，再改它的参数。</p>\n        <div class=\"yg-ag-calls\"><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">GET</span><code>/api/pages/411/layout</code><span class=\"yg-ag-st\">200</span><em>main 区 7 个区块</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">PUT</span><code>/api/blocks/1885</code><span class=\"yg-ag-st\">200</span><em>区块已更新</em></div></div>\n        <p class=\"yg-ag-done\">首屏标题已改，刷新前台就能看到。要顺便把这段文案的颜色调浅一点吗？</p>\n      </div>\n    </div>    <div class=\"yg-ag-panel\" data-panel=\"motion\">\n      <div class=\"yg-ag-msg yg-ag-user\"><span class=\"yg-ag-who\">你</span><p>给首页那个功能网格加淡入上浮，时长 900，子项错峰 120。</p></div>\n      <div class=\"yg-ag-msg yg-ag-ai\">\n        <span class=\"yg-ag-who\">Agent</span>\n        <p class=\"yg-ag-say\">先取现有 config，合并 motion 再写回——只传 motion 会被契约校验拦下。</p>\n        <div class=\"yg-ag-calls\"><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">GET</span><code>/api/blocks/1887</code><span class=\"yg-ag-st\">200</span><em>取回 items 等原有配置</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">PUT</span><code>/api/blocks/1887</code><span class=\"yg-ag-st\">200</span><em>区块已更新</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">GET</span><code>/</code><span class=\"yg-ag-st\">200</span><em>data-motion=&quot;fade-up&quot; --motion-duration:900ms</em></div></div>\n        <p class=\"yg-ag-done\">动效已生效。这是区块级参数，用户系统开「减少动态效果」时会自动跳过。</p>\n      </div>\n    </div>    <div class=\"yg-ag-panel\" data-panel=\"schedule\">\n      <div class=\"yg-ag-msg yg-ag-user\"><span class=\"yg-ag-who\">你</span><p>写一篇烘焙笔记「水温这件事」，下周一早上 9 点发，类型选新闻。</p></div>\n      <div class=\"yg-ag-msg yg-ag-ai\">\n        <span class=\"yg-ag-who\">Agent</span>\n        <p class=\"yg-ag-say\">内容写入时把 publish_at 设成未来时间即可——前台按时间过滤，不需要定时任务。</p>\n        <div class=\"yg-ag-calls\"><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">POST</span><code>/api/sites/yigsite/contents/batch</code><span class=\"yg-ag-st\">200</span><em>批量操作完成</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">GET</span><code>/</code><span class=\"yg-ag-st\">200</span><em>此刻前台不含该条（未到发布时间）</em></div></div>\n        <p class=\"yg-ag-done\">已创建，发布时间到点后自动出现在前台，最多延迟约 1 分钟（整页缓存 60 秒）。</p>\n      </div>\n    </div>    <div class=\"yg-ag-panel\" data-panel=\"upload\">\n      <div class=\"yg-ag-msg yg-ag-user\"><span class=\"yg-ag-who\">你</span><p>把这批产品图传到媒体库，按「产品名-序号」命名，然后分别设成对应产品的封面。</p></div>\n      <div class=\"yg-ag-msg yg-ag-ai\">\n        <span class=\"yg-ag-who\">Agent</span>\n        <p class=\"yg-ag-say\">上传接口每次收一个文件，我逐张上传拿到 URL，再批量回填封面字段。</p>\n        <div class=\"yg-ag-calls\"><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">POST</span><code>/api/upload/image</code><span class=\"yg-ag-st\">200</span><em>/uploads/site/yigsite/202612/…jpg</em></div><div class=\"yg-ag-call\"><span class=\"yg-ag-m\">POST</span><code>/api/sites/yigsite/contents/batch</code><span class=\"yg-ag-st\">200</span><em>批量更新封面</em></div></div>\n        <p class=\"yg-ag-done\">图片已入库并回填封面。后台一次只能传一张，批量靠接口循环——这是接口能力，不在界面上。</p>\n      </div>\n    </div></div>\n  </div>\n  <p class=\"yg-ag-note\">会话内容按本机真实调用整理：登录、读布局、改区块、加动效、批量写内容、上传图片都是实跑过的，\n    状态码与返回结构未虚构。想让 Agent 替你改站，把 <code>aiwork/siteweb-builder</code> 装进它的技能目录即可。</p>\n</div>\n<style>\n.yg-wrap{max-width:1180px;margin:0 auto;padding:0 24px}\n.yg-head h2{margin:0 0 .4em;font-size:clamp(24px,2.4vw,32px);letter-spacing:-.018em}\n.yg-head p{margin:0 0 24px;color:var(--color-text-muted);max-width:74ch}\n.yg-ag{border:1px solid var(--color-border);border-radius:16px;overflow:hidden;background:var(--color-bg-soft)}\n.yg-ag-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--color-border);background:var(--color-bg)}\n.yg-ag-dots{display:flex;gap:6px}\n.yg-ag-dots i{width:10px;height:10px;border-radius:99px;background:var(--color-border);display:block}\n.yg-ag-dots i:first-child{background:#f0685f}\n.yg-ag-dots i:nth-child(2){background:#f3bd4e}\n.yg-ag-dots i:nth-child(3){background:#5ac07a}\n.yg-ag-title{font-size:12.5px;color:var(--color-text-muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}\n.yg-ag-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-bottom:1px solid var(--color-border);background:var(--color-bg)}\n.yg-ag-tab{padding:7px 14px;border:1px solid var(--color-border);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}\n.yg-ag-tab:hover{border-color:var(--color-brand)}\n.yg-ag-tab.is-on{background:var(--color-brand);border-color:var(--color-brand);color:#fff}\n.yg-ag-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:3px}\n.yg-ag-body{padding:20px 18px 24px}\n.yg-ag-panel{display:none}\n.yg-ag-panel.is-on{display:block}\n.yg-ag-msg{margin-bottom:16px}\n.yg-ag-who{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--color-text-muted);margin-bottom:6px}\n.yg-ag-user p{margin:0;padding:12px 14px;border:1px solid var(--color-border);border-radius:12px 12px 12px 2px;background:var(--color-bg);max-width:70ch}\n.yg-ag-ai{padding-left:0}\n.yg-ag-say{margin:0 0 10px;color:var(--color-text-muted);font-size:14.5px;max-width:70ch}\n.yg-ag-calls{display:grid;gap:6px;margin:0 0 10px}\n.yg-ag-call{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--color-bg);border:1px solid var(--color-border);font-size:13px}\n.yg-ag-m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:600;color:var(--color-brand);min-width:38px}\n.yg-ag-call code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:transparent;border:0;padding:0;color:inherit}\n.yg-ag-st{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#12a150;min-width:30px}\n.yg-ag-call em{font-style:normal;color:var(--color-text-muted);font-size:12.5px}\n.yg-ag-done{margin:0;padding:11px 14px;border:1px solid var(--color-border);border-left:3px solid var(--color-brand);border-radius:10px;background:var(--color-bg);font-size:14px;max-width:70ch}\n.yg-ag-note{font-size:13px;color:var(--color-text-muted);margin:14px 0 0;max-width:82ch}\n@media (prefers-reduced-motion: no-preference){\n  .yg-ag-panel.is-on{animation:ygAgIn .28s ease both}\n  @keyframes ygAgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n}\n</style>\n<script>\n(function(){\n  var tabs = [].slice.call(document.querySelectorAll('.yg-ag-tab'));\n  var panels = [].slice.call(document.querySelectorAll('.yg-ag-panel'));\n  function pick(id){\n    tabs.forEach(function(t){ t.classList.toggle('is-on', t.getAttribute('data-scene') === id); });\n    panels.forEach(function(p){ p.classList.toggle('is-on', p.getAttribute('data-panel') === id); });\n  }\n  tabs.forEach(function(t){ t.addEventListener('click', function(){ pick(t.getAttribute('data-scene')); }); });\n})();\n</script>"
                         },
                         "sortid": 15
                     },
@@ -1190,6 +1209,161 @@
                     {
                         "block_type": "copyright",
                         "block_key": "copy-blocks",
+                        "title": "版权",
+                        "region": "footer",
+                        "config": {
+                            "text": "艺个站 Yigsite · MIT"
+                        }
+                    }
+                ]
+            },
+            {
+                "title": "安装教程",
+                "slug": "install",
+                "is_home": 0,
+                "default_scope": "site",
+                "layout_key": "full-width",
+                "status": 1,
+                "sortid": 22,
+                "blocks": [
+                    {
+                        "block_type": "nav",
+                        "block_key": "nav-install",
+                        "title": "导航",
+                        "region": "header",
+                        "config": {
+                            "cta_text": "在线演示",
+                            "cta_url": "https://demo.yigsite.cn"
+                        }
+                    },
+                    {
+                        "block_type": "hero",
+                        "block_key": "hero-install",
+                        "title": "页头",
+                        "region": "main",
+                        "config": {
+                            "title": "把技能装进 Agent，然后让它改站",
+                            "subtitle": "四步：装技能 → 配三样东西 → 跑自检 → 说需求。全程十分钟以内，不需要写代码。",
+                            "align": "left",
+                            "ctas": [
+                                {
+                                    "text": "直接下载技能包",
+                                    "url": "/static/download/siteweb-builder.zip",
+                                    "style": "primary"
+                                },
+                                {
+                                    "text": "看它在 Agent 里怎么跑",
+                                    "url": "/p/aiwork",
+                                    "style": "ghost"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "install-step0",
+                        "title": "install-step0",
+                        "region": "main",
+                        "config": {
+                            "title": "第 0 步",
+                            "html": "<h3>先确认装到哪</h3><p>技能包就是一个目录：<code>SKILL.md</code>（说明书，Agent 靠 frontmatter 识别）+ <code>references/</code>（接口、区块目录、蓝图格式）+ <code>tools/</code>（两个接口脚本）。把它放进你的 Agent 会扫描的技能目录即可。</p><p>各家用各自的约定，路径别混：</p><ul><li><strong>Claude Code</strong>：项目级 <code>.claude/skills/siteweb-builder/</code>，或全局 <code>~/.claude/skills/siteweb-builder/</code></li><li><strong>opencode</strong>：项目级 <code>.opencode/skills/siteweb-builder/</code></li><li><strong>WorkBuddy</strong>：项目级 <code>.workbuddy/skills/siteweb-builder/</code></li><li><strong>DSH</strong>：与 opencode 同构，<code>.opencode/skills/</code></li><li><strong>Cursor / 其他</strong>：放任意位置，让 Agent 先读 <code>SKILL.md</code> 也行——技能本质是文档</li><li><strong>纯命令行</strong>：不用装，直接跑 <code>tools/gt-api.sh</code></li></ul><p>目录名要保住 <code>siteweb-builder</code>，别改成别的。</p>"
+                        },
+                        "sortid": 20
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "install-step1",
+                        "title": "install-step1",
+                        "region": "main",
+                        "config": {
+                            "title": "第 1 步",
+                            "html": "<h3>一句话装好</h3><p>下面这条命令做三件事：下载 zip、解压到对应技能目录、删掉临时文件。复制后直接执行。</p>"
+                        },
+                        "sortid": 25
+                    },
+                    {
+                        "block_type": "raw-html",
+                        "block_key": "install-box",
+                        "title": "install-box",
+                        "region": "main",
+                        "config": {
+                            "html": "<div class=\"cl-install\">\n  <div class=\"cl-tabs\"><button type=\"button\" class=\"cl-tab is-on\" data-t=\"claude\">Claude Code</button><button type=\"button\" class=\"cl-tab\" data-t=\"opencode\">opencode / DSH</button><button type=\"button\" class=\"cl-tab\" data-t=\"workbuddy\">WorkBuddy</button><button type=\"button\" class=\"cl-tab\" data-t=\"windows\">Windows</button></div>\n  <div class=\"cl-panels\"><div class=\"cl-panel is-on\" data-p=\"claude\"><div class=\"cl-cmd\"><code>mkdir -p .claude/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .claude/skills &amp;&amp; rm sb.zip</code><button type=\"button\" class=\"cl-copy\" data-copy=\"mkdir -p .claude/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .claude/skills &amp;&amp; rm sb.zip\">复制</button></div><p class=\"cl-dir\">解压后应得到 <code>.claude/skills/siteweb-builder/SKILL.md</code></p></div><div class=\"cl-panel\" data-p=\"opencode\"><div class=\"cl-cmd\"><code>mkdir -p .opencode/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .opencode/skills &amp;&amp; rm sb.zip</code><button type=\"button\" class=\"cl-copy\" data-copy=\"mkdir -p .opencode/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .opencode/skills &amp;&amp; rm sb.zip\">复制</button></div><p class=\"cl-dir\">解压后应得到 <code>.opencode/skills/siteweb-builder/SKILL.md</code></p></div><div class=\"cl-panel\" data-p=\"workbuddy\"><div class=\"cl-cmd\"><code>mkdir -p .workbuddy/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .workbuddy/skills &amp;&amp; rm sb.zip</code><button type=\"button\" class=\"cl-copy\" data-copy=\"mkdir -p .workbuddy/skills &amp;&amp; curl -fsSL https://yigsite.cn/static/download/siteweb-builder.zip -o sb.zip &amp;&amp; unzip -oq sb.zip -d .workbuddy/skills &amp;&amp; rm sb.zip\">复制</button></div><p class=\"cl-dir\">解压后应得到 <code>.workbuddy/skills/siteweb-builder/SKILL.md</code></p></div><div class=\"cl-panel\" data-p=\"windows\"><div class=\"cl-cmd\"><code>iwr https://yigsite.cn/static/download/siteweb-builder.zip -OutFile sb.zip; Expand-Archive sb.zip -DestinationPath .claude\\skills -Force; Remove-Item sb.zip</code><button type=\"button\" class=\"cl-copy\" data-copy=\"iwr https://yigsite.cn/static/download/siteweb-builder.zip -OutFile sb.zip; Expand-Archive sb.zip -DestinationPath .claude\\skills -Force; Remove-Item sb.zip\">复制</button></div><p class=\"cl-dir\">解压后应得到 <code>.claude\\skills/siteweb-builder/SKILL.md</code></p></div></div>\n  <div class=\"cl-foot\">\n    <a href=\"/static/download/siteweb-builder.zip\" download>下载 zip（118 KB）</a>\n    <span>·</span>\n    <a href=\"https://github.com/ufomail/Yigsite/tree/main/aiwork/siteweb-builder\" target=\"_blank\" rel=\"noopener\">在仓库里看源码</a>\n  </div>\n</div>\n<style>\n.cl-install{border:1px solid var(--color-border);border-radius:16px;overflow:hidden;background:var(--color-bg-soft);margin:18px 0 8px}\n.cl-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-bottom:1px solid var(--color-border);background:var(--color-bg)}\n.cl-tab{padding:7px 14px;border:1px solid var(--color-border);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}\n.cl-tab:hover{border-color:var(--color-brand)}\n.cl-tab.is-on{background:var(--color-brand);border-color:var(--color-brand);color:#fff}\n.cl-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:3px}\n.cl-panel{display:none;padding:16px}\n.cl-panel.is-on{display:block}\n.cl-cmd{display:flex;gap:10px;align-items:flex-start}\n.cl-cmd code{flex:1;display:block;padding:14px 16px;border-radius:12px;background:#0a101b;border:1px solid #243149;color:#dbe6f5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-all}\n.cl-copy{flex:none;padding:10px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:13px;border:1px solid var(--color-border);background:var(--color-bg);color:inherit}\n.cl-copy:hover{border-color:var(--color-brand);color:var(--color-brand)}\n.cl-copy.is-ok{border-color:#12a150;color:#12a150}\n.cl-dir{margin:10px 0 0;font-size:13px;color:var(--color-text-muted)}\n.cl-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:13px 16px;border-top:1px solid var(--color-border);background:var(--color-bg);font-size:13.5px}\n.cl-foot a{color:var(--color-brand);text-decoration:none}\n.cl-foot a:hover{text-decoration:underline}\n.cl-foot span{color:var(--color-text-muted)}\n</style>\n<script>\n(function(){\n  var tabs=[].slice.call(document.querySelectorAll('.cl-tab')), panels=[].slice.call(document.querySelectorAll('.cl-panel'));\n  tabs.forEach(function(t){ t.addEventListener('click', function(){\n    var id=t.getAttribute('data-t');\n    tabs.forEach(function(x){ x.classList.toggle('is-on', x===t); });\n    panels.forEach(function(p){ p.classList.toggle('is-on', p.getAttribute('data-p')===id); });\n  });});\n  [].slice.call(document.querySelectorAll('.cl-copy')).forEach(function(b){\n    b.addEventListener('click', function(){\n      var txt=b.getAttribute('data-copy')||'';\n      var ok=function(){ b.textContent='已复制'; b.classList.add('is-ok'); setTimeout(function(){ b.textContent='复制'; b.classList.remove('is-ok'); },1600); };\n      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,function(){ b.textContent='请手动复制'; }); }\n      else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ b.textContent='请手动复制'; } document.body.removeChild(ta); }\n    });\n  });\n})();\n</script>"
+                        },
+                        "sortid": 28
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "install-step2",
+                        "title": "install-step2",
+                        "region": "main",
+                        "config": {
+                            "title": "第 2 步",
+                            "html": "<h3>把三样东西给它</h3><p>技能本身不含账号。Agent 要能调接口，需要你的站点地址、账号、口令：</p><pre><code># macOS / Linux，写进 shell 配置或当前会话即可\nexport GT_API_BASE=\"https://demo.yigsite.cn/api\"\nexport GT_API_USER=\"admin\"\nexport GT_API_PASS=\"你的口令\"        # 只放环境变量，别写进文件</code></pre><p>Windows PowerShell：</p><pre><code>$env:GT_API_BASE=\"https://demo.yigsite.cn/api\"\n$env:GT_API_USER=\"admin\"\n$env:GT_API_PASS=\"你的口令\"</code></pre><p>也可以走配置文件：把包里的 <code>config.example.env</code> 复制成 <code>config.env</code> 填好，再 <code>export GT_API_CONFIG=./config.env</code>，两个脚本都会自动加载。<strong>口令不要写进这个文件。</strong></p>"
+                        },
+                        "sortid": 30
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "install-step3",
+                        "title": "install-step3",
+                        "region": "main",
+                        "config": {
+                            "title": "第 3 步",
+                            "html": "<h3>自检：五项全过才算通</h3><p>装完别急着让 Agent 干活，先跑一次自检。这一步会把「网络、账号、契约、区块、站点连通」挨个查一遍，一次把所有问题暴露出来，比后面一个个踩快得多。</p><pre><code># macOS / Linux\nbash tools/gt-api.sh doctor\n\n# Windows\nphp tools\\gt-api.ps1 doctor</code></pre><p>正常输出长这样：</p><pre><code>== 1/5 service health (public)        ok\n== 2/5 account and managed sites      sites: 1\n== 3/5 contract fingerprint\n== 4/5 block contract (block-types)\n== 5/5 site-level connectivity        errors: 0\n== doctor: OK (no blockers)</code></pre><p>五项分别是：<strong>① 服务是否活着</strong>（不需要登录）、<strong>② 账号能不能登、能管哪些站</strong>、<strong>③ 契约指纹</strong>（你和平台的接口版本对不对得上）、<strong>④ 区块契约</strong>（43 种区块是否齐全）、<strong>⑤ 站点级连通</strong>（拿真实站点上下文试一次）。</p>"
+                        },
+                        "sortid": 40
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "install-step4",
+                        "title": "install-step4",
+                        "region": "main",
+                        "config": {
+                            "title": "第 4 步",
+                            "html": "<h3>第一次改站</h3><p>自检过了，就可以直接说需求。好的说法是「说清改哪个、改成什么、别动什么」：</p><pre><code>给「晨光咖啡」这个站加两个页面：\n/p/wholesale 批发合作（首屏 + 三条合作方式 + 询价表单）\n/p/roastery 烘焙间（图文 + 时间线）\n首页的「在售咖啡豆」改成 4 列，并加一个「本周出炉」的提示条。\n配色沿用现在的靛蓝，不要改动导航结构。</code></pre><p>它会先回一份结构清单（页面 / 区块 / 内容）让你确认，再通过蓝图接口一次写入。改坏了也不要紧——演示站每天自动重置。</p><p>想随时看它做了什么，可以让它输出每次请求的方法、路径与状态码；遇到业务报错就对照 <code>references/api-reference.md</code> 里的错误码说明。</p>"
+                        },
+                        "sortid": 50
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "install-faq",
+                        "title": "install-faq",
+                        "region": "main",
+                        "config": {
+                            "title": "常见问题",
+                            "html": "<h3>装好了，但 Agent 没发现技能？</h3><p>先确认三件事：目录名是 siteweb-builder（不是 siteweb-builder-v1.8）；SKILL.md 在目录第一层；目录放在对应 Agent 的 skills 路径下。Claude Code 重启一次会话，opencode 重新打开项目通常会重新扫描。</p><h3>doctor 报第 2 项失败（账号）？</h3><p>检查 GT_API_USER / GT_API_PASS 是否设置、账号是否被禁用、口令是否含特殊字符被 shell 吃掉（建议用单引号包住）。连续失败会触发登录锁定，等几分钟再试。</p><h3>doctor 报第 5 项失败（站点连通）？</h3><p>多半是账号没有被授权到该站点。站点是「按站点 × 档位」授权的，换一个已授权的站点 code 再试。</p><h3>Windows 没有 unzip 命令？</h3><p>用「Windows」那个标签页里的 PowerShell 命令（Expand-Archive），或者手动解压 zip 到技能目录。</p><h3>口令写在哪最安全？</h3><p>只放环境变量，或用 config.env 但不要提交到 git、不要贴进对话。技能包里的脚本默认从环境变量读，不会落盘。</p><h3>能不能不装技能，直接调接口？</h3><p>能。所有能力都在 REST 接口上：登录取 JWT，然后调 /api/sites/apply 灌蓝图，或逐条调页面、区块、内容接口。技能只是把这套流程写成 Agent 能读的说明书。</p>"
+                        },
+                        "sortid": 60
+                    },
+                    {
+                        "block_type": "cta",
+                        "block_key": "cta-install",
+                        "title": "结尾",
+                        "region": "main",
+                        "config": {
+                            "title": "装好后，先去演示站练手",
+                            "subtitle": "演示站每天自动重置，改坏了也没关系。",
+                            "button": {
+                                "text": "打开在线演示",
+                                "url": "https://demo.yigsite.cn",
+                                "style": "primary"
+                            }
+                        }
+                    },
+                    {
+                        "block_type": "footer-links",
+                        "block_key": "footer-install",
+                        "title": "页脚",
+                        "region": "footer",
+                        "config": {
+                            "brand_name": "艺个站 Yigsite",
+                            "brand_desc": "PHP + SQLite 单站点建站后台。",
+                            "items": []
+                        }
+                    },
+                    {
+                        "block_type": "copyright",
+                        "block_key": "copy-install",
                         "title": "版权",
                         "region": "footer",
                         "config": {

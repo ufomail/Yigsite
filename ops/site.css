@@ -444,3 +444,12 @@ html{ color-scheme:dark; }
   --color-btn-bg-strong:#3b7bf0;
   --color-btn-ink:#ffffff;
 }
+/* raw-html 区块用的是 section.site-raw-html，不是 .site-section，
+   拿不到区块的垂直内边距 —— 于是它和上下区块贴在一起。这里补齐同样的节奏。 */
+body.site-theme-nova .site-raw-html{
+  padding-top:76px;
+  padding-bottom:76px;
+}
+@media (max-width:768px){
+  body.site-theme-nova .site-raw-html{ padding-top:44px; padding-bottom:44px; }
+}
