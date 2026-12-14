@@ -2182,7 +2182,15 @@ class Base
             if (!is_array($row)) {
                 continue;
             }
-            $cells = $this->splitLines((string) ($row['cells'] ?? ''));
+            // cells 有两种合法形态：后台表单给的**多行文本**（按行拆），
+            // 或接口/蓝图直接给的**数组**（原样用）。后者以前会被强转成字符串，
+            // 触发 "Array to string conversion" 导致整页 500（2026-12-14 实测踩到）。
+            $cellRaw = $row['cells'] ?? '';
+            if (is_array($cellRaw)) {
+                $cells = array_values(array_map(static fn($v): string => is_scalar($v) ? (string) $v : '', $cellRaw));
+            } else {
+                $cells = $this->splitLines((string) $cellRaw);
+            }
             if ($cells !== []) {
                 $rows[] = $cells;
             }
