@@ -620,7 +620,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -655,7 +655,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -705,7 +705,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -750,7 +750,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -787,7 +787,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -824,7 +824,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -859,7 +859,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -896,7 +896,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -933,7 +933,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -970,7 +970,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -1007,7 +1007,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -1042,7 +1042,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -1180,7 +1180,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -1215,7 +1215,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -1689,7 +1689,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -1724,7 +1724,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2048,7 +2048,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2136,7 +2136,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2404,7 +2404,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2463,7 +2463,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2530,7 +2530,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2567,7 +2567,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2602,7 +2602,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2741,7 +2741,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2776,7 +2776,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2842,7 +2842,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -2981,7 +2981,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -3016,7 +3016,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -3070,7 +3070,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -3275,7 +3275,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -3310,7 +3310,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -3364,7 +3364,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
@@ -3751,7 +3751,7 @@
                         "name": "site",
                         "in": "path",
                         "required": true,
-                        "description": "站点主键或 code",
+                        "description": "站点主键或 code。建议**显式传参**（query 或 body 的 site=站点code），不要只依赖路径变量：部分客户端/路由组合下控制器读不到路径值，会报「站点不存在或已删除」。",
                         "schema": {
                             "type": "string"
                         }
