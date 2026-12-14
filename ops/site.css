@@ -207,3 +207,10 @@ body.site-theme-nova .yg-theme::after{
   height:6px;
   background:var(--sw-brand);
 }
+/* 首屏副标题：避免中文在词中间断行（如「一次写/入」），并适度放宽行宽 */
+body.site-theme-nova .site-hero__desc{
+  max-width:54em !important;
+  text-wrap:pretty;
+}
+/* 标题换行：两行时更均衡，避免中文词被拆开（如「直/接」） */
+h1,h2{ text-wrap:balance; }
