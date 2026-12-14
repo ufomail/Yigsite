@@ -234,3 +234,213 @@ body.site-theme-nova .site-prose pre{
   width:auto;
   max-width:none;
 }
+
+/* ==========================================================================
+   主站视觉改造：暗色科技风（参考 cases.guangtuitech.com/p/clone-095）
+   2026-12-14
+   —— 这一块放在文件末尾，用 !important 覆盖前面的浅色体系；
+      保留上面的规则是为了可回退（删掉本块即恢复原浅色 + 跟随系统深色）。
+   ========================================================================== */
+
+:root{
+  --paper:#0b1220;
+  --surface:#131c2e;
+  --ink:#eef3fb;
+  --muted:#9fb0c9;
+  --line:#243149;
+  --accent:#4c8dff;
+  --accent-2:#38bdf8;
+  --accent-strong:#3b7bf0;
+}
+
+/* 底色与文字 */
+body,
+body.site-theme-nova{
+  background:#0b1220 !important;
+  color:#eef3fb !important;
+}
+
+/* 标题：更大、更紧 */
+body.site-theme-nova h1{
+  font-size:clamp(32px,4vw,52px) !important;
+  line-height:1.12 !important;
+  letter-spacing:-0.02em !important;
+  color:#eef3fb !important;
+}
+body.site-theme-nova h2{
+  font-size:clamp(24px,2.6vw,30px) !important;
+  letter-spacing:-0.01em !important;
+  color:#eef3fb !important;
+}
+body.site-theme-nova h3{ color:#eef3fb !important; }
+body.site-theme-nova p,
+body.site-theme-nova li,
+body.site-theme-nova .site-section__subtitle,
+body.site-theme-nova .site-hero__desc{ color:#9fb0c9 !important; }
+
+/* 首屏区：深一档的面 + 底部一条线 */
+body.site-theme-nova .site-hero{
+  background:#0b1220 !important;
+  border-bottom:1px solid #243149 !important;
+  padding-top:64px !important;
+  padding-bottom:64px !important;
+}
+
+/* 区块节奏：用 1px 边框分区（参考站做法），padding 收到 76px */
+body.site-theme-nova .site-section{
+  padding-top:76px !important;
+  padding-bottom:76px !important;
+}
+body.site-theme-nova .site-section + .site-section{
+  border-top:1px solid #243149 !important;
+}
+
+/* 卡片 / 步骤 / FAQ / 表格容器：暗面板 + 16px 圆角 */
+body.site-theme-nova .site-card,
+body.site-theme-nova .site-step,
+body.site-theme-nova .site-faq__item,
+body.site-theme-nova .site-stat,
+body.site-theme-nova .site-figure,
+body.site-theme-nova .site-table-wrap,
+body.site-theme-nova .site-image-text__media,
+body.site-theme-nova .site-download,
+body.site-theme-nova .site-price{
+  background:#131c2e !important;
+  border:1px solid #243149 !important;
+  border-radius:16px !important;
+  box-shadow:none !important;
+  color:#eef3fb !important;
+}
+
+/* 数字/指标：主色强调 */
+body.site-theme-nova .site-stat__value,
+body.site-theme-nova .site-counter__value,
+body.site-theme-nova .site-step__num,
+body.site-theme-nova .site-step__index{
+  color:#4c8dff !important;
+}
+
+/* 按钮：pill；主按钮实蓝，次按钮透明描边 */
+body.site-theme-nova .site-btn{
+  border-radius:999px !important;
+  font-weight:600 !important;
+  font-size:13.5px !important;
+  padding:11px 22px !important;
+}
+body.site-theme-nova .site-btn--primary{
+  background:#4c8dff !important;
+  border-color:#4c8dff !important;
+  color:#fff !important;
+  box-shadow:none !important;
+}
+body.site-theme-nova .site-btn--primary:hover{
+  background:#3b7bf0 !important;
+  border-color:#3b7bf0 !important;
+  color:#fff !important;
+}
+body.site-theme-nova .site-btn--ghost,
+body.site-theme-nova .site-btn--secondary{
+  background:transparent !important;
+  border:1px solid #243149 !important;
+  color:#eef3fb !important;
+  box-shadow:none !important;
+}
+body.site-theme-nova .site-btn--ghost:hover,
+body.site-theme-nova .site-btn--secondary:hover{
+  background:#131c2e !important;
+  border-color:#4c8dff !important;
+  color:#eef3fb !important;
+}
+/* 首屏里那条高权重规则也要跟着变 */
+body:not(.site-hero-overlay) .site-hero:not(.site-hero--video) .site-btn--ghost{
+  background:transparent !important;
+  border:1px solid #243149 !important;
+  color:#eef3fb !important;
+}
+
+/* 表格：暗表头 + 暗行 */
+body.site-theme-nova .site-section table thead th{
+  background:#131c2e !important;
+  color:#9fb0c9 !important;
+  border-color:#243149 !important;
+}
+body.site-theme-nova .site-section table td{
+  border-color:#243149 !important;
+  color:#eef3fb !important;
+}
+body.site-theme-nova .site-section table tbody tr:nth-child(even){
+  background:rgba(255,255,255,.02) !important;
+}
+
+/* 代码：比卡片再深一档，边框同色系 */
+body.site-theme-nova pre{
+  background:#0a101b !important;
+  border:1px solid #243149 !important;
+  color:#dbe6f5 !important;
+  border-radius:12px !important;
+}
+body.site-theme-nova :not(pre) > code{
+  background:#1a2438 !important;
+  border:1px solid #243149 !important;
+  color:#cfe0f5 !important;
+}
+
+/* 结尾 CTA：主色到强调色的渐变（参考站的 .full 做法），不是墨块 */
+body.site-theme-nova .site-cta{
+  background:linear-gradient(140deg,#4c8dff,#38bdf8) !important;
+  border-radius:20px !important;
+}
+body.site-theme-nova .site-cta h2,
+body.site-theme-nova .site-cta p{ color:#fff !important; }
+body.site-theme-nova .site-cta .site-btn--primary,
+body.site-theme-nova .site-cta .site-btn--secondary{
+  background:#fff !important;
+  border-color:#fff !important;
+  color:#0b1220 !important;
+}
+
+/* 页脚 */
+body.site-theme-nova .site-footer{
+  background:#0b1220 !important;
+  border-top:1px solid #243149 !important;
+}
+body.site-theme-nova .site-footer__desc{ color:#9fb0c9 !important; }
+body.site-theme-nova .site-footer a{ color:#9fb0c9 !important; }
+body.site-theme-nova .site-footer a:hover{ color:#4c8dff !important; }
+
+/* 导航 */
+body.site-theme-nova .site-header{
+  background:rgba(11,18,32,.88) !important;
+  border-bottom:1px solid #243149 !important;
+  backdrop-filter:blur(10px);
+}
+body.site-theme-nova .site-nav__brand,
+body.site-theme-nova .site-nav__list a{ color:#eef3fb !important; }
+body.site-theme-nova .site-nav__list a:hover{ color:#4c8dff !important; }
+
+/* 图片：暗底下给一圈细边，避免浅色截图发光 */
+body.site-theme-nova .site-section img{
+  border:1px solid #243149 !important;
+  border-radius:12px !important;
+}
+
+/* 浏览器自带面跟随暗色 */
+body.site-theme-nova ::selection{ background:#1f3a6b; color:#fff; }
+html{ color-scheme:dark; }
+/* 主题变量对齐暗色：raw-html 组件（色卡墙/Agent 会话/动效演示）用的是 nova 的 --color-*，
+   不改这些，它们在暗底上会露出浅紫底与紫色主色。站点 CSS 在主题之后加载，可覆盖。 */
+:root{
+  --color-bg:#0b1220;
+  --color-bg-soft:#131c2e;
+  --color-text:#eef3fb;
+  --color-text-muted:#9fb0c9;
+  --color-border:#243149;
+  --color-brand:#4c8dff;
+  --color-brand-strong:#3b7bf0;
+  --color-brand-soft:#1a2438;
+  --color-footer-bg:#0b1220;
+  --color-footer-text:#9fb0c9;
+  --color-btn-bg:#4c8dff;
+  --color-btn-bg-strong:#3b7bf0;
+  --color-btn-ink:#ffffff;
+}
