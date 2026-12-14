@@ -123,14 +123,27 @@ foreach ($scenes as $i => $s) {
             . '<em>' . htmlspecialchars($c[3], ENT_QUOTES) . '</em></div>';
     }
 
+    // 用户那句话不再挂在对话流里，改为底部输入框的内容（更像真实聊天界面）
+    $userText = htmlspecialchars($s['user'], ENT_QUOTES);
+    $thinkText = htmlspecialchars($s['think'], ENT_QUOTES);
+
     $panels .= <<<HTML
     <div class="yg-ag-panel{$on}" data-panel="{$s['id']}">
-      <div class="yg-ag-msg yg-ag-user"><span class="yg-ag-who">你</span><p>{$s['user']}</p></div>
       <div class="yg-ag-msg yg-ag-ai">
         <span class="yg-ag-who">Agent</span>
-        <p class="yg-ag-say">{$s['think']}</p>
+        <p class="yg-ag-say" data-text="{$thinkText}">{$thinkText}</p>
         <div class="yg-ag-calls">{$calls}</div>
         <p class="yg-ag-done">{$s['done']}</p>
+      </div>
+      <div class="yg-ag-input">
+        <div class="yg-ag-input-box">
+          <p class="yg-ag-input-text">{$userText}</p>
+          <button type="button" class="yg-ag-copy" data-copy="{$userText}" aria-label="复制这句话">复制</button>
+        </div>
+        <div class="yg-ag-input-foot">
+          <span>在 Agent 里就这样说 —— 复制它，或直接照着说</span>
+          <span class="yg-ag-send" aria-hidden="true">发送 ↑</span>
+        </div>
       </div>
     </div>
 HTML;
@@ -174,30 +187,139 @@ $html = <<<HTML
 .yg-ag-panel.is-on{display:block}
 .yg-ag-msg{margin-bottom:16px}
 .yg-ag-who{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--color-text-muted);margin-bottom:6px}
-.yg-ag-user p{margin:0;padding:12px 14px;border:1px solid var(--color-border);border-radius:12px 12px 12px 2px;background:var(--color-bg);max-width:70ch}
 .yg-ag-ai{padding-left:0}
-.yg-ag-say{margin:0 0 10px;color:var(--color-text-muted);font-size:14.5px;max-width:70ch}
+.yg-ag-say{margin:0 0 10px;color:var(--color-text-muted);font-size:14.5px;max-width:70ch;min-height:1.6em}
+.yg-ag-say.is-typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--color-brand);animation:ygCaret .9s steps(2,start) infinite}
+@keyframes ygCaret{50%{opacity:0}}
 .yg-ag-calls{display:grid;gap:6px;margin:0 0 10px}
-.yg-ag-call{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--color-bg);border:1px solid var(--color-border);font-size:13px}
+.yg-ag-call{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--color-bg);border:1px solid var(--color-border);font-size:13px;opacity:0;transform:translateY(4px);transition:opacity .28s ease,transform .28s ease}
+.yg-ag-call.is-shown{opacity:1;transform:none}
 .yg-ag-m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:600;color:var(--color-brand);min-width:38px}
 .yg-ag-call code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:transparent;border:0;padding:0;color:inherit}
 .yg-ag-st{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#12a150;min-width:30px}
 .yg-ag-call em{font-style:normal;color:var(--color-text-muted);font-size:12.5px}
-.yg-ag-done{margin:0;padding:11px 14px;border:1px solid var(--color-border);border-left:3px solid var(--color-brand);border-radius:10px;background:var(--color-bg);font-size:14px;max-width:70ch}
+.yg-ag-done{margin:0;padding:11px 14px;border:1px solid var(--color-border);border-left:3px solid var(--color-brand);border-radius:10px;background:var(--color-bg);font-size:14px;max-width:70ch;opacity:0;transform:translateY(4px);transition:opacity .3s ease,transform .3s ease}
+.yg-ag-done.is-shown{opacity:1;transform:none}
+/* 底部输入框：把「你说的话」放进输入框，而不是挂在对话流里 */
+.yg-ag-input{margin-top:6px;padding-top:14px;border-top:1px dashed var(--color-border)}
+.yg-ag-input-box{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-bg)}
+.yg-ag-input-box:focus-within{border-color:var(--color-brand)}
+.yg-ag-input-text{margin:0;flex:1;font-size:14px;line-height:1.7;color:var(--color-text)}
+.yg-ag-copy{flex:none;padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:12.5px;border:1px solid var(--color-border);background:transparent;color:var(--color-text-muted);transition:color .18s,border-color .18s}
+.yg-ag-copy:hover{border-color:var(--color-brand);color:var(--color-brand)}
+.yg-ag-copy.is-ok{border-color:#12a150;color:#12a150}
+.yg-ag-input-foot{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:12px;color:var(--color-text-muted)}
+.yg-ag-send{color:var(--color-brand);font-weight:600}
 @media (prefers-reduced-motion: no-preference){
   .yg-ag-panel.is-on{animation:ygAgIn .28s ease both}
   @keyframes ygAgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
+@media (max-width:640px){
+  .yg-ag-input-foot span:first-child{display:none}
+}
 </style>
 <script>
 (function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var tabs = [].slice.call(document.querySelectorAll('.yg-ag-tab'));
   var panels = [].slice.call(document.querySelectorAll('.yg-ag-panel'));
-  function pick(id){
-    tabs.forEach(function(t){ t.classList.toggle('is-on', t.getAttribute('data-scene') === id); });
-    panels.forEach(function(p){ p.classList.toggle('is-on', p.getAttribute('data-panel') === id); });
+  var timer = null;
+  var started = false;   // 进入视口后才开始播，避免用户还没看见就演完了
+
+  function reset(panel){
+    [].slice.call(panel.querySelectorAll('.yg-ag-call, .yg-ag-done')).forEach(function(el){
+      el.classList.remove('is-shown');
+    });
+    var say = panel.querySelector('.yg-ag-say');
+    if (say) {
+      say.classList.remove('is-typing');
+      say.textContent = say.getAttribute('data-text') || say.textContent;
+    }
   }
-  tabs.forEach(function(t){ t.addEventListener('click', function(){ pick(t.getAttribute('data-scene')); }); });
+
+  function play(panel){
+    if (!panel) return;
+    if (timer) { clearInterval(timer); timer = null; }
+
+    var say = panel.querySelector('.yg-ag-say');
+    var calls = [].slice.call(panel.querySelectorAll('.yg-ag-call'));
+    var done = panel.querySelector('.yg-ag-done');
+    var full = say ? (say.getAttribute('data-text') || say.textContent) : '';
+
+    // 依次显示调用行与结果条
+    function reveal(){
+      calls.forEach(function(c, i){
+        setTimeout(function(){ c.classList.add('is-shown'); }, i * 210);
+      });
+      setTimeout(function(){ if (done) done.classList.add('is-shown'); }, calls.length * 210 + 160);
+    }
+
+    if (!say) { reveal(); return; }
+    if (reduce) { say.textContent = full; reveal(); return; }
+
+    say.textContent = '';
+    say.classList.add('is-typing');
+    var i = 0;
+    timer = setInterval(function(){
+      i += 2;
+      say.textContent = full.slice(0, i);
+      if (i >= full.length) {
+        clearInterval(timer); timer = null;
+        say.textContent = full;
+        say.classList.remove('is-typing');
+        reveal();
+      }
+    }, 20);
+  }
+
+  function pick(id, animate){
+    tabs.forEach(function(t){ t.classList.toggle('is-on', t.getAttribute('data-scene') === id); });
+    panels.forEach(function(p){
+      var on = p.getAttribute('data-panel') === id;
+      p.classList.toggle('is-on', on);
+      if (on && animate) { reset(p); play(p); }
+    });
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ pick(t.getAttribute('data-scene'), true); });
+  });
+
+  // 首次进入视口才播；只播一次
+  var host = document.querySelector('.yg-ag');
+  if (host && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting && !started) {
+          started = true;
+          play(document.querySelector('.yg-ag-panel.is-on'));
+          io.disconnect();
+        }
+      });
+    }, { threshold: 0.25 });
+    io.observe(host);
+  } else {
+    play(document.querySelector('.yg-ag-panel.is-on'));
+  }
+
+  // 复制按钮
+  [].slice.call(document.querySelectorAll('.yg-ag-copy')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-copy') || '';
+      var ok = function(){
+        btn.textContent = '已复制'; btn.classList.add('is-ok');
+        setTimeout(function(){ btn.textContent = '复制'; btn.classList.remove('is-ok'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, function(){ btn.textContent = '请手动复制'; });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = '请手动复制'; }
+        document.body.removeChild(ta);
+      }
+    });
+  });
 })();
 </script>
 HTML;
