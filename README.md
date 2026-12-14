@@ -11,10 +11,12 @@
 
 [English](README.en.md) ｜ 简体中文
 
-- 版本：`v0.1.0`　构建日期：`2026-12-13`
-- 体积：55.4 MB / 5460 个文件（含 vendor，无需 composer install）
-- 环境：PHP 8.0+（本包在 8.4 上验证）
+- 版本：`v0.1.0`
+- 环境：PHP 8.0+（CI 跑 8.1 / 8.2 / 8.3，本地在 8.4 上验证）
+- 依赖：仓库已带 `vendor/`，**不需要 composer install**
 - 许可证：MIT（见 `LICENSE`）
+- 形态：**社区版**，独立演进；与商业版的关系见 [`UPSTREAM.md`](UPSTREAM.md)
+- 想参与：见 [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ---
 

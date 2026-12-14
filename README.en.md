@@ -11,10 +11,12 @@
 
 English ｜ [简体中文](README.md)
 
-- Version: `v0.1.0` · Built: `2026-12-13`
-- Size: 55.4 MB / 5460 files (vendored, no `composer install` needed)
-- Runtime: PHP 8.0+ (verified on 8.4)
+- Version: `v0.1.0`
+- Runtime: PHP 8.0+ (CI on 8.1 / 8.2 / 8.3; developed on 8.4)
+- Dependencies: `vendor/` is committed — **no `composer install` needed**
 - License: MIT (see `LICENSE`)
+- Edition: **community edition**, evolves on its own; see [`UPSTREAM.md`](UPSTREAM.md)
+- Want to help: see [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ---
 
