@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/ufomail/Yigsite?color=4f46e5)](https://github.com/ufomail/Yigsite/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4)](https://github.com/ufomail/Yigsite)
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4)](https://github.com/ufomail/Yigsite)
 [![Database](https://img.shields.io/badge/DB-SQLite-003b57)](https://github.com/ufomail/Yigsite)
 [![CI](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml/badge.svg)](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml)
 
@@ -20,6 +20,23 @@
 - 依赖：仓库已带 `vendor/`，开箱可跑
 - 许可：MIT
 - 参与：见 [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+## 长什么样
+
+<img src="public/static/site/shots/demo-light-hero.jpg" alt="前台：演示站首屏（主题 nova）" width="720">
+
+前台。演示站「晨光咖啡」——页面、区块、内容都是通过接口写进去的，不是后台手点的。
+
+<table>
+<tr>
+<td width="52%"><img src="public/static/site/shots/admin-blocks.png" alt="后台：页面区块编排"></td>
+<td width="48%"><img src="public/static/site/shots/admin-content.png" alt="后台：内容管理"></td>
+</tr>
+<tr>
+<td>后台 · 区块编排（43 种区块，可调顺序、参数、动效）</td>
+<td>后台 · 内容管理（10 种类型，分类 / SEO / 定时发布）</td>
+</tr>
+</table>
 
 ---
 

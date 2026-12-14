@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/ufomail/Yigsite?color=4f46e5)](https://github.com/ufomail/Yigsite/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4)](https://github.com/ufomail/Yigsite)
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4)](https://github.com/ufomail/Yigsite)
 [![Database](https://img.shields.io/badge/DB-SQLite-003b57)](https://github.com/ufomail/Yigsite)
 [![CI](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml/badge.svg)](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml)
 
@@ -20,6 +20,26 @@ English ｜ [简体中文](README.md)
 - Dependencies: `vendor/` is committed — runs out of the box
 - License: MIT
 - Contributing: see [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+---
+
+## What it looks like
+
+<img src="public/static/site/shots/demo-light-hero.jpg" alt="Front end: demo site hero (theme nova)" width="720">
+
+The front end. The demo site "Morning Coffee" — every page, block and piece of content was written
+through the API, not clicked together in the admin panel.
+
+<table>
+<tr>
+<td width="52%"><img src="public/static/site/shots/admin-blocks.png" alt="Admin: block layout"></td>
+<td width="48%"><img src="public/static/site/shots/admin-content.png" alt="Admin: content management"></td>
+</tr>
+<tr>
+<td>Admin · block layout (43 block types; order, params and motion are all editable)</td>
+<td>Admin · content (10 types, categories / SEO / scheduled publishing)</td>
+</tr>
+</table>
 
 ---
 
