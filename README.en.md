@@ -6,8 +6,8 @@
 [![Database](https://img.shields.io/badge/DB-SQLite-003b57)](https://github.com/ufomail/Yigsite)
 [![CI](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml/badge.svg)](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml)
 
-> One person, one website. A single-site CMS on PHP + SQLite.
-> All data lives in one local file — no MySQL, no Redis, no `composer install`.
+> An admin an AI can actually operate. A single-site CMS on PHP + SQLite: 43 block types with
+> parameter contracts, and a whole site structure writable from one blueprint — all data in one local file.
 
 English ｜ [简体中文](README.md)
 

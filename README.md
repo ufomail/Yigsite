@@ -6,8 +6,8 @@
 [![Database](https://img.shields.io/badge/DB-SQLite-003b57)](https://github.com/ufomail/Yigsite)
 [![CI](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml/badge.svg)](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml)
 
-> 一个人，一个网站。PHP + SQLite 的单站点建站后台。
-> 数据是本地一个文件，不需要 MySQL、Redis，也不需要 `composer install`。
+> AI 能直接操作的后台。PHP + SQLite 的单站点建站后台，43 种区块有参数契约，
+> 整站结构可以一份蓝图写入——数据是本地一个文件，不需要 MySQL、Redis，也不需要 `composer install`。
 
 [English](README.en.md) ｜ 简体中文
 
