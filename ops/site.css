@@ -1,0 +1,168 @@
+/* 主站设计层 —— 只调排版、节奏与浏览器自带面，不覆盖主题结构 */
+:root{
+  --ink:#15171c;
+  --muted:#5b6170;
+  --line:#e6e7ee;
+  --accent:#4f46e5;
+  --paper:#fcfcfd;
+}
+
+body{ color:var(--ink); background:var(--paper); text-rendering:optimizeLegibility; }
+
+/* 标题层级：收紧字距与行高，靠字号与字重拉开，不靠装饰 */
+h1{ letter-spacing:-.022em; line-height:1.12; }
+h2{ letter-spacing:-.018em; line-height:1.18; }
+h3{ letter-spacing:-.01em; margin-top:1.6em; }
+
+/* 正文行宽 65–75ch */
+p{ max-width:72ch; }
+.site-section p + p{ margin-top:.85em; }
+.site-section ul{ max-width:72ch; }
+.site-section li{ margin:.35em 0; }
+
+/* 节奏：区块间距从 88 收到 64；首屏压一压 */
+body.site-theme-nova .site-section{ padding-top:64px !important; padding-bottom:64px !important; }
+body.site-theme-nova .site-section__title{ font-size:clamp(26px,2.5vw,34px); margin-bottom:.5em; }
+
+/* 首屏：去掉两侧的径向光斑，回到纸面 + 一条发丝线 */
+body.site-theme-nova .site-hero{
+  background:#f7f7fb !important;
+  border-bottom:1px solid var(--line);
+  padding-top:72px !important;
+  padding-bottom:64px !important;
+}
+.site-hero__desc{ max-width:64ch; margin-left:auto; margin-right:auto; color:var(--muted); }
+
+/* 图文：列宽收敛，去掉媒体列的装饰渐变，让截图自己说话 */
+body.site-theme-nova .site-image-text{
+  padding:0 !important;
+  gap:48px !important;
+  grid-template-columns:1fr 1.1fr !important;
+  align-items:center;
+}
+body.site-theme-nova .site-image-text__media{ background:none !important; }
+body.site-theme-nova .site-image-text__media img{
+  border:1px solid var(--line);
+  border-radius:12px;
+  display:block;
+}
+body.site-theme-nova .site-image-text__body h2{ margin-top:0; }
+
+/* 卡片退成细线，不用阴影做层级 */
+body.site-theme-nova .site-card,
+body.site-theme-nova .card,
+body.site-theme-nova .site-step{
+  border:1px solid var(--line) !important;
+  box-shadow:none !important;
+}
+
+/* 按钮 */
+.site-btn{ border-radius:10px; font-weight:600; }
+.site-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+/* 结尾转化：从紫色渐变块改成墨色实底，和纸面形成一次强对比 */
+body.site-theme-nova .site-cta{
+  background:#15171c !important;
+  border-radius:18px;
+}
+body.site-theme-nova .site-cta h2{ color:#fff; }
+body.site-theme-nova .site-cta p{ color:#c8cad4; }
+
+/* 对比表：表头用墨色，去掉紫色底 */
+body.site-theme-nova .site-section table thead th{
+  background:#15171c !important;
+  color:#fff !important;
+  font-weight:600;
+  border-color:#15171c !important;
+}
+body.site-theme-nova .site-section table td{ border-color:var(--line); }
+body.site-theme-nova .site-section table{ font-variant-numeric:tabular-nums; }
+
+/* 代码：等宽只服务代码 */
+pre{ background:#12141a; color:#e9eaf0; border-radius:12px; padding:18px 20px; overflow:auto; font-size:13.5px; line-height:1.7; }
+code{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace; }
+pre code{ color:inherit; }
+:not(pre) > code{ background:#f0f1f6; border:1px solid var(--line); border-radius:6px; padding:.1em .38em; font-size:.92em; }
+code, pre{ font-variant-ligatures:none; }
+
+/* FAQ：把它读成一列问题，而不是一堆盒子 */
+body.site-theme-nova .site-faq__item{ border:1px solid var(--line); border-radius:12px; }
+body.site-theme-nova .site-faq__q{ font-weight:600; }
+
+/* 浏览器自带面：选区、滚动条、下划线、数字 */
+::selection{ background:#dfe1ff; color:#11142b; }
+*{ scrollbar-width:thin; scrollbar-color:#c9cbd6 transparent; }
+*::-webkit-scrollbar{ width:10px; height:10px; }
+*::-webkit-scrollbar-thumb{ background:#c9cbd6; border-radius:99px; border:3px solid var(--paper); }
+a{ text-decoration-thickness:1px; text-underline-offset:3px; }
+table, .site-hero__desc, .site-footer{ font-variant-numeric:tabular-nums; }
+
+/* 页脚 */
+body.site-theme-nova .site-footer{ background:#101218 !important; }
+body.site-theme-nova .site-footer__desc{ color:#a9acb8; }
+
+@media (max-width:900px){
+  body.site-theme-nova .site-image-text{ grid-template-columns:1fr !important; gap:28px !important; }
+  body.site-theme-nova .site-image-text--right .site-image-text__media{ order:-1; }
+}
+
+@media (max-width:768px){
+  body.site-theme-nova .site-section{ padding-top:44px !important; padding-bottom:44px !important; }
+  body.site-theme-nova .site-hero{ padding-top:48px !important; padding-bottom:40px !important; }
+  h1{ letter-spacing:-.015em; }
+  pre{ font-size:12.5px; padding:14px 16px; }
+}
+/* 统一为左对齐的编辑式节奏：标题、说明、正文都从同一基线起 */
+body.site-theme-nova .site-section__title,
+body.site-theme-nova .site-section__subtitle{
+  text-align:left !important;
+  margin-left:0 !important;
+  margin-right:0 !important;
+}
+body.site-theme-nova .site-section > .site-container > .site-image-text,
+body.site-theme-nova .site-section .site-rich-text{ margin-left:0 !important; margin-right:0 !important; }
+body.site-theme-nova .site-section .site-rich-text{ max-width:82ch !important; }
+body.site-theme-nova .site-section__subtitle{ color:var(--muted); max-width:68ch; }
+/* 首屏也左对齐，和下方正文共用一条基线（整页一条编辑脊柱） */
+body.site-theme-nova .site-hero{ text-align:left !important; }
+body.site-theme-nova .site-hero .site-container{ text-align:left; }
+body.site-theme-nova .site-hero__title{ margin-left:0 !important; }
+body.site-theme-nova .site-hero__desc{ margin-left:0 !important; margin-right:0 !important; }
+body.site-theme-nova .site-hero__ctas{ justify-content:flex-start !important; }
+/* 小屏：表格字号收敛，横滑时一屏能看到更多列 */
+@media (max-width:560px){
+  body.site-theme-nova .site-section table{ font-size:12.5px; }
+  body.site-theme-nova .site-section table th,
+  body.site-theme-nova .site-section table td{ padding:8px 6px; }
+  body.site-theme-nova .site-table-wrap{ scrollbar-color:#c9cbd6 transparent; }
+}
+/* 暗底块里的次按钮：hover 必须换色，否则只剩一条几乎看不见的边框变化 */
+body.site-theme-nova .site-cta .site-btn--secondary:hover,
+body.site-theme-nova .site-cta .site-btn--ghost:hover{
+  background:#ffffff !important;
+  border-color:#ffffff !important;
+  color:#15171c !important;
+}
+
+/* 表格：给它一个圆角容器，避免单元格贴边 */
+body.site-theme-nova .site-table-wrap{
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+}
+body.site-theme-nova .site-section table thead th:first-child{ border-top-left-radius:11px; }
+body.site-theme-nova .site-section table thead th:last-child{ border-top-right-radius:11px; }
+/* 表格容器：只做圆角与横向滚动，不加边框（避免单元格贴边） */
+body.site-theme-nova .site-table-wrap{
+  border:0 !important;
+  border-radius:12px;
+  background:#fff;
+}
+
+/* 主按钮：把彩色光晕换成中性投影，层级靠位移与模糊而不是发光 */
+body.site-theme-nova .site-btn--primary{
+  box-shadow:0 6px 16px rgba(21,23,28,.14) !important;
+}
+body.site-theme-nova .site-btn--primary:hover{
+  box-shadow:0 10px 22px rgba(21,23,28,.18) !important;
+}

@@ -1,0 +1,829 @@
+{
+    "dry_run": 0,
+    "mode": "merge",
+    "blueprint": {
+        "site": {
+            "name": "艺个站 Yigsite",
+            "code": "yigsite-home",
+            "theme_code": "nova",
+            "layout_key": "full-width",
+            "default_lang": "zh-cn",
+            "phone": "",
+            "email": "",
+            "address": "",
+            "seo_title": "艺个站 Yigsite — 一个人管一个网站（PHP + SQLite）",
+            "seo_keywords": "建站系统,PHP,SQLite,自托管,开源,单站点,AI 建站,WorkBuddy",
+            "seo_description": "一个后台管一个网站：PHP + SQLite，解压即跑，不用 MySQL / Redis / composer install。MIT 开源，附带 AI 建站技能包。",
+            "status": 1
+        },
+        "menus": {
+            "header": [
+                {
+                    "title": "首页",
+                    "url": "/"
+                },
+                {
+                    "title": "功能",
+                    "url": "/p/features"
+                },
+                {
+                    "title": "AI 建站",
+                    "url": "/p/aiwork"
+                },
+                {
+                    "title": "快速开始",
+                    "url": "/p/start"
+                },
+                {
+                    "title": "在线演示",
+                    "url": "https://demo.yigsite.cn"
+                }
+            ],
+            "footer": [
+                {
+                    "title": "产品",
+                    "url": "#",
+                    "children": [
+                        {
+                            "title": "功能",
+                            "url": "/p/features"
+                        },
+                        {
+                            "title": "AI 建站",
+                            "url": "/p/aiwork"
+                        },
+                        {
+                            "title": "快速开始",
+                            "url": "/p/start"
+                        },
+                        {
+                            "title": "在线演示",
+                            "url": "https://demo.yigsite.cn"
+                        }
+                    ]
+                },
+                {
+                    "title": "开源",
+                    "url": "#",
+                    "children": [
+                        {
+                            "title": "GitHub 仓库",
+                            "url": "https://github.com/ufomail/Yigsite"
+                        },
+                        {
+                            "title": "更新日志",
+                            "url": "https://github.com/ufomail/Yigsite/blob/main/CHANGELOG.md"
+                        },
+                        {
+                            "title": "MIT 许可证",
+                            "url": "https://github.com/ufomail/Yigsite/blob/main/LICENSE"
+                        },
+                        {
+                            "title": "技能包说明",
+                            "url": "https://github.com/ufomail/Yigsite/tree/main/aiwork/siteweb-builder"
+                        }
+                    ]
+                },
+                {
+                    "title": "参与",
+                    "url": "#",
+                    "children": [
+                        {
+                            "title": "贡献指南",
+                            "url": "https://github.com/ufomail/Yigsite/blob/main/CONTRIBUTING.md"
+                        },
+                        {
+                            "title": "问题反馈",
+                            "url": "https://github.com/ufomail/Yigsite/issues"
+                        },
+                        {
+                            "title": "社区讨论",
+                            "url": "https://github.com/ufomail/Yigsite/discussions"
+                        }
+                    ]
+                }
+            ]
+        },
+        "css": [
+            {
+                "title": "主站设计层",
+                "page_slug": "",
+                "status": 1,
+                "sortid": 0,
+                "content": "/* 主站设计层 —— 只调排版、节奏与浏览器自带面，不覆盖主题结构 */\n:root{\n  --ink:#15171c;\n  --muted:#5b6170;\n  --line:#e6e7ee;\n  --accent:#4f46e5;\n  --paper:#fcfcfd;\n}\n\nbody{ color:var(--ink); background:var(--paper); text-rendering:optimizeLegibility; }\n\n/* 标题层级：收紧字距与行高，靠字号与字重拉开，不靠装饰 */\nh1{ letter-spacing:-.022em; line-height:1.12; }\nh2{ letter-spacing:-.018em; line-height:1.18; }\nh3{ letter-spacing:-.01em; margin-top:1.6em; }\n\n/* 正文行宽 65–75ch */\np{ max-width:72ch; }\n.site-section p + p{ margin-top:.85em; }\n.site-section ul{ max-width:72ch; }\n.site-section li{ margin:.35em 0; }\n\n/* 节奏：区块间距从 88 收到 64；首屏压一压 */\nbody.site-theme-nova .site-section{ padding-top:64px !important; padding-bottom:64px !important; }\nbody.site-theme-nova .site-section__title{ font-size:clamp(26px,2.5vw,34px); margin-bottom:.5em; }\n\n/* 首屏：去掉两侧的径向光斑，回到纸面 + 一条发丝线 */\nbody.site-theme-nova .site-hero{\n  background:#f7f7fb !important;\n  border-bottom:1px solid var(--line);\n  padding-top:72px !important;\n  padding-bottom:64px !important;\n}\n.site-hero__desc{ max-width:64ch; margin-left:auto; margin-right:auto; color:var(--muted); }\n\n/* 图文：列宽收敛，去掉媒体列的装饰渐变，让截图自己说话 */\nbody.site-theme-nova .site-image-text{\n  padding:0 !important;\n  gap:48px !important;\n  grid-template-columns:1fr 1.1fr !important;\n  align-items:center;\n}\nbody.site-theme-nova .site-image-text__media{ background:none !important; }\nbody.site-theme-nova .site-image-text__media img{\n  border:1px solid var(--line);\n  border-radius:12px;\n  display:block;\n}\nbody.site-theme-nova .site-image-text__body h2{ margin-top:0; }\n\n/* 卡片退成细线，不用阴影做层级 */\nbody.site-theme-nova .site-card,\nbody.site-theme-nova .card,\nbody.site-theme-nova .site-step{\n  border:1px solid var(--line) !important;\n  box-shadow:none !important;\n}\n\n/* 按钮 */\n.site-btn{ border-radius:10px; font-weight:600; }\n.site-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }\n\n/* 结尾转化：从紫色渐变块改成墨色实底，和纸面形成一次强对比 */\nbody.site-theme-nova .site-cta{\n  background:#15171c !important;\n  border-radius:18px;\n}\nbody.site-theme-nova .site-cta h2{ color:#fff; }\nbody.site-theme-nova .site-cta p{ color:#c8cad4; }\n\n/* 对比表：表头用墨色，去掉紫色底 */\nbody.site-theme-nova .site-section table thead th{\n  background:#15171c !important;\n  color:#fff !important;\n  font-weight:600;\n  border-color:#15171c !important;\n}\nbody.site-theme-nova .site-section table td{ border-color:var(--line); }\nbody.site-theme-nova .site-section table{ font-variant-numeric:tabular-nums; }\n\n/* 代码：等宽只服务代码 */\npre{ background:#12141a; color:#e9eaf0; border-radius:12px; padding:18px 20px; overflow:auto; font-size:13.5px; line-height:1.7; }\ncode{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace; }\npre code{ color:inherit; }\n:not(pre) > code{ background:#f0f1f6; border:1px solid var(--line); border-radius:6px; padding:.1em .38em; font-size:.92em; }\ncode, pre{ font-variant-ligatures:none; }\n\n/* FAQ：把它读成一列问题，而不是一堆盒子 */\nbody.site-theme-nova .site-faq__item{ border:1px solid var(--line); border-radius:12px; }\nbody.site-theme-nova .site-faq__q{ font-weight:600; }\n\n/* 浏览器自带面：选区、滚动条、下划线、数字 */\n::selection{ background:#dfe1ff; color:#11142b; }\n*{ scrollbar-width:thin; scrollbar-color:#c9cbd6 transparent; }\n*::-webkit-scrollbar{ width:10px; height:10px; }\n*::-webkit-scrollbar-thumb{ background:#c9cbd6; border-radius:99px; border:3px solid var(--paper); }\na{ text-decoration-thickness:1px; text-underline-offset:3px; }\ntable, .site-hero__desc, .site-footer{ font-variant-numeric:tabular-nums; }\n\n/* 页脚 */\nbody.site-theme-nova .site-footer{ background:#101218 !important; }\nbody.site-theme-nova .site-footer__desc{ color:#a9acb8; }\n\n@media (max-width:900px){\n  body.site-theme-nova .site-image-text{ grid-template-columns:1fr !important; gap:28px !important; }\n  body.site-theme-nova .site-image-text--right .site-image-text__media{ order:-1; }\n}\n\n@media (max-width:768px){\n  body.site-theme-nova .site-section{ padding-top:44px !important; padding-bottom:44px !important; }\n  body.site-theme-nova .site-hero{ padding-top:48px !important; padding-bottom:40px !important; }\n  h1{ letter-spacing:-.015em; }\n  pre{ font-size:12.5px; padding:14px 16px; }\n}\n/* 统一为左对齐的编辑式节奏：标题、说明、正文都从同一基线起 */\nbody.site-theme-nova .site-section__title,\nbody.site-theme-nova .site-section__subtitle{\n  text-align:left !important;\n  margin-left:0 !important;\n  margin-right:0 !important;\n}\nbody.site-theme-nova .site-section > .site-container > .site-image-text,\nbody.site-theme-nova .site-section .site-rich-text{ margin-left:0 !important; margin-right:0 !important; }\nbody.site-theme-nova .site-section .site-rich-text{ max-width:82ch !important; }\nbody.site-theme-nova .site-section__subtitle{ color:var(--muted); max-width:68ch; }\n/* 首屏也左对齐，和下方正文共用一条基线（整页一条编辑脊柱） */\nbody.site-theme-nova .site-hero{ text-align:left !important; }\nbody.site-theme-nova .site-hero .site-container{ text-align:left; }\nbody.site-theme-nova .site-hero__title{ margin-left:0 !important; }\nbody.site-theme-nova .site-hero__desc{ margin-left:0 !important; margin-right:0 !important; }\nbody.site-theme-nova .site-hero__ctas{ justify-content:flex-start !important; }\n/* 小屏：表格字号收敛，横滑时一屏能看到更多列 */\n@media (max-width:560px){\n  body.site-theme-nova .site-section table{ font-size:12.5px; }\n  body.site-theme-nova .site-section table th,\n  body.site-theme-nova .site-section table td{ padding:8px 6px; }\n  body.site-theme-nova .site-table-wrap{ scrollbar-color:#c9cbd6 transparent; }\n}\n/* 暗底块里的次按钮：hover 必须换色，否则只剩一条几乎看不见的边框变化 */\nbody.site-theme-nova .site-cta .site-btn--secondary:hover,\nbody.site-theme-nova .site-cta .site-btn--ghost:hover{\n  background:#ffffff !important;\n  border-color:#ffffff !important;\n  color:#15171c !important;\n}\n\n/* 表格：给它一个圆角容器，避免单元格贴边 */\nbody.site-theme-nova .site-table-wrap{\n  border:1px solid var(--line);\n  border-radius:12px;\n  background:#fff;\n}\nbody.site-theme-nova .site-section table thead th:first-child{ border-top-left-radius:11px; }\nbody.site-theme-nova .site-section table thead th:last-child{ border-top-right-radius:11px; }\n/* 表格容器：只做圆角与横向滚动，不加边框（避免单元格贴边） */\nbody.site-theme-nova .site-table-wrap{\n  border:0 !important;\n  border-radius:12px;\n  background:#fff;\n}\n\n/* 主按钮：把彩色光晕换成中性投影，层级靠位移与模糊而不是发光 */\nbody.site-theme-nova .site-btn--primary{\n  box-shadow:0 6px 16px rgba(21,23,28,.14) !important;\n}\nbody.site-theme-nova .site-btn--primary:hover{\n  box-shadow:0 10px 22px rgba(21,23,28,.18) !important;\n}"
+            }
+        ],
+        "pages": [
+            {
+                "title": "首页",
+                "slug": "home",
+                "is_home": 1,
+                "default_scope": "site",
+                "layout_key": "full-width",
+                "status": 1,
+                "sortid": 0,
+                "blocks": [
+                    {
+                        "block_type": "nav",
+                        "block_key": "nav-main",
+                        "title": "主导航",
+                        "region": "header",
+                        "config": {
+                            "cta_text": "在线演示",
+                            "cta_url": "https://demo.yigsite.cn"
+                        }
+                    },
+                    {
+                        "block_type": "hero",
+                        "block_key": "hero-home",
+                        "title": "首屏",
+                        "region": "main",
+                        "config": {
+                            "title": "一个人，一个网站",
+                            "subtitle": "下载解压就能跑的单站点建站后台。PHP + SQLite，数据在一个文件里；后台改内容，前台自动出页面。不用装 MySQL，不用配 Redis。",
+                            "align": "center",
+                            "ctas": [
+                                {
+                                    "text": "打开在线演示",
+                                    "url": "https://demo.yigsite.cn",
+                                    "style": "primary"
+                                },
+                                {
+                                    "text": "在 GitHub 上看代码",
+                                    "url": "https://github.com/ufomail/Yigsite",
+                                    "style": "ghost"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "block_type": "image-text",
+                        "block_key": "home-front",
+                        "title": "前台",
+                        "region": "main",
+                        "config": {
+                            "title": "前台是这个样子",
+                            "image": "/static/site/shots/frontend-hero.png",
+                            "side": "right",
+                            "ratio": "balanced",
+                            "button": {
+                                "text": "去演示站点点看",
+                                "url": "https://demo.yigsite.cn"
+                            },
+                            "html": "<p>这是包里的演示站「晨光咖啡」——虚构的咖啡豆小店。导航、首屏、承诺、在售产品、行动号召、页脚，全部由区块拼出来，没有写一行模板。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "image-text",
+                        "block_key": "home-blocks",
+                        "title": "区块管理",
+                        "region": "main",
+                        "config": {
+                            "title": "改页面，就是改区块",
+                            "image": "/static/site/shots/admin-blocks.png",
+                            "side": "left",
+                            "reverse": 1,
+                            "ratio": "balanced",
+                            "html": "<p>页面由区块组成：导航、首屏、功能网格、对比表、FAQ、表单……43 种。你可以加一个、删一个、调顺序、单独隐藏，改完前台立刻生效。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "image-text",
+                        "block_key": "home-content",
+                        "title": "内容管理",
+                        "region": "main",
+                        "config": {
+                            "title": "内容按类型管，不混在一起",
+                            "image": "/static/site/shots/admin-content.png",
+                            "side": "right",
+                            "ratio": "balanced",
+                            "html": "<p>产品、新闻、单页三类，各有分类、封面、摘要与发布状态。列表可以拖列宽、存自己的筛选方案——这部分是照着日常用的手感做的。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "home-capability",
+                        "title": "能力清单",
+                        "region": "main",
+                        "config": {
+                            "title": "它有的，和它没有的",
+                            "html": "<h3>有</h3><ul><li>站点资料、页面、区块、显示隐藏与排序</li><li>43 种区块：首屏、功能网格、对比表、价格表、FAQ、表单、图集、时间线……</li><li>内容三类 + 分类 + SEO 字段 + 发布状态</li><li>页头与页脚多级菜单，支持站内路径与外链</li><li>媒体库：本地磁盘或阿里云 OSS，二选一</li><li>账号、角色、节点权限</li><li>REST 接口 + JWT，站点/页面/区块/内容/菜单都有端点</li><li>AI 建站技能包：Agent 读它就能直接操作站点</li></ul><h3>没有</h3><ul><li>多站点矩阵（那是另一个产品线）</li><li>插件市场与多套主题</li><li>安装器：包内自带演示库，删了不会自举</li><li>会员、支付、审批流</li></ul><p>把「没有」写在这里，是为了让你在动手前就知道边界，而不是部署完才发现。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "steps",
+                        "block_key": "steps-home",
+                        "title": "三步跑起来",
+                        "region": "main",
+                        "config": {
+                            "subtitle": "不需要先学一套框架，也不需要配环境",
+                            "items": [
+                                {
+                                    "title": "拿到代码",
+                                    "desc": "git clone 仓库，或下载 Release 压缩包（vendor 已内置，不用 composer install）"
+                                },
+                                {
+                                    "title": "启动",
+                                    "desc": "php think run -p 9000；也可以 docker compose up -d 一条命令"
+                                },
+                                {
+                                    "title": "进后台",
+                                    "desc": "访问 /admin/Login/index，用 admin / demo123 登录，首登会强制改密"
+                                }
+                            ],
+                            "title": "三步跑起来"
+                        }
+                    },
+                    {
+                        "block_type": "comparison-table",
+                        "block_key": "compare-home",
+                        "title": "和其他方案比，差别在哪",
+                        "region": "main",
+                        "config": {
+                            "columns": [
+                                "",
+                                "艺个站",
+                                "WordPress",
+                                "传统企业 CMS"
+                            ],
+                            "rows": [
+                                [
+                                    "部署依赖",
+                                    "PHP + 1 个 SQLite 文件",
+                                    "MySQL + PHP + 一堆扩展",
+                                    "MySQL + 各类中间件"
+                                ],
+                                [
+                                    "上手成本",
+                                    "解压即跑，3 分钟",
+                                    "装环境、配库、调权限",
+                                    "先读几十页部署文档"
+                                ],
+                                [
+                                    "插件 / 模板生态",
+                                    "暂无（区块可自由拼）",
+                                    "非常丰富",
+                                    "通常有模板市场"
+                                ],
+                                [
+                                    "数据迁移",
+                                    "复制 2 个目录",
+                                    "导库 + 改配置",
+                                    "导库 + 跑迁移脚本"
+                                ],
+                                [
+                                    "适合谁",
+                                    "一个人维护一个官网",
+                                    "各种规模，偏内容运营",
+                                    "中大型企业官网项目"
+                                ]
+                            ],
+                            "title": "和其他方案比，差别在哪"
+                        }
+                    },
+                    {
+                        "block_type": "faq",
+                        "block_key": "faq-home",
+                        "title": "常见问题",
+                        "region": "main",
+                        "config": {
+                            "items": [
+                                {
+                                    "q": "能换 MySQL 吗？",
+                                    "a": "不建议。整个设计围绕「单文件、零运维」，换库要改连接与大量假设。"
+                                },
+                                {
+                                    "q": "能管多个站点吗？",
+                                    "a": "不能，这是单站点版。多站点矩阵属于另一条产品线，不在开源范围。"
+                                },
+                                {
+                                    "q": "有插件市场和模板吗？",
+                                    "a": "暂时没有。区块和 CSS 是开放的，可以自己改，但不提供生态。"
+                                },
+                                {
+                                    "q": "能放生产环境吗？",
+                                    "a": "适合小流量的官网，单机 SQLite。高并发多写请先评估。"
+                                },
+                                {
+                                    "q": "怎么备份？",
+                                    "a": "复制 database/ 和 public/uploads/ 两个目录即可。"
+                                },
+                                {
+                                    "q": "AI 建站是怎么实现的？",
+                                    "a": "仓库里带了 siteweb-builder 技能包，Agent 读它之后通过 /api 操作站点。看「AI 建站」那一页。"
+                                }
+                            ],
+                            "title": "常见问题"
+                        }
+                    },
+                    {
+                        "block_type": "cta",
+                        "block_key": "cta-home",
+                        "title": "结尾转化",
+                        "region": "main",
+                        "config": {
+                            "title": "先看看能不能满足你",
+                            "subtitle": "演示站数据每天重置，改坏了也没关系。觉得合适，再去部署自己的。",
+                            "button": {
+                                "text": "打开在线演示",
+                                "url": "https://demo.yigsite.cn",
+                                "style": "primary"
+                            }
+                        }
+                    },
+                    {
+                        "block_type": "footer-links",
+                        "block_key": "footer-links",
+                        "title": "页脚导航",
+                        "region": "footer",
+                        "config": {
+                            "brand_name": "艺个站 Yigsite",
+                            "brand_desc": "一个人管一个网站。PHP + SQLite，MIT 开源。",
+                            "items": []
+                        }
+                    },
+                    {
+                        "block_type": "copyright",
+                        "block_key": "footer-copy",
+                        "title": "版权",
+                        "region": "footer",
+                        "config": {
+                            "text": "艺个站 Yigsite · 以 MIT 许可证开源"
+                        }
+                    }
+                ]
+            },
+            {
+                "title": "功能",
+                "slug": "features",
+                "is_home": 0,
+                "default_scope": "site",
+                "layout_key": "full-width",
+                "status": 1,
+                "sortid": 10,
+                "blocks": [
+                    {
+                        "block_type": "nav",
+                        "block_key": "nav-features",
+                        "title": "导航",
+                        "region": "header",
+                        "config": {
+                            "cta_text": "在线演示",
+                            "cta_url": "https://demo.yigsite.cn"
+                        }
+                    },
+                    {
+                        "block_type": "hero",
+                        "block_key": "hero-features",
+                        "title": "功能页头",
+                        "region": "main",
+                        "config": {
+                            "title": "刚好够维护一个官网",
+                            "subtitle": "单站点、内容管理、区块排版、权限、接口。多出来的能力都没塞进来。",
+                            "align": "left"
+                        }
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "features-body",
+                        "title": "能力明细",
+                        "region": "main",
+                        "config": {
+                            "title": "后台能改什么",
+                            "html": "<h3>页面</h3><p>首页、关于、联系等页面独立管理：slug、SEO 标题与描述、显示顺序、是否首页。页面之间可以复制区块结构。</p><h3>区块</h3><p>一个页面由若干区块自上而下拼成。每个区块有区域（页头/主体/页脚）、类型、标识与配置；可以改顺序、单独下线。区块类型 43 种，从首屏到价格表、从 FAQ 到询价表单。</p><h3>内容</h3><p>产品、新闻、单页三类。带分类、封面、摘要、正文、发布时间与状态；列表支持自定义筛选并收藏成方案。</p><h3>导航</h3><p>页头与页脚各一套菜单，多级、可拖排序；支持站内路径与外部链接。</p><h3>媒体</h3><p>上传即入库并去重（按哈希 + 上传者 + 站点）。默认落本地 <code>public/uploads</code>；也可以切到阿里云 OSS，对象键与本地目录同构。</p><h3>账号与权限</h3><p>用户、角色、节点权限三层。够一个小团队分工：谁能改内容、谁只能看线索。</p><h3>接口</h3><p>REST + JWT。站点、页面、区块、内容、菜单、CSS/JS 都有端点；蓝图接口可以一次性灌入整站结构 —— AI 建站就是靠它。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "image-text",
+                        "block_key": "features-login",
+                        "title": "登录页",
+                        "region": "main",
+                        "config": {
+                            "title": "后台是自己的皮肤",
+                            "image": "/static/site/shots/admin-login.png",
+                            "side": "left",
+                            "ratio": "balanced",
+                            "html": "<p>原创的 yig 皮肤，MIT 授权，不含任何商业主题文件。登录页、侧栏、表格、表单是一套。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "spec-table",
+                        "block_key": "spec-features",
+                        "title": "技术规格",
+                        "region": "main",
+                        "config": {
+                            "layout": 2,
+                            "items": [
+                                {
+                                    "label": "语言 / 框架",
+                                    "value": "PHP 8.0+ / ThinkPHP 8"
+                                },
+                                {
+                                    "label": "数据库",
+                                    "value": "SQLite（单文件，40 张表）"
+                                },
+                                {
+                                    "label": "依赖",
+                                    "value": "vendor 已内置，无需 composer"
+                                },
+                                {
+                                    "label": "部署",
+                                    "value": "内置服务器 / Nginx + PHP-FPM / Docker"
+                                },
+                                {
+                                    "label": "前端",
+                                    "value": "服务端渲染，无构建步骤"
+                                },
+                                {
+                                    "label": "接口",
+                                    "value": "REST + JWT"
+                                },
+                                {
+                                    "label": "许可证",
+                                    "value": "MIT"
+                                },
+                                {
+                                    "label": "CI",
+                                    "value": "PHP 8.1 / 8.2 / 8.3 语法检查 + 自检 + 冒烟"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "block_type": "cta",
+                        "block_key": "cta-features",
+                        "title": "结尾转化",
+                        "region": "main",
+                        "config": {
+                            "title": "功能表看完，不如直接点两下",
+                            "subtitle": "演示站每天重置，随便改。",
+                            "button": {
+                                "text": "打开在线演示",
+                                "url": "https://demo.yigsite.cn",
+                                "style": "primary"
+                            }
+                        }
+                    },
+                    {
+                        "block_type": "footer-links",
+                        "block_key": "footer-links-features",
+                        "title": "页脚",
+                        "region": "footer",
+                        "config": {
+                            "brand_name": "艺个站 Yigsite",
+                            "brand_desc": "PHP + SQLite 单站点建站后台。",
+                            "items": []
+                        }
+                    },
+                    {
+                        "block_type": "copyright",
+                        "block_key": "footer-copy-features",
+                        "title": "版权",
+                        "region": "footer",
+                        "config": {
+                            "text": "艺个站 Yigsite · MIT"
+                        }
+                    }
+                ]
+            },
+            {
+                "title": "AI 建站",
+                "slug": "aiwork",
+                "is_home": 0,
+                "default_scope": "site",
+                "layout_key": "full-width",
+                "status": 1,
+                "sortid": 20,
+                "blocks": [
+                    {
+                        "block_type": "nav",
+                        "block_key": "nav-aiwork",
+                        "title": "导航",
+                        "region": "header",
+                        "config": {
+                            "cta_text": "在线演示",
+                            "cta_url": "https://demo.yigsite.cn"
+                        }
+                    },
+                    {
+                        "block_type": "hero",
+                        "block_key": "hero-aiwork",
+                        "title": "AI 建站页头",
+                        "region": "main",
+                        "config": {
+                            "title": "让 AI 替你建站",
+                            "subtitle": "仓库里附了一个技能包：把它装进 Claude Code / WorkBuddy / OpenCode，Agent 就能读文档、调接口，直接给你搭出一整套页面。",
+                            "align": "left",
+                            "ctas": [
+                                {
+                                    "text": "看技能包说明",
+                                    "url": "https://github.com/ufomail/Yigsite/tree/main/aiwork/siteweb-builder",
+                                    "style": "primary"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "aiwork-what",
+                        "title": "它是什么",
+                        "region": "main",
+                        "config": {
+                            "title": "一份给 Agent 看的说明书",
+                            "html": "<p>AI 建站不是「一键生成」的黑盒。它是把建站这件事拆成文档：</p><ul><li><code>SKILL.md</code>：整站工作流 —— 先问需求，再定页面结构，再选区块，最后填内容</li><li><code>references/api-reference.md</code>：每个接口怎么调、参数是什么、错误怎么判</li><li><code>references/block-catalog.md</code>：43 种区块各自适合什么场景、配什么参数</li><li><code>references/blueprint-schema.md</code>：一次灌入整站结构的蓝图格式</li><li><code>examples/</code>：三个可用的蓝图样例（最小站 / 企业五页 / 带内容）</li><li><code>tools/gt-api.ps1</code> / <code>.sh</code>：登录、请求、自检、上传的命令行封装</li></ul><p>Agent 读完这些，就知道「给咖啡店做一个站」该怎么落成页面、区块与内容，而不是凭想象写死 HTML。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "steps",
+                        "block_key": "aiwork-steps",
+                        "title": "四步用起来",
+                        "region": "main",
+                        "config": {
+                            "subtitle": "全程不需要你写代码，但每一步你都能看见它在做什么",
+                            "items": [
+                                {
+                                    "title": "装技能",
+                                    "desc": "把 aiwork/siteweb-builder 整个目录放进 Agent 的技能目录（或直接把目录给它读）"
+                                },
+                                {
+                                    "title": "配接口",
+                                    "desc": "设 GT_API_BASE / GT_API_USER / GT_API_PASS 三个环境变量，指向你的站"
+                                },
+                                {
+                                    "title": "自检",
+                                    "desc": "跑 tools/gt-api.ps1 doctor：检查服务、账号、契约指纹、区块契约、站点连通"
+                                },
+                                {
+                                    "title": "说需求",
+                                    "desc": "告诉 Agent「做一个咖啡店官网，五个页面，配色深绿」，它会先给结构再动手"
+                                }
+                            ],
+                            "title": "四步用起来"
+                        }
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "aiwork-usage",
+                        "title": "命令与示例",
+                        "region": "main",
+                        "config": {
+                            "title": "实际长这样",
+                            "html": "<h3>1. 配置</h3><pre><code># 三个环境变量（口令只放环境，不写进文件）\nGT_API_BASE=https://demo.yigsite.cn/api\nGT_API_USER=admin\nGT_API_PASS=你的口令</code></pre><h3>2. 自检</h3><pre><code># Windows\nphp aiwork/siteweb-builder/tools/gt-api.ps1 doctor\n\n# macOS / Linux\nbash aiwork/siteweb-builder/tools/gt-api.sh doctor</code></pre><p>正常输出长这样（五项全过才算通）：</p><pre><code>== 1/5 service health (public)        ok\n== 2/5 account and managed sites      sites: 1\n== 3/5 contract fingerprint\n== 4/5 block contract (block-types)\n== 5/5 site-level connectivity        errors: 0\n== doctor: OK (no blockers)</code></pre><h3>3. 让它动手</h3><p>对 Agent 说的话，越具体越好：</p><pre><code>给「晨光咖啡」这个站加两个页面：\n/p/wholesale 批发合作（首屏 + 三条合作方式 + 询价表单）\n/p/roastery 烘焙间（图文 + 时间线）\n首页的在售咖啡豆改成 4 列，并加一个「本周出炉」的提示条。\n配色沿用现在的靛蓝，不要改动导航结构。</code></pre><p>它会先回一份结构（页面 / 区块 / 内容清单）让你确认，再通过蓝图接口一次性写入。改坏了也不要紧——演示站每天重置。</p><h3>4. 不想装技能也能用</h3><p>所有能力都在接口上：登录拿 JWT，然后调 <code>POST /api/sites/apply</code> 灌蓝图，或逐条调页面、区块、内容接口。技能包只是把这套流程写成了 Agent 看得懂的说明书。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "faq",
+                        "block_key": "aiwork-faq",
+                        "title": "AI 建站问答",
+                        "region": "main",
+                        "config": {
+                            "items": [
+                                {
+                                    "q": "支持哪些 Agent？",
+                                    "a": "凡是能读文档、能发 HTTP 请求的都行。仓库里给了 Claude Code / WorkBuddy / OpenCode 的目录形态；其他 Agent 直接把目录喂给它也可以。"
+                                },
+                                {
+                                    "q": "它会不会乱改我的站？",
+                                    "a": "按技能包的工作流，它会先出结构让你确认，再写入；关键操作落在蓝图接口上，一次提交一个结构，可回滚（重新应用上一版蓝图即可）。"
+                                },
+                                {
+                                    "q": "需要给它超管账号吗？",
+                                    "a": "需要能调站点接口的账号。建议单独开一个账号、只授权该站点，而不是用超管。"
+                                },
+                                {
+                                    "q": "能生成图片吗？",
+                                    "a": "不生成。它负责结构、文案与配置；图片需要你自己传，或给它图片地址。"
+                                },
+                                {
+                                    "q": "离线能用吗？",
+                                    "a": "能。技能包是本地文档，接口在你自己机器上，整条链路不依赖外部服务。"
+                                }
+                            ],
+                            "title": "AI 建站问答"
+                        }
+                    },
+                    {
+                        "block_type": "cta",
+                        "block_key": "cta-aiwork",
+                        "title": "结尾转化",
+                        "region": "main",
+                        "config": {
+                            "title": "在演示站上试一次",
+                            "subtitle": "拿演示站练手最安全：改坏了，第二天自动恢复。",
+                            "button": {
+                                "text": "打开在线演示",
+                                "url": "https://demo.yigsite.cn",
+                                "style": "primary"
+                            }
+                        }
+                    },
+                    {
+                        "block_type": "footer-links",
+                        "block_key": "footer-links-aiwork",
+                        "title": "页脚",
+                        "region": "footer",
+                        "config": {
+                            "brand_name": "艺个站 Yigsite",
+                            "brand_desc": "PHP + SQLite 单站点建站后台。",
+                            "items": []
+                        }
+                    },
+                    {
+                        "block_type": "copyright",
+                        "block_key": "footer-copy-aiwork",
+                        "title": "版权",
+                        "region": "footer",
+                        "config": {
+                            "text": "艺个站 Yigsite · MIT"
+                        }
+                    }
+                ]
+            },
+            {
+                "title": "快速开始",
+                "slug": "start",
+                "is_home": 0,
+                "default_scope": "site",
+                "layout_key": "full-width",
+                "status": 1,
+                "sortid": 30,
+                "blocks": [
+                    {
+                        "block_type": "nav",
+                        "block_key": "nav-start",
+                        "title": "导航",
+                        "region": "header",
+                        "config": {
+                            "cta_text": "GitHub",
+                            "cta_url": "https://github.com/ufomail/Yigsite"
+                        }
+                    },
+                    {
+                        "block_type": "hero",
+                        "block_key": "hero-start",
+                        "title": "开始页头",
+                        "region": "main",
+                        "config": {
+                            "title": "三分钟，跑起来",
+                            "subtitle": "两种方式任选：本机 PHP，或者 Docker。",
+                            "align": "left"
+                        }
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "start-code",
+                        "title": "命令",
+                        "region": "main",
+                        "config": {
+                            "title": "本机运行",
+                            "html": "<p>需要 PHP 8.0+（含 pdo_sqlite、mbstring、gd、zip 扩展）。</p><pre><code>git clone https://github.com/ufomail/Yigsite.git\ncd Yigsite\nphp think run -p 9000</code></pre><p>打开 <strong>http://127.0.0.1:9000/</strong>；后台在 <strong>/admin/Login/index</strong>，演示账号 <code>admin / demo123</code>（首次登录强制改密）。</p><h3>用 Docker</h3><pre><code>docker compose up -d --build\n# 打开 http://localhost:8080</code></pre><h3>先自检</h3><pre><code>php check.php</code></pre><p>检查运行壳、.env、数据库、应用目录与 autoload；部署出问题先跑它，比看日志快。</p><h3>放到自己的服务器</h3><p>Nginx + PHP-FPM 即可。根目录指向 <code>public/</code>，并把请求按应用分流：</p><pre><code>location = / { rewrite ^ /index.php?s=/siteweb/ last; }\nlocation ~ ^/(admin|api|cli)(/|$) { try_files $uri $uri/ /index.php?s=$uri&$args; }\nlocation / { try_files $uri $uri/ /index.php?s=/siteweb$uri&$args; }\ninclude enable-php-84.conf;  # 你们环境的 PHP-FPM 片段</code></pre><p>不这么分流的话，根路径会落到 <code>.env</code> 里的 <code>DEFAULT_APP</code>，看起来就像「首页跳到了后台登录页」。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "faq",
+                        "block_key": "faq-start",
+                        "title": "部署常见问题",
+                        "region": "main",
+                        "config": {
+                            "items": [
+                                {
+                                    "q": "首页跑到后台登录页？",
+                                    "a": "nginx 直连 index.php 时根路径会落到 DEFAULT_APP。按上面的三条 location 分流即可。"
+                                },
+                                {
+                                    "q": "报 unable to open database file",
+                                    "a": "SQLite 路径曾被当成相对 cwd 解析。现在代码统一按项目根解析，确保拉到最新版本。"
+                                },
+                                {
+                                    "q": "能上 HTTPS 吗？",
+                                    "a": "可以，和普通 PHP 站点一样签证书即可（acme.sh / certbot 都行）。"
+                                },
+                                {
+                                    "q": "演示数据删了怎么办？",
+                                    "a": "git checkout -- database/yigsite.db 就能恢复。"
+                                },
+                                {
+                                    "q": "能放宝塔面板里吗？",
+                                    "a": "能。新建站点 → 根目录指到 public → 把上面的 location 写进伪静态或站点配置。"
+                                }
+                            ],
+                            "title": "部署常见问题"
+                        }
+                    },
+                    {
+                        "block_type": "cta",
+                        "block_key": "cta-start",
+                        "title": "结尾转化",
+                        "region": "main",
+                        "config": {
+                            "title": "部署遇到问题？",
+                            "subtitle": "把报错和 php check.php 的输出贴到 GitHub Issues，我们会看。",
+                            "button": {
+                                "text": "去提 Issue",
+                                "url": "https://github.com/ufomail/Yigsite/issues",
+                                "style": "ghost"
+                            }
+                        }
+                    },
+                    {
+                        "block_type": "footer-links",
+                        "block_key": "footer-links-start",
+                        "title": "页脚",
+                        "region": "footer",
+                        "config": {
+                            "brand_name": "艺个站 Yigsite",
+                            "brand_desc": "PHP + SQLite 单站点建站后台。",
+                            "items": []
+                        }
+                    },
+                    {
+                        "block_type": "copyright",
+                        "block_key": "footer-copy-start",
+                        "title": "版权",
+                        "region": "footer",
+                        "config": {
+                            "text": "艺个站 Yigsite · MIT"
+                        }
+                    }
+                ]
+            },
+            {
+                "title": "关于",
+                "slug": "about",
+                "is_home": 0,
+                "default_scope": "site",
+                "layout_key": "full-width",
+                "status": 1,
+                "sortid": 40,
+                "blocks": [
+                    {
+                        "block_type": "nav",
+                        "block_key": "nav-about",
+                        "title": "导航",
+                        "region": "header",
+                        "config": {
+                            "cta_text": "GitHub",
+                            "cta_url": "https://github.com/ufomail/Yigsite"
+                        }
+                    },
+                    {
+                        "block_type": "hero",
+                        "block_key": "hero-about",
+                        "title": "关于页头",
+                        "region": "main",
+                        "config": {
+                            "title": "为什么做这个东西",
+                            "subtitle": "因为「给自己做一个官网」这件事，常常被环境配置劝退。",
+                            "align": "left"
+                        }
+                    },
+                    {
+                        "block_type": "rich-text",
+                        "block_key": "about-body",
+                        "title": "正文",
+                        "region": "main",
+                        "config": {
+                            "title": "我们的取舍",
+                            "html": "<p>做这个项目之前，我们维护着一套多站点的建站系统，服务的是需要批量交付的场景。但那套东西对「只想有自己一个官网」的人来说太重了：要装数据库、配缓存、折腾权限。</p><p>所以我们把它裁成单站点版：</p><ul><li><strong>只保留 SQLite</strong>：不追求高并发，换来的是一份数据文件、一条备份命令。</li><li><strong>只保留够用的表</strong>：40 张，砍掉了导入导出、任务队列、数据查询等这个包里用不到的能力。</li><li><strong>把 vendor 一起提交</strong>：让「下载即跑」真的成立，而不是下载完先卡在 composer install。</li><li><strong>自带 AI 技能包</strong>：既然后台有完整 REST 接口，Agent 就能替你建站——这是它和传统 CMS 最大的不同。</li></ul><h3>不做什么</h3><p>不做多站点矩阵，不做插件市场，不做低代码。想清楚边界，才能把一个单站点后台做扎实。</p><h3>怎么参与</h3><p>代码 MIT。欢迎 Issue、PR，也欢迎把部署踩过的坑写进文档——那对下一个人最有价值。</p>"
+                        }
+                    },
+                    {
+                        "block_type": "cta",
+                        "block_key": "cta-about",
+                        "title": "结尾转化",
+                        "region": "main",
+                        "config": {
+                            "title": "去仓库看看",
+                            "subtitle": "README 里写了取舍与已知边界，不做过度承诺。",
+                            "button": {
+                                "text": "GitHub 仓库",
+                                "url": "https://github.com/ufomail/Yigsite",
+                                "style": "primary"
+                            }
+                        }
+                    },
+                    {
+                        "block_type": "footer-links",
+                        "block_key": "footer-links-about",
+                        "title": "页脚",
+                        "region": "footer",
+                        "config": {
+                            "brand_name": "艺个站 Yigsite",
+                            "brand_desc": "PHP + SQLite 单站点建站后台。",
+                            "items": []
+                        }
+                    },
+                    {
+                        "block_type": "copyright",
+                        "block_key": "footer-copy-about",
+                        "title": "版权",
+                        "region": "footer",
+                        "config": {
+                            "text": "艺个站 Yigsite · MIT"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}
