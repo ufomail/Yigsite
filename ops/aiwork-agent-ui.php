@@ -15,6 +15,30 @@ if (!is_array($bag)) {
 
 $scenes = [
     [
+        'id'    => 'quickstart',
+        'tab'   => '即时演示',
+        'user'  => '帮我装这个技能 https://yigsite.cn/static/download/siteweb-builder.zip，连 https://demo.yigsite.cn/，账号 admin、密码 demo123。装好后把演示站首页标题改成「每周三烘一次，周四送到你家」。',
+        'think' => '三步：装技能 → 配站点与账号 → 自检通过后直接改。口令只放环境变量，不写进文件。',
+        'calls' => [
+            ['GET', 'https://yigsite.cn/static/download/siteweb-builder.zip', '200', '118KB · 解压到 .claude/skills/'],
+            ['bash', 'tools/gt-api.sh doctor', '200', '五项全过 · sites: 1 · errors: 0'],
+            ['PUT', '/api/blocks/1885', '200', '区块已更新'],
+        ],
+        'done'  => '装好、连通、改完。之后直接说需求就行——演示站每天 04:10 自动重置，改坏了也不怕。',
+    ],
+    [
+        'id'    => 'local',
+        'tab'   => '本地测试',
+        'user'  => '帮我从 https://github.com/ufomail/Yigsite 下载，在我电脑上跑起来。',
+        'think' => '先查环境（PHP 8.0+ 与 pdo_sqlite、mbstring、gd、zip），再 clone、跑自检、起服务。',
+        'calls' => [
+            ['git', 'clone https://github.com/ufomail/Yigsite', '200', 'vendor 已内置，不用 composer install'],
+            ['php', 'check.php', '200', 'PHP / 扩展 / 目录写权限 全部通过'],
+            ['php', 'think run -p 9000', '200', '首页 200 · 后台 /admin/Login/index'],
+        ],
+        'done'  => '跑起来了：http://127.0.0.1:9000 看前台，/admin/Login/index 用 admin / demo123 登录（首登强制改密）。',
+    ],
+    [
         'id'    => 'decorate',
         'tab'   => '装修站点',
         'user'  => '把首页首屏标题改成「每周三烘一次，周四送到你家」，副标题也顺手缩短一点。',
@@ -59,6 +83,30 @@ $scenes = [
         ],
         'done'  => '图片已入库并回填封面。后台一次只能传一张，批量靠接口循环——这是接口能力，不在界面上。',
     ],
+    [
+        'id'    => 'screenshot',
+        'tab'   => '截图改站',
+        'user'  => '（发来一张截图 + 链接 https://demo.yigsite.cn/p/about）按这张图把这个页面改一下：首屏改成左文右图，主色换成截图里的青绿。',
+        'think' => '先看截图判断版式与配色，再读该页现有结构，改区块参数与站点 CSS，最后按截图复核一遍。',
+        'calls' => [
+            ['GET', '/api/pages/412/layout', '200', '6 个区块 · 当前单栏'],
+            ['PUT', '/api/blocks/1890', '200', '改成左文右图'],
+            ['POST', '/api/sites/yigsite/css', '200', '新增片段：主色 #0f9d8f'],
+        ],
+        'done'  => '按截图改完了。要不要我把改动前后的对比图截给你对一眼？',
+    ],
+    [
+        'id'    => 'clone',
+        'tab'   => '快速仿站',
+        'user'  => '我要仿 https://www.guangtuitech.com/ 这个站的版式，内容和图片用我自己的。',
+        'think' => '先抓目标站，把它的区块序列、栅格与间距映射到本产品的 43 种区块，再换成你的文案与图。',
+        'calls' => [
+            ['GET', 'https://www.guangtuitech.com/', '200', '识别出 9 个区块段 · 容器宽 1140px'],
+            ['POST', '/api/sites/apply', '200', '蓝图写入 9 区块 / 3 页面'],
+            ['GET', '/', '200', '前台渲染正常 · 图片取自你的媒体库'],
+        ],
+        'done'  => '版式复刻完成，文案与图片都是你的。仿的是结构与栅格，不搬别人的素材。',
+    ],
 ];
 
 $tabs = '';
@@ -92,7 +140,7 @@ $html = <<<HTML
 <div class="yg-wrap">
   <div class="yg-head">
     <h2>在 Agent 里，你只需要说一句话</h2>
-    <p>下面不是后台截图，是<strong>会话过程</strong>：你提需求，Agent 读结构、调接口、回报结果。切换标签看四个最常被问到的场景。</p>
+    <p>下面不是后台截图，是<strong>会话过程</strong>：你提需求，Agent 读结构、调接口、回报结果。切换标签看八个场景：从装技能、跑起来，到装修、仿站。</p>
   </div>
   <div class="yg-ag">
     <div class="yg-ag-bar">
@@ -102,8 +150,9 @@ $html = <<<HTML
     <div class="yg-ag-tabs">{$tabs}</div>
     <div class="yg-ag-body">{$panels}</div>
   </div>
-  <p class="yg-ag-note">会话内容按本机真实调用整理：登录、读布局、改区块、加动效、批量写内容、上传图片都是实跑过的，
-    状态码与返回结构未虚构。想让 Agent 替你改站，把 <code>aiwork/siteweb-builder</code> 装进它的技能目录即可。</p>
+  <p class="yg-ag-note">装修、加动效、定时发文、批量传图四条是本机实跑记录（状态码与返回体为真实响应）；
+    即时演示、本地测试、截图改站、快速仿站按技能包文档与安装流程整理。接口名、参数与返回结构未虚构。
+    想让 Agent 替你改站，把 <code>aiwork/siteweb-builder</code> 装进它的技能目录即可。</p>
 </div>
 <style>
 .yg-wrap{max-width:1180px;margin:0 auto;padding:0 24px}
