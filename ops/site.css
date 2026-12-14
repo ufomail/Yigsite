@@ -403,9 +403,15 @@ body.site-theme-nova .site-prose code:not(pre code){
   border:1px solid #e0e4ee !important;
   color:#2a3242 !important;
 }
-/* raw-html 组件里的命令框保持深底 */
-body.site-theme-nova .yg-in-cmd code,
-body.site-theme-nova .cl-cmd code{
+/* raw-html 组件里的命令框保持深底。
+   特异性要压过上面的 `.site-prose :not(pre) > code`（后者是 0,0,2,3）——
+   组件被并进富文本正文后，普通写法会输给它，命令框会变成浅底浅字。 */
+body.site-theme-nova .site-prose .cl-cmd > code,
+body.site-theme-nova .site-prose .yg-in-cmd > code,
+body.site-theme-nova .cl-cmd > code,
+body.site-theme-nova .yg-in-cmd > code,
+body.site-theme-nova .cl-cmd code,
+body.site-theme-nova .yg-in-cmd code{
   background:#12141a !important;
   border:1px solid #262a35 !important;
   color:#dbe6f5 !important;
