@@ -39,6 +39,10 @@
                     "url": "/p/start"
                 },
                 {
+                    "title": "教程",
+                    "url": "/p/guides"
+                },
+                {
                     "title": "在线演示",
                     "url": "https://demo.yigsite.cn"
                 }
@@ -89,6 +93,10 @@
                         {
                             "title": "安装教程",
                             "url": "/p/install"
+                        },
+                        {
+                            "title": "教程与技巧",
+                            "url": "/p/guides"
                         }
                     ]
                 },
@@ -1327,6 +1335,95 @@
                     {
                         "block_type": "copyright",
                         "block_key": "copy-install",
+                        "title": "版权",
+                        "region": "footer",
+                        "config": {
+                            "text": "艺个站 Yigsite · MIT"
+                        }
+                    }
+                ]
+            },
+            {
+                "title": "教程与技巧",
+                "slug": "guides",
+                "is_home": 0,
+                "default_scope": "site",
+                "layout_key": "full-width",
+                "status": 1,
+                "sortid": 24,
+                "blocks": [
+                    {
+                        "block_type": "nav",
+                        "block_key": "nav-guides",
+                        "title": "导航",
+                        "region": "header",
+                        "config": {
+                            "cta_text": "在线演示",
+                            "cta_url": "https://demo.yigsite.cn"
+                        }
+                    },
+                    {
+                        "block_type": "hero",
+                        "block_key": "hero-guides",
+                        "title": "页头",
+                        "region": "main",
+                        "config": {
+                            "title": "教程与技巧",
+                            "subtitle": "四组场景、十六条一句话答案。看不懂的地方再点进去看长教程。",
+                            "align": "left",
+                            "ctas": [
+                                {
+                                    "text": "先看安装教程",
+                                    "url": "/p/install",
+                                    "style": "primary"
+                                },
+                                {
+                                    "text": "看 43 种区块",
+                                    "url": "/p/blocks",
+                                    "style": "ghost"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "block_type": "raw-html",
+                        "block_key": "guides-body",
+                        "title": "教程列表",
+                        "region": "main",
+                        "config": {
+                            "html": "<div class=\"yg-wrap\" id=\"guides\"><div class=\"yg-g-head\"><p class=\"yg-g-intro\">按场景分组的索引：每条一句话说清「怎么做」，需要细节就点进去。长教程在 <a href=\"/p/install\">安装教程</a> 与 <a href=\"/p/aiwork\">AI 建站</a> 两个页面。</p></div><section class=\"yg-g-group\"><div class=\"yg-g-group-head\"><h3>先跑起来</h3><p>从零到能在浏览器里看到站点，三件事。</p></div><ul class=\"yg-g-list\"><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/aiwork#install\">一句话装技能</a></h4><p>复制一条命令，把技能包解压进 Claude Code / opencode / WorkBuddy 的技能目录</p></div><span class=\"yg-g-tag\">3 分钟</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/start\">本地跑起来</a></h4><p>clone 仓库 → php check.php → php think run -p 9000，不需要 composer</p></div><span class=\"yg-g-tag\">5 分钟</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"https://demo.yigsite.cn\" target=\"_blank\" rel=\"noopener\">连演示站试手</a></h4><p>演示站每天 04:10 重置，改坏了也没关系，适合先熟悉对话式改站</p></div><span class=\"yg-g-tag\">1 分钟</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li></ul></section><section class=\"yg-g-group\"><div class=\"yg-g-group-head\"><h3>日常改站</h3><p>这四件事占了日常操作的大半，都是「说一句」的活。</p></div><ul class=\"yg-g-list\"><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/aiwork#scenes\">装修首页</a></h4><p>改标题、换图、调区块顺序——Agent 读页面结构后逐个改区块参数</p></div><span class=\"yg-g-tag\">对话</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/aiwork#scenes\">加动效</a></h4><p>15 个预设 + 时长/延迟/错峰/距离，写在区块配置里而不是 CSS</p></div><span class=\"yg-g-tag\">对话</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/aiwork#scenes\">定时发文</a></h4><p>把 publish_at 设成未来时间即可，不需要定时任务；到点自动出现</p></div><span class=\"yg-g-tag\">对话</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/aiwork#scenes\">批量传图</a></h4><p>接口一次收一张，Agent 逐张上传再回填封面——批量是接口能力</p></div><span class=\"yg-g-tag\">对话</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li></ul></section><section class=\"yg-g-group\"><div class=\"yg-g-group-head\"><h3>进阶玩法</h3><p>把「改一个页面」升级成「按图重建一个站」。</p></div><ul class=\"yg-g-list\"><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/aiwork#scenes\">截图改站</a></h4><p>发一张截图 + 页面链接，Agent 比对版式与配色后改区块与站点 CSS</p></div><span class=\"yg-g-tag\">进阶</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/aiwork#scenes\">快速仿站</a></h4><p>抓目标站的区块序列与栅格，映射到 43 种区块，内容和图换成你自己的</p></div><span class=\"yg-g-tag\">进阶</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"https://github.com/ufomail/Yigsite/blob/main/aiwork/siteweb-builder/references/blueprint-schema.md\" target=\"_blank\" rel=\"noopener\">用蓝图重建整站</a></h4><p>整站结构是一份 JSON：页面清单 + 区块顺序 + 每个区块的参数，可重放</p></div><span class=\"yg-g-tag\">进阶</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4><a href=\"/p/blocks\">看 43 种区块长什么样</a></h4><p>每个区块的用途、可配参数与主题适配，一页看完</p></div><span class=\"yg-g-tag\">参考</span><span class=\"yg-g-go\" aria-hidden=\"true\">→</span></li></ul></section><section class=\"yg-g-group\"><div class=\"yg-g-group-head\"><h3>容易踩的技巧</h3><p>这几条不知道的话，会以为「改了没生效」。</p></div><ul class=\"yg-g-list\"><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4>改完看不到变化？</h4><p>整页缓存 60 秒。等一分钟，或让 Agent 清缓存后再看</p></div><span class=\"yg-g-tag\">提示</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4>错峰动效没反应？</h4><p>stagger-* 只对 24 种容器型区块生效，普通区块用什么预设都一样</p></div><span class=\"yg-g-tag\">提示</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4>备份别只拷主库</h4><p>SQLite 跑在 WAL 模式，database/ 下还有 .db-wal 与 .db-shm，三个一起复制</p></div><span class=\"yg-g-tag\">提示</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4>改样式改哪一层？</h4><p>站点 CSS 层（后台「CSS 管理」），不要改主题文件——主题升级会覆盖</p></div><span class=\"yg-g-tag\">提示</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4>后台为什么只能传一张图？</h4><p>上传接口设计成单文件；批量是接口循环做的事，不在界面上</p></div><span class=\"yg-g-tag\">提示</span></li><li class=\"yg-g-item\"><div class=\"yg-g-item-main\"><h4>能换 MySQL 吗？</h4><p>能，但不建议：单站点读多写少，SQLite 换来的是「一个文件就是全部数据」</p></div><span class=\"yg-g-tag\">提示</span></li></ul></section></div>\n<style>\n.yg-wrap{max-width:1180px;margin:0 auto;padding:0 24px}\n.yg-g-intro{margin:0 0 30px;font-size:15px;line-height:1.75;color:var(--color-text-muted);max-width:76ch}\n.yg-g-head p{margin:0 0 30px;color:var(--color-text-muted);max-width:74ch}\n.yg-g-head a{color:var(--color-brand);text-decoration:none}\n.yg-g-head a:hover{text-decoration:underline}\n.yg-g-group{margin:0 0 34px}\n.yg-g-group-head h3{margin:0 0 .25em;font-size:18px;letter-spacing:-.01em}\n.yg-g-group-head p{margin:0 0 14px;font-size:13.5px;color:var(--color-text-muted)}\n.yg-g-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}\n.yg-g-item{display:flex;align-items:flex-start;gap:14px;padding:15px 18px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-bg)}\n.yg-g-item-main{flex:1;min-width:0}\n.yg-g-item h4{margin:0 0 4px;font-size:15px;font-weight:600}\n.yg-g-item h4 a{color:inherit;text-decoration:none}\n.yg-g-item h4 a:hover{color:var(--color-brand)}\n.yg-g-item p{margin:0;font-size:13px;line-height:1.65;color:var(--color-text-muted)}\n.yg-g-tag{flex:none;font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--color-border);color:var(--color-text-muted);margin-top:2px}\n.yg-g-go{flex:none;color:var(--color-brand);font-size:14px;margin-top:1px}\n@media (max-width:640px){\n  .yg-g-item{flex-wrap:wrap;gap:8px}\n  .yg-g-tag{order:3}\n}\n</style>"
+                        },
+                        "sortid": 20
+                    },
+                    {
+                        "block_type": "cta",
+                        "block_key": "cta-guides",
+                        "title": "结尾",
+                        "region": "main",
+                        "config": {
+                            "title": "还有没说清的？",
+                            "subtitle": "提一个 Issue，或者直接问 Agent——它读了技能包就能答。",
+                            "button": {
+                                "text": "去仓库提问",
+                                "url": "https://github.com/ufomail/Yigsite/issues",
+                                "style": "primary"
+                            }
+                        }
+                    },
+                    {
+                        "block_type": "footer-links",
+                        "block_key": "footer-guides",
+                        "title": "页脚",
+                        "region": "footer",
+                        "config": {
+                            "brand_name": "艺个站 Yigsite",
+                            "brand_desc": "PHP + SQLite 单站点建站后台。",
+                            "items": []
+                        }
+                    },
+                    {
+                        "block_type": "copyright",
+                        "block_key": "copy-guides",
                         "title": "版权",
                         "region": "footer",
                         "config": {

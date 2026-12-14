@@ -436,6 +436,11 @@ body.site-theme-nova .site-footer{
   background:#ffffff !important;
   border-top:1px solid #e3e6ee !important;
 }
+/* 页脚品牌名与列标题：主题给深色页脚设的是白字，浅色下必须显式改回深色，
+   否则白底白字（实测：品牌名整块看不见） */
+body.site-theme-nova .site-footer,
+body.site-theme-nova .site-footer__brand,
+body.site-theme-nova .site-footer__title{ color:#0f1218 !important; }
 body.site-theme-nova .site-footer__desc{ color:#5b6170 !important; }
 body.site-theme-nova .site-footer a{ color:#5b6170 !important; }
 body.site-theme-nova .site-footer a:hover{ color:#3b6fe0 !important; }
