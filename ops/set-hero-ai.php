@@ -69,13 +69,8 @@ foreach ($bag['blueprint']['pages'] as &$page) {
             $b['config']['ctas'] = $heroCtas;
             $hit++;
         }
-        if ($key === 'home-front') {
-            $b['config']['title'] = $frontTitle;
-            unset($b['config']['subtitle']);
-            $b['config']['html'] = $frontHtml;
-            $b['config']['button'] = ['text' => '去演示站点点看', 'url' => 'https://demo.yigsite.cn'];
-            $hit++;
-        }
+        // home-front 区块已于 2026-12-14 移除，此处不再处理
+
     }
     unset($b);
 }

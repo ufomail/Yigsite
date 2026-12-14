@@ -177,23 +177,6 @@
                     },
                     {
                         "block_type": "image-text",
-                        "block_key": "home-front",
-                        "title": "前台",
-                        "region": "main",
-                        "config": {
-                            "title": "AI 建出来的站长这样",
-                            "image": "/static/site/shots/demo-dark-hero.jpg",
-                            "side": "right",
-                            "ratio": "balanced",
-                            "button": {
-                                "text": "去演示站点点看",
-                                "url": "https://demo.yigsite.cn"
-                            },
-                            "html": "<p>这是包里的演示站「晨光咖啡」——虚构的咖啡豆小店。它的页面、区块、内容都不是在后台手点出来的，而是通过接口写进去的：先给一份结构（页面清单 + 区块顺序 + 每个区块的参数），再灌内容。</p><p>你也可以让 Agent 照着一份蓝图重放一遍：同样的结构，换一套配色和文案，就是另一个站。</p>"
-                        }
-                    },
-                    {
-                        "block_type": "image-text",
                         "block_key": "home-blocks",
                         "title": "区块管理",
                         "region": "main",
