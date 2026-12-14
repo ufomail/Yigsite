@@ -11,6 +11,9 @@
 
 [English](README.en.md) ｜ 简体中文
 
+> **在线演示**（免安装，数据每天重置）→ <https://demo.yigsite.cn>
+> **项目主页** → <https://yigsite.cn>　｜　**仓库** → <https://github.com/ufomail/Yigsite>
+
 - 版本：`v0.1.0`
 - 形态：**社区版**，独立演进（与商业版的关系见 [`UPSTREAM.md`](UPSTREAM.md)）
 - 环境：PHP 8.0+（CI 跑 8.1 / 8.2 / 8.3，本地在 8.4 上验证）

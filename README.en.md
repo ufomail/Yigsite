@@ -11,6 +11,9 @@
 
 English ｜ [简体中文](README.md)
 
+> **Live demo** (no install, data resets daily) → <https://demo.yigsite.cn>
+> **Project site** → <https://yigsite.cn> | **Repo** → <https://github.com/ufomail/Yigsite>
+
 - Version: `v0.1.0`
 - Edition: **community edition**, evolves on its own (see [`UPSTREAM.md`](UPSTREAM.md))
 - Runtime: PHP 8.0+ (CI on 8.1 / 8.2 / 8.3; developed on 8.4)
