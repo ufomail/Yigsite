@@ -16,7 +16,7 @@ English ｜ [简体中文](README.md)
 
 - Version: `v0.1.0`
 - Edition: **community edition**, evolves on its own (see [`UPSTREAM.md`](UPSTREAM.md))
-- Runtime: PHP 8.0+ (CI on 8.1 / 8.2 / 8.3; developed on 8.4)
+- Runtime: PHP 8.3+ (CI on 8.3 / 8.4; vendor is locked for 8.3)
 - Dependencies: `vendor/` is committed — runs out of the box
 - License: MIT
 - Contributing: see [`CONTRIBUTING.md`](CONTRIBUTING.md)

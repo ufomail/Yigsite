@@ -3,7 +3,7 @@
 # 为什么用 CLI 镜像而不是 php-fpm + nginx：
 # 本包是"下载即跑"的单站演示/自建场景，内置服务器足够，镜像更小、依赖更少；
 # 需要生产级并发时，请按 docs 里的 nginx + php-fpm 方式部署（本 Dockerfile 不承担该职责）。
-FROM php:8.2-cli
+FROM php:8.3-cli
 
 # 依赖只装必需扩展：SQLite（数据库）、mbstring（中文）、gd/zip（上传与导出按需）
 RUN apt-get update \

@@ -16,7 +16,7 @@
 
 - 版本：`v0.1.0`
 - 形态：**社区版**，独立演进（与商业版的关系见 [`UPSTREAM.md`](UPSTREAM.md)）
-- 环境：PHP 8.0+（CI 跑 8.1 / 8.2 / 8.3，本地在 8.4 上验证）
+- 环境：PHP 8.3+（CI 跑 8.3 / 8.4；vendor 按 8.3 锁定，低于 8.3 起不来）
 - 依赖：仓库已带 `vendor/`，开箱可跑
 - 许可：MIT
 - 参与：见 [`CONTRIBUTING.md`](CONTRIBUTING.md)
