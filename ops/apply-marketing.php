@@ -6,7 +6,8 @@
  */
 declare(strict_types=1);
 
-$root = __DIR__;
+// 既支持在项目根运行，也支持在 ops/ 下运行
+$root = is_file(__DIR__ . '/vendor/autoload.php') ? __DIR__ : dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 
 $bpFile = $argv[1] ?? '';
