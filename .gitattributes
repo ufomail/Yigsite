@@ -1,0 +1,39 @@
+# 统一换行符与文本判定，避免 Windows / macOS / Linux 之间来回漂移。
+#
+# 为什么需要：项目在 Windows 上开发、在 Ubuntu 上跑 CI。没有这份文件时，
+# 换行符完全取决于每个人的 core.autocrlf —— 曾出现工作区是 CRLF、仓库是 LF、
+# 提交时整文件被改写的噪音 diff，严重时还会让 .env 这类按行解析的文件在
+# 另一端读出多余字符。
+#
+# 规则：
+#   · 文本一律 LF（仓库里存 LF，检出时也保持 LF）
+#   · Windows 专属脚本保持 CRLF（.bat / .cmd / .ps1）
+#   · 二进制文件不做任何转换
+
+* text=auto eol=lf
+
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+*.ps1           text eol=crlf
+
+# 二进制：禁止换行符处理与文本 diff
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.webp          binary
+*.ico           binary
+*.zip           binary
+*.woff          binary
+*.woff2         binary
+*.ttf           binary
+*.eot           binary
+*.sqlite        binary
+*.db            binary
+*.db-wal        binary
+*.db-shm        binary
+
+# 语言统计：把 vendor、构建产物排除在 GitHub 语言识别之外
+vendor/**       linguist-vendored
+public/static/** linguist-vendored
+runtime/**      export-ignore

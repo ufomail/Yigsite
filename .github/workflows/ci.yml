@@ -49,23 +49,53 @@ jobs:
 
       - name: 起服务并打三个入口
         run: |
-          set -e
+          # 不用 set -e：下面 `code=$(curl ...)` 一旦连不上就会让整步直接退出（exit 7），
+          # 那就永远看不到失败原因。改成自己判断 + 打印日志。
+          set -uo pipefail
           mkdir -p runtime public/uploads
-          php think run -p 9000 > /tmp/server.log 2>&1 &
-          for i in $(seq 1 20); do
+
+          # 显式绑 127.0.0.1：默认 0.0.0.0 在部分 runner 上行为不同
+          php think run -H 127.0.0.1 -p 9000 > /tmp/server.log 2>&1 &
+          SERVER_PID=$!
+
+          ready=0
+          for i in $(seq 1 30); do
             sleep 1
-            if curl -fsS -o /dev/null http://127.0.0.1:9000/; then break; fi
+            if curl -s -o /dev/null "http://127.0.0.1:9000/"; then ready=1; echo "服务就绪（第 ${i} 秒）"; break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "::error::think run 进程在第 ${i} 秒已退出"
+              break
+            fi
           done
+
+          echo "----- server.log -----"
+          cat /tmp/server.log || true
+          echo "----------------------"
+
+          if [ "$ready" != "1" ]; then
+            # 把日志关键行做成 annotation：不经网页也能从 check-runs API 读到失败原因
+            head -25 /tmp/server.log 2>/dev/null | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::server.log: $line"
+            done
+            echo "::error::服务在 30 秒内未就绪，见上方 server.log"
+            exit 1
+          fi
+
+          fail=0
           check() {
-            code=$(curl -s -o /tmp/body.html -w '%{http_code}' "http://127.0.0.1:9000$1")
+            code=$(curl -s -o /tmp/body.html -w '%{http_code}' "http://127.0.0.1:9000$1" || echo "000")
             echo "$1 -> $code"
-            [ "$code" = "200" ] || { echo "失败：$1 返回 $code"; tail -50 /tmp/server.log; exit 1; }
+            if [ "$code" != "200" ]; then
+              echo "::error::入口 $1 返回 $code"
+              tail -40 /tmp/server.log || true
+              fail=1
+            fi
           }
           check /
           check /products
           check /admin/Login/index.html
-          grep -q '晨光咖啡' /tmp/body.html && echo '（产品页断言跳过：首页已验）' || true
           curl -s http://127.0.0.1:9000/ | grep -q '晨光咖啡' && echo '首页内容正确'
+          exit $fail
 
       - name: 失败时打印服务日志
         if: failure()
