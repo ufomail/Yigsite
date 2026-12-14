@@ -59,12 +59,16 @@ class Base extends Admin
             // 别把用户留在改密页。首页口径与登录一致 —— 应用 config login_home 优先，缺省本应用首页。
             // 非该场景（个人入口主动改密）保持原行为：只回 status/msg，由页面自己关窗。
             if (array_key_exists('pwd_reset', $user) && (int) ($user['pwd_reset'] ?? 0) === 1) {
-                $home = (string) app_cfg(null, 'login_home', '');
                 // url() 返回的是 think\route\Url 对象，直接塞进 json 会被序列化成 {}，
                 // 前端拼地址就变成 "/admin/Base/[object Object]" → 404（2026-12-14 实测踩到）。
                 // 这里必须显式转成字符串。
-                $target = $home !== '' ? $home : (string) url('admin/Index/index');
-                return json(['status'=>'00','msg'=>'修改成功','url'=>$target]);
+                $loginUrl = (string) url('admin/Login/index');
+                // 强制改密（首登 / 被重置）成功后**要求用新口令重新登录**：
+                // 口令已经变了，旧会话继续有效会让人误以为还在用旧口令，也验证不了新口令能否登录。
+                // 清会话口径与 Login::out 一致。
+                session('admin', null);
+                session('admin_sign', null);
+                return json(['status'=>'00','msg'=>'密码已更新，请用新密码重新登录','url'=>$loginUrl]);
             }
             return json(['status'=>'00','msg'=>'修改成功']);
 		}
