@@ -2,7 +2,16 @@
 use think\facade\Env;
 
 // SQLite 数据库路径
-$sqlitePath = Env::get('database.sqlite_path', '') ?: __DIR__ . '/../database/crm.db';
+$sqlitePath = (string) Env::get('database.sqlite_path', '');
+if ($sqlitePath === '') {
+    $sqlitePath = __DIR__ . '/../database/crm.db';
+} elseif (preg_match('#^(/|[A-Za-z]:[\\\\/])#', $sqlitePath) !== 1) {
+    // 相对路径一律按「项目根」解析。
+    // 为什么：`.env` 里写的是 `./database/yigsite.db`，而相对路径由 **进程 cwd** 决定——
+    // `php think run` 的 cwd 是项目根，PHP-FPM 的 cwd 是 public/，于是同一份配置
+    // 在 CLI 下正常、在 nginx+FPM 下报 `SQLSTATE[HY000] [14] unable to open database file`。
+    $sqlitePath = dirname(__DIR__) . '/' . preg_replace('#^\./#', '', str_replace('\\', '/', $sqlitePath));
+}
 
 // SQLite 部署时 `mysql` 连接是同一文件的别名连接（docs/sqlite-deployment.md §1.3）；
 // 它也必须是自定义连接器，否则 ULID/TEXT 主键仍会被 think-orm 误标 autoinc。
