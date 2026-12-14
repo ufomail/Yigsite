@@ -49,16 +49,19 @@ if (is_file($manifestFile)) {
 }
 $format = (string) ($manifest['format'] ?? '');
 $apps   = [];
-if ($format === 'gtsys-standalone-suite') {
+// 格式名：社区版用 yigsite-*；历史包可能是 gtsys-standalone-*，一并接受（只读兼容，不再产出旧名）
+$suiteFormats = ['yigsite-suite', 'gtsys-standalone-suite'];
+$appFormats   = ['yigsite-app', 'gtsys-standalone-app'];
+if (in_array($format, $suiteFormats, true)) {
     foreach ((array) ($manifest['suite']['apps'] ?? []) as $a) {
         if (is_array($a) && (string) ($a['app_dir'] ?? '') !== '') {
             $apps[] = $a;
         }
     }
-} elseif ($format === 'gtsys-standalone-app' && (string) ($manifest['app_dir'] ?? '') !== '') {
+} elseif (in_array($format, $appFormats, true) && (string) ($manifest['app_dir'] ?? '') !== '') {
     $apps[] = $manifest;
 }
-$known = $format === 'gtsys-standalone-app' || $format === 'gtsys-standalone-suite';
+$known = in_array($format, array_merge($suiteFormats, $appFormats), true);
 $add('manifest 可解析', $known && $apps !== [], $known ? count($apps) . ' 个应用' : '缺少或不识别 manifest.json');
 
 // 4) 数据库文件

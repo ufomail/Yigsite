@@ -4,181 +4,170 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4)](https://github.com/ufomail/Yigsite)
 [![Database](https://img.shields.io/badge/DB-SQLite-003b57)](https://github.com/ufomail/Yigsite)
-[![Docker](https://img.shields.io/badge/Docker-ready-2496ed)](https://github.com/ufomail/Yigsite/blob/main/Dockerfile)
+[![CI](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml/badge.svg)](https://github.com/ufomail/Yigsite/actions/workflows/ci.yml)
 
-> 一个人，一个网站。PHP + SQLite，下载解压 `php think run` 就能用。
-> 数据是本地一个文件，不需要 MySQL、Redis 或任何外部服务。
+> 一个人，一个网站。PHP + SQLite 的单站点建站后台。
+> 数据是本地一个文件，不需要 MySQL、Redis，也不需要 `composer install`。
 
 [English](README.en.md) ｜ 简体中文
 
 - 版本：`v0.1.0`
+- 形态：**社区版**，独立演进（与商业版的关系见 [`UPSTREAM.md`](UPSTREAM.md)）
 - 环境：PHP 8.0+（CI 跑 8.1 / 8.2 / 8.3，本地在 8.4 上验证）
-- 依赖：仓库已带 `vendor/`，**不需要 composer install**
-- 许可证：MIT（见 `LICENSE`）
-- 形态：**社区版**，独立演进；与商业版的关系见 [`UPSTREAM.md`](UPSTREAM.md)
-- 想参与：见 [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- 依赖：仓库已带 `vendor/`，开箱可跑
+- 许可：MIT
+- 参与：见 [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ---
 
 ## 1. 这是什么
 
-一个可自托管的**单站点建站后台**：后台改内容、前台自动出页面、接口给程序（或 AI 助手）调用。
-为「一个人维护一个官网」而做——不用装 MySQL，不用配 Redis，不用 npm build。
+一个可以自己托管的**单站点建站后台**：在后台改内容，前台自动出页面；同时提供 REST 接口，
+让程序或 AI 助手也能操作同一个站点。
+
+为「一个人维护一个官网」而做——不装 MySQL、不配 Redis、不用 npm build。
 
 **为什么不用 WordPress**：如果你只是要一个自己的官网、又不想维护一整套 LAMP 环境，
-这个包解压就能跑；坏处照实说——它没有 WordPress 的插件与模板生态。
+这个仓库 clone 下来就能跑。代价要说清：它没有 WordPress 的插件与模板生态。
 
-**不是什么**：不是多站点矩阵，不是建站服务商的中台，不带 SaaS 计费、多租户、审批流。
+**不是什么**：不是多站点矩阵，不是给建站服务商的中台，不带 SaaS 计费、多租户、审批流。
 
-## 2. 两种方式跑起来
-
-**A. Docker**
+## 2. 三分钟跑起来
 
 ```bash
-docker compose up -d --build
-# 打开 http://localhost:8080
-```
-
-**B. 本机 PHP**
-
-```bash
+git clone https://github.com/ufomail/Yigsite.git
+cd Yigsite
 php think run -p 9000
-# 前台 http://127.0.0.1:9000/
-# 后台 http://127.0.0.1:9000/admin/Login/index
 ```
 
-## 3. 演示账号
+- 前台：<http://127.0.0.1:9000/>
+- 后台：<http://127.0.0.1:9000/admin/Login/index>
+- 接口：<http://127.0.0.1:9000/api/Login/index>
 
-| 项 | 值 |
-|---|---|
-| 账号 | `admin` |
-| 口令 | `demo123` |
-| 行为 | 首次登录**强制改密**（产品设计，不是 bug） |
+演示账号 **`admin` / `demo123`**，首次登录会强制修改密码（产品行为，不是 bug）。
 
-改完密码后进后台；后台侧栏按「站点与域名 / 内容与线索 / 系统管理」分组。
+用 Docker 也行：
 
-## 4. 入口一览
+```bash
+docker compose up -d --build     # → http://localhost:8080
+```
 
-| 入口 | 地址 | 说明 |
-|---|---|---|
-| 前台首页 | `/` | 演示站点首页 |
-| 内容列表 | `/products` | 按内容类型聚合的列表页 |
-| 单页 | `/p/{slug}` | 如 `/p/about`、`/p/contact` |
-| 后台 | `/admin/Login/index` | 站点 / 页面 / 区块 / 内容 / 菜单 / 媒体 / 账号角色 |
-| 接口 | `/api/Login/index` | REST，JWT 鉴权 |
-| 命令行 | `php think list` | 本包提供 `cli:user`、`cli:role` |
+## 3. 目录结构
 
-## 5. 演示站里有什么
+```
+app/
+  admin/       后台（控制器 + 视图），站点/页面/区块/内容/菜单/媒体/账号
+  api/         接口应用（REST + JWT + 蓝图导入）
+  siteweb/     前台渲染（按站点数据出页面）
+  cli/         命令行（php think cli:user / cli:role）
+  sys/config/  跨应用共用的配置枚举（无控制器与视图）
+extend/        运行时基座：模型、服务、配置、中间件监听
+public/        入口与静态资源（后台皮肤在 public/admin/css/yig.css）
+database/      唯一的数据文件 yigsite.db（演示站数据已入库）
+vendor/        依赖已提交，不用 composer install
+aiwork/        AI 建站技能包（给 Claude Code / WorkBuddy 等用）
+check.php      零依赖自检：php check.php
+```
 
-虚构品牌「晨光咖啡」（咖啡豆电商 + 烘焙日记），数据均为示例，不对应任何真实企业：
+## 4. 演示站里有什么
+
+虚构品牌「晨光咖啡」，数据全部为示例，不对应任何真实企业：
 
 - **3 个页面**：首页 / 关于我们 / 联系我们
-- **13 个区块**：导航、首屏、三个承诺、数据展示、在售产品、行动号召、页脚等
+- **13 个区块**：导航、首屏、三个承诺、数据展示、在售产品、行动号召、页脚…
 - **5 条内容**：3 款咖啡豆（产品）+ 2 篇烘焙日记（新闻）
 - **3 个分类**：单品豆 / 拼配豆 / 烘焙日记
-- **9 条前台导航**（含页脚导航）
+- **9 条前台导航**（含页脚）
 
-主题 `nova`，布局 `full-width`。想换成自己的站：后台「站点管理」改站名与配置，再逐页改区块内容。
+主题 `nova`，布局 `full-width`。想换成自己的站：后台「站点管理」改站名，再逐页改区块。
 
-## 6. 数据在哪、怎么备份
+## 5. 数据在哪、怎么备份
 
 ```
-database/yigsite.db      # 唯一的数据文件（SQLite，40 张表）：站点/页面/区块/内容/账号全在这里
+database/yigsite.db      # 唯一数据文件（SQLite，40 张表）
 public/uploads/          # 上传的图片（默认空）
 ```
 
-- **备份**：复制 `database/` 与 `public/uploads/` 两个目录即可
+- **备份**：复制 `database/` 与 `public/uploads/`
 - **迁移**：整包拷贝，不依赖外部数据库
-- **重置演示**：删掉 `database/yigsite.db` 后本包无法自举（没有安装器），请先备份
+- 没有安装器：删掉 `.db` 无法自举，请先备份
 
-## 7. 文件存储：默认本地，可切对象存储
+## 6. 文件存储：默认本地，可切对象存储
 
-**默认（本包当前状态）：本地磁盘**
+默认落 `public/uploads`（`config/filesystem.php` 的 `public` 盘，URL 前缀 `/uploads`）：
 
-- 落盘根目录：`public/uploads`（`config/filesystem.php` 的 `public` 盘，URL 前缀 `/uploads`）
-- 目录规则：`public/uploads/site/{站点code}/{年月}/文件名`；无站点归属时是 `public/uploads/{年月}/`
-- 元数据：每次上传在 `cd_file` 记一行（路径 / 哈希 / 上传者 / 站点），用于秒传去重与素材库
+- 目录：`public/uploads/site/{站点code}/{年月}/文件名`
+- 元数据：每次上传在 `cd_file` 记一行（路径/哈希/上传者/站点），用于秒传与素材库
 
-**存到阿里云 OSS：改 5 处**
+切阿里云 OSS 改 5 处：
 
-1. `.env` 的 `[APP]` 段填密钥（**不要写进 `config/my.php`**，那个文件会被提交）：
+1. `.env` 的 `[APP]` 段填 `ALI_OSS_ACCESS_KEY_ID` / `ALI_OSS_ACCESS_KEY_SECRET`（**密钥不进仓库**）
+2. `config/my.php`：`oss_status=true`、`oss_upload_type=server`、`oss_default_type=ali`、`ali_oss_endpoint`、`ali_oss_bucket`
+3. 桶设为「公共读」（访问地址由 `https://{bucket}.{endpoint}/{key}` 拼出）
+4. 对象键与本地同构：`site/{站点code}/{年月}/xxx.png`
+5. 验证：后台上传一张图 → 看返回 URL 与 `cd_file` 最新行
 
-```ini
-[APP]
-ALI_OSS_ACCESS_KEY_ID = 你的AccessKeyId
-ALI_OSS_ACCESS_KEY_SECRET = 你的AccessKeySecret
+**两个边界**：阿里云分支没有独立「访问域名」配置（上 CDN 要改 `extend/utils/oss/OssService.php`）；
+切换只影响新上传，历史文件不迁移。
+
+## 7. 用 AI 建站
+
+`aiwork/siteweb-builder/` 是给 Agent 用的技能包：把它装进 Claude Code / WorkBuddy / OpenCode，
+Agent 读它就能通过 `/api` 建站、改版、发内容。
+
+```bash
+# 配置（口令只放环境变量）
+GT_API_BASE=http://127.0.0.1:9000/api
+GT_API_USER=admin
+GT_API_PASS=demo123
+
+# 自检
+php aiwork/siteweb-builder/tools/gt-api.ps1 doctor     # Windows
+bash aiwork/siteweb-builder/tools/gt-api.sh doctor     # macOS / Linux
 ```
 
-2. `config/my.php` 打开开关并填桶：
+详细见 `aiwork/siteweb-builder/INSTALL.md`。
 
-```php
-'oss_status'             => true,                              // 总开关
-'oss_upload_type'        => 'server',                          // server = 服务端上传；client = 浏览器直传
-'oss_default_type'       => 'ali',                             // ali | qiniuyun
-'ali_oss_endpoint'       => 'oss-cn-shenzhen.aliyuncs.com',    // 地域节点
-'ali_oss_bucket'         => '你的桶名',
+## 8. 开发与测试
+
+```bash
+php check.php      # 零依赖自检：运行壳 / .env / 库 / 应用目录 / autoload
 ```
 
-3. **桶设为「公共读」**：访问地址由 `https://{bucket}.{endpoint}/{objectKey}` 拼出，私有桶会 403。
-4. 对象键与本地同构：`site/{站点code}/{年月}/xxx.png`。
-5. 验证：后台上传一张图 → 返回 URL 应是 `https://桶名.节点/...` → `cd_file` 最新行 `filepath` 一致。
+CI 会跑三件事（`.github/workflows/ci.yml`）：PHP 8.1/8.2/8.3 的全量 `php -l`、`check.php`、
+起服务打 `/`、`/products`、`/admin/Login/index`。
 
-**七牛云**：`oss_default_type` 改 `qiniuyun`，填 `qny_oss_accessKey` / `qny_oss_secretKey`，
-外加 **`qny_oss_domain`**（七牛必须有自有访问域名）。
+改代码前建议知道的两点：
 
-**两个边界**
+- 后台皮肤是 `public/admin/css/yig.css`，`.env` 的 `ADMIN_SKIN` 决定用哪套
+- 视图是 ThinkPHP 模板，`{extend}` 布局在**编译期**展开——改了 `_container.html` 要清 `runtime/temp/`
 
-- **不支持 CDN / 自定义域名**：阿里云分支没有独立「访问域名」配置，URL 由 `bucket + endpoint` 硬拼。
-- **切换不迁移**：`oss_status` 打开只影响新上传，`public/uploads` 里的历史文件仍走原 URL。
+## 9. 常见问题
 
-## 8. 用 AI 建站（可选，随包附带）
+**能换 MySQL 吗？** 不建议。整个设计围绕"单文件、零运维"，换库要改连接与大量假设。
 
-`aiwork/siteweb-builder/` 是一套**给 AI Agent 用的技能包**：把建站/改版/发内容/调样式的流程写成文档，
-连同接口参考、区块目录、蓝图 schema 一起给 Agent 读，它就能直接调本包的 `/api` 操作站点。
+**能管多个站点吗？** 不能，这是单站点版。多站点是另一个产品线，不在本仓库范围。
 
-两者分工：**本包提供接口**（JWT 鉴权 + 蓝图接口），**技能包教 Agent 怎么用这些接口**。
+**有插件市场 / 多套主题吗？** 没有。区块与 CSS 是开放的，可以自己做，但目前不提供生态。
 
-装到哪里：WorkBuddy、Claude Code、OpenCode 等支持「技能/插件目录」的 Agent —— 把
-`aiwork/siteweb-builder/` 整个目录放进去即可；不想装，也能当文档直接读。
+**适合放生产环境吗？** 适合小流量官网（单机 SQLite）。高并发/多写请先评估，或换 PostgreSQL 方案。
 
-三步开始：
+**数据备份怎么做？** 复制 `database/` 和 `public/uploads/`，也可以定时 `sqlite3 .backup`。
 
-1. 配 API 根与账号（**口令只放环境变量**，别写进文件）：
+## 10. 参与贡献
 
-```ini
-GT_API_BASE = http://127.0.0.1:9000/api
-GT_API_USER = admin
-GT_API_PASS = 你的口令
-```
+欢迎 Issue 与 PR，先看 [`CONTRIBUTING.md`](CONTRIBUTING.md)（有一份"受欢迎 / 会被婉拒"的清单）。
+安全问题请不要开公开 Issue。
 
-2. 自检连通性：`tools/gt-api.ps1 doctor`（Windows）/ `tools/gt-api.sh doctor`（macOS·Linux）
-3. 让 Agent 读 `SKILL.md`，用一句话说需求即可开工
+## 11. 已知边界（如实写）
 
-完整说明见 `aiwork/siteweb-builder/INSTALL.md`；它发的是**同一份 MIT**，
-不含任何商业许可与内部上架文档。
+- **单站点**：一个库管一个站点
+- **没有安装器**：演示库已入库，删库无法自举
+- **仅简体中文**：`cd_language` / `cd_ui_lang` 已裁剪为 `zh-cn`
+- **Docker 镜像未在 CI 实测**（只验 `docker compose config`）
+- 后台部分页面引用了未随仓库的「工具台」能力，运行到那些分支会提示不可用，属预期
 
-## 9. 常用改动
+## 12. 许可
 
-| 想做什么 | 改哪里 |
-|---|---|
-| 换站名 / 站点配置 | 后台「站点管理」→ 选中站点 → 编辑 |
-| 换后台皮肤 | `.env` 的 `ADMIN_SKIN`（`yig` 本站皮肤；`hplus` 为历史皮肤，本包已剔除相关文件） |
-| 换端口 | `php think run -p <端口>`；Docker 改 `docker-compose.yml` 的端口映射 |
-| 绑域名 | 后台「域名绑定」加域名；反向代理指到本服务即可 |
-| 改上传大小限制 | `config/base.php` 的 `file_size`（单位 MB，默认 20）；接口另有 `config/my.php` 的 `api_upload_max` |
-
-## 10. 已知边界（如实说明）
-
-- **单站点**：一个库管一个站点，没有多站点矩阵与代码生成器（那是另一条产品线）。
-- **没有安装器**：包内已带演示库，删库无法自举；新建站点在后台「站点管理」里建。
-- **只保留简体中文**：`cd_language` / `cd_ui_lang` 已裁剪为 `zh-cn`。
-- **包内 `app/sys/config/` 只是配置枚举**（22 个文件，无控制器与视图），供各应用共用类型定义。
-- **Docker 镜像未在本机构建验证**（构建环境未运行 Docker 守护进程），只验证了 `docker compose config` 通过。
-- 后台部分页面引用了未随包的「工具台」能力，运行到那些分支会提示不可用，属预期。
-
-## 11. 许可与声明
-
-- 代码以 **MIT** 发布，见 `LICENSE`。
-- 演示数据（站点名、产品、文章、联系方式、ICP 号）全部虚构，仅用于展示。
-- 第三方组件（ThinkPHP、Bootstrap、Font Awesome、bootstrap-table、layui、jQuery 等）遵循各自许可证，
-  清单见 `THIRD-PARTY-NOTICES.md`。
+MIT，见 [`LICENSE`](LICENSE)。演示数据全部虚构。
+第三方组件遵循各自许可证，清单见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。

@@ -1,5 +1,5 @@
 {
-    "format": "gtsys-standalone-suite",
+    "format": "yigsite-suite",
     "version": 2,
     "suite": {
         "name": "yigsite",
