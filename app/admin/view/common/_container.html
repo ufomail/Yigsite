@@ -212,6 +212,40 @@
         })();
     </script>
     {block name="script"}{/block}
+    <?php if (\base\AdminSkin::isYig()): ?>
+    <script>
+        // 后台皮肤联动（仅 yig 皮肤）：内页 iframe 是独立文档，不继承父框架 body 上的
+        // skin-N 类；按父框架写入的 localStorage['gtsys-skin'] 恢复当前皮肤，
+        // 并监听 storage / postMessage 使切皮时已打开的内页即时变色（与 index/main.html 同口径）。
+        (function () {
+            function applySkin(no) {
+                if (!document.body) { return; }
+                var n = parseInt(no, 10) || 0;
+                document.body.className = document.body.className.replace(/\s*skin-\d/g, '')
+                    + (n ? ' skin-' + n : '');
+            }
+            function readSkin() {
+                var no = 0;
+                try {
+                    var v = localStorage.getItem('gtsys-skin');
+                    if (v !== null && v !== '') { no = parseInt(v, 10) || 0; }
+                } catch (e) { /* 隐私模式等忽略，保持默认皮肤 */ }
+                return no;
+            }
+            applySkin(readSkin());
+            try {
+                window.addEventListener('storage', function (e) {
+                    if (e.key === 'gtsys-skin') { applySkin(readSkin()); }
+                });
+                window.addEventListener('message', function (e) {
+                    if (e.origin !== window.location.origin) { return; }
+                    var d = e.data;
+                    if (d && d.source === 'gtsys' && d.type === 'skin-change') { applySkin(d.skin); }
+                });
+            } catch (e) { /* 旧内核忽略 */ }
+        })();
+    </script>
+    <?php endif; ?>
 </body>
 
 </html>

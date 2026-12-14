@@ -125,6 +125,9 @@
 				while (t && t !== document) {
 					if (t.classList && (t.classList.contains('s-skin-0') || t.classList.contains('s-skin-1') || t.classList.contains('s-skin-3'))) {
 						var m = /s-skin-(\d)/.exec(t.className);
+						// 阻止 href="#" 的默认跳转：yig 皮肤没有 hplus.js 的 return false，
+						// 不拦会让地址栏追加 # 并触发页面滚动。
+						ev.preventDefault();
 						apply(m ? parseInt(m[1], 10) : 0);
 						break;
 					}

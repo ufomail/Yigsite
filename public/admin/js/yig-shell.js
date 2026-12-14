@@ -81,6 +81,12 @@
         }
         $('body').toggleClass('mini-navbar');
         smoothlyMenu();
+        // 同步右侧主题面板的「收起左侧菜单」开关，并记住折叠状态
+        var collapsed = $('body').hasClass('mini-navbar');
+        $('#collapsemenu').prop('checked', collapsed);
+        if (storageOk()) {
+            try { localStorage.setItem('collapse_menu', collapsed ? 'on' : 'off'); } catch (e) { /* 忽略 */ }
+        }
     }
 
     // 清掉侧栏所有选中标记
@@ -104,7 +110,15 @@
             }
         });
         if (!$hit || !$hit.length) {
-            $hit = $('a[href="' + $.escapeSelector ? $.escapeSelector(hrefVal) : hrefVal + '"]').first();
+            // 兜底：按原始 href 精确匹配侧栏链接。
+            // 注意不能用 $.escapeSelector：本站 jQuery 为 2.1.4，没有该方法（3.0 才引入），
+            // 调用会抛 TypeError 打断后续「切标签/切 iframe」流程（后台首页等无侧栏菜单的标签就是因此点不动）。
+            $('#side-menu a').each(function () {
+                if ((this.getAttribute('href') || '') === hrefVal) {
+                    $hit = $(this);
+                    return false;
+                }
+            });
         }
         if (!$hit || !$hit.length) {
             return;
@@ -442,25 +456,44 @@
 
         // 3.2.1 顶部用户菜单悬停展开（等价历史 dropdownHover：data-hover="dropdown"）。
         //   触摸设备不绑（交给点击）；鼠标进入加 .open，移出延时收起。
+        //   悬停范围必须是整个 li.dropdown（含下拉菜单本身）：以前绑在触发区 div 上，
+        //   鼠标移向下拉菜单时触发 mouseleave，200ms 后菜单收起，导致「安全退出」等菜单项点不到。
         if (!('ontouchstart' in document)) {
-            $(document).on('mouseenter.yignav', '[data-hover="dropdown"]', function () {
-                var $this = $(this);
-                clearTimeout($this.data('yigHoverTimer'));
-                $this.parent().addClass('open');
-            }).on('mouseleave.yignav', '[data-hover="dropdown"]', function () {
-                var $this = $(this);
-                var timer = setTimeout(function () {
-                    $this.parent().removeClass('open');
-                }, 200);
-                $this.data('yigHoverTimer', timer);
+            $('[data-hover="dropdown"]').each(function () {
+                var $li = $(this).closest('li.dropdown');
+                if (!$li.length) { return; }
+                var timer = null;
+                $li.on('mouseenter.yignav', function () {
+                    clearTimeout(timer);
+                    $li.addClass('open');
+                }).on('mouseleave.yignav', function () {
+                    clearTimeout(timer);
+                    timer = setTimeout(function () {
+                        $li.removeClass('open');
+                    }, 200);
+                });
             });
         }
 
-        // 3.3 折叠状态记忆
+        // 3.2.2 主题设置抽屉（_theme.html）：yig 顶栏本身始终吸顶、布局为流式占位，
+        //   历史 H+ 的「固定顶部 / 固定宽度」在 yig 下没有对应行为，隐藏避免点了没反应；
+        //   保留「收起左侧菜单」并接入折叠状态与 localStorage。
+        $('#fixednavbar, #boxedlayout').closest('.setings-item').hide();
+        $('#collapsemenu').on('change', function () {
+            var on = $(this).is(':checked');
+            $('body').toggleClass('mini-navbar', on);
+            smoothlyMenu();
+            if (storageOk()) {
+                try { localStorage.setItem('collapse_menu', on ? 'on' : 'off'); } catch (e) { /* 忽略 */ }
+            }
+        });
+
+        // 3.3 折叠状态记忆（同步主题面板里的开关勾选态）
         if (storageOk() && localStorage.getItem('collapse_menu') === 'on') {
             if (!$('body').hasClass('body-small')) {
                 $('body').addClass('mini-navbar');
             }
+            $('#collapsemenu').prop('checked', true);
         }
 
         // 3.4 窄屏自动收起；放回宽屏时撤销自动收起（用户手动收起的保留）

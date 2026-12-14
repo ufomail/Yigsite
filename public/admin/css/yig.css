@@ -40,6 +40,24 @@
     --yig-shadow-card: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
 }
 
+/* 三态皮肤（右侧「主题设置 → 皮肤选择」写入 body.skin-N；默认不写类）：
+   仅覆盖设计变量，外壳/内页所有用到变量的地方随之一致变色。
+   skin-1 = 蓝色主题，skin-3 = 黄色/紫色主题（沿用历史编号，_theme.html 的 s-skin-N 对应）。 */
+body.skin-1 {
+    --yig-primary: #0e9aef;
+    --yig-primary-hover: #0284c7;
+    --yig-primary-soft: #e0f2fe;
+    --yig-sidebar-bg: #16324a;
+    --yig-sidebar-bg-2: #102537;
+}
+body.skin-3 {
+    --yig-primary: #7a4f8d;
+    --yig-primary-hover: #654073;
+    --yig-primary-soft: #f3edf6;
+    --yig-sidebar-bg: #3e2c42;
+    --yig-sidebar-bg-2: #2f1f34;
+}
+
 /* ==========================================================================
    1. 基础
    ========================================================================== */
@@ -220,7 +238,7 @@ body.mini-navbar .logo-element { display: block; }
 #side-menu ul.nav-third-level > li.active > a {
     color: var(--yig-sidebar-active);
     background: var(--yig-primary);
-    border-left-color: #a5b4fc;
+    border-left-color: rgba(255, 255, 255, .55);
 }
 #side-menu ul.nav-second-level > li.active > a,
 #side-menu ul.nav-third-level > li.active > a {
@@ -537,20 +555,128 @@ a:hover .pagination > li > a { color: var(--yig-primary); }
 
 /* ==========================================================================
    10. 右侧主题抽屉（_theme.html 的 #right-sidebar）
+   --------------------------------------------------------------------------
+   _theme.html 的 DOM 契约：.sidebar-title / .skin-setttings / .setings-item /
+   .onoffswitch（开关）/ .s-skin-0|1|3（皮肤项，当前项加 .gt-skin-on）。
+   历史 H+ 依赖 style.css 提供这些样式，yig 皮肤不含 style.css，故这里补齐自成一套。
    ========================================================================== */
 #right-sidebar {
     position: fixed;
-    top: 0;
+    /* 从顶栏下方开始：否则抽屉盖住顶栏右侧的开关按钮，打开后点不到「关闭」 */
+    top: var(--yig-topbar-h);
     right: -300px;
     width: 300px;
-    height: 100%;
+    height: calc(100% - var(--yig-topbar-h));
     z-index: 30;
     background: #fff;
+    border-left: 1px solid var(--yig-border);
     box-shadow: -4px 0 18px rgba(15, 23, 42, .12);
     transition: right .25s ease;
+    overflow-y: auto;
 }
 #right-sidebar.sidebar-open { right: 0; }
-.sidebar-open .sidebar-container { padding: 16px; }
+.sidebar-container { height: 100%; }
+.sidebar-container .sidebar-title {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid var(--yig-border);
+    background: #f8fafc;
+}
+.sidebar-container .sidebar-title h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--yig-text);
+}
+.sidebar-container .sidebar-title small {
+    display: block;
+    color: var(--yig-text-muted);
+    font-size: 12px;
+    line-height: 1.65;
+}
+.sidebar-container .skin-setttings { padding: 4px 0 18px; }
+.skin-setttings .title {
+    padding: 14px 16px 6px;
+    color: var(--yig-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+.setings-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--yig-text);
+    font-size: 13px;
+}
+/* 开关（_theme.html 里的 onoffswitch 结构）：隐藏原生勾选框，用 label 画药丸 + 圆点 */
+.onoffswitch { position: relative; width: 42px; flex: 0 0 42px; }
+.onoffswitch-checkbox { display: none; }
+.onoffswitch-label {
+    display: block;
+    position: relative;
+    height: 22px;
+    margin: 0;
+    border-radius: 11px;
+    background: #cbd5e1;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.onoffswitch-inner { display: none; }
+.onoffswitch-switch {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .25);
+    transition: left .15s ease;
+}
+.onoffswitch-checkbox:checked + .onoffswitch-label { background: var(--yig-primary); }
+.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch { left: 22px; }
+
+/* 皮肤选择项：_theme.html 里每个 .setings-item 自带 default-skin / blue-skin / yellow-skin 类 */
+.setings-item.default-skin,
+.setings-item.blue-skin,
+.setings-item.yellow-skin {
+    margin: 6px 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--yig-border);
+    border-radius: 6px;
+    background: #fff;
+    justify-content: flex-start;
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.setings-item.default-skin:hover,
+.setings-item.blue-skin:hover,
+.setings-item.yellow-skin:hover {
+    border-color: #c7d2fe;
+    background: #f8fafc;
+}
+.setings-item .skin-name { display: block; }
+.setings-item .skin-name a {
+    display: block;
+    color: var(--yig-text);
+    text-decoration: none;
+}
+.setings-item .skin-name a:hover { color: var(--yig-primary); }
+/* 当前皮肤高亮：_theme.html 的 mark() 给命中的 .setings-item 加 gt-skin-on */
+.skin-setttings .setings-item.gt-skin-on {
+    border-color: var(--yig-primary);
+    background: var(--yig-primary-soft);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, .12);
+}
+.skin-setttings .setings-item.gt-skin-on .skin-name a {
+    color: var(--yig-primary);
+    font-weight: 600;
+}
 
 /* ==========================================================================
    11. 登录页（login 视图结构简单，居中卡片 + 品牌渐变）
