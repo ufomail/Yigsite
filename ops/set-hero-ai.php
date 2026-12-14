@@ -15,12 +15,12 @@ $hit = 0;
 
 /* 1) 站点 SEO：标题与描述换成 AI 主张 */
 $bag['blueprint']['site']['seo_title'] = '艺个站 Yigsite — AI 能直接操作的单站点建站后台';
-$bag['blueprint']['site']['seo_description'] = '43 种区块都有参数契约，整站结构用一份蓝图一次写入，接口是 REST + JWT，仓库里附带给 Agent 的技能说明书。底座是 PHP + SQLite：一个数据文件，解压即跑。';
+$bag['blueprint']['site']['seo_description'] = '用 AI 建站，不再开盲盒——43 种区块都有参数契约，整站结构用一份蓝图一次写入，接口是 REST + JWT，仓库附带给 Agent 的技能说明书。底座是 PHP + SQLite：一个数据文件，解压即跑。';
 $bag['blueprint']['site']['seo_keywords'] = 'AI 建站,Agent 建站,建站接口,PHP,SQLite,单站点,自托管,开源,MCP,Claude Code';
 
 /* 2) 首屏 */
 $heroTitle = 'AI 能直接操作的后台';
-$heroSub = '不用让 AI 猜 HTML：43 种区块各有参数契约，整站结构用一份蓝图一次写入，接口是 REST + JWT，'
+$heroSub = '用 AI 建站，不再开盲盒——43 种区块各有参数契约，整站结构用一份蓝图一次写入，接口是 REST + JWT，'
     . '仓库里还带了写给 Agent 的技能说明书。底座仍然是 PHP + SQLite —— 一个人也维护得动。';
 $heroCtas = [
     ['text' => '看 AI 怎么建站', 'url' => '/p/aiwork', 'style' => 'primary'],
