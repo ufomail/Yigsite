@@ -134,6 +134,18 @@ sqlite3 database/yigsite.db ".backup '/www/data/yigsite-main/yigsite.db'"
 
 > 换 `sqlite_path` 后记得让该目录对 PHP-FPM 用户可写（`chown www:www`）。
 
+### 内容与样式分离
+
+站点内容（页面 / 区块 / 菜单 / 内容）与样式（站点 CSS）的更新方式不同：
+
+- **内容**：由活库管理。后台、REST 接口、Agent 改的都是它，**发布时不要再 apply 蓝图**——
+  `ops/apply-marketing.php` 是「从种子重建站点」的一次性初始化/重置工具，日常发布跑它会把
+  后台改过的页面与区块覆盖回蓝图版本。
+- **样式**：以 `ops/site.css` 为唯一源，发布时用 `php ops/sync-site-css.php` 只同步这一行 CSS，
+  不碰内容。
+
+主站就是这么跑的：发布脚本只拉代码 + 同步 CSS，页面与区块都留在活库里。
+
 ## 6. 文件存储：默认本地，可切对象存储
 
 默认落 `public/uploads`（`config/filesystem.php` 的 `public` 盘，URL 前缀 `/uploads`）：

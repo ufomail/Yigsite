@@ -138,6 +138,18 @@ Then releases only touch code, never account data. (The demo site is the opposit
 
 > Make the directory writable by your PHP-FPM user (`chown www:www`).
 
+### Content and styling are separated
+
+Site content (pages / blocks / menus / content items) and styling (site CSS) update differently:
+
+- **Content** lives in the live database. The admin panel, the REST API and your agent all edit it —
+  **do not re-apply the blueprint on every release**: `ops/apply-marketing.php` is a one-off
+  "rebuild from seed" tool and would overwrite pages/blocks you edited in the admin.
+- **Styling** uses `ops/site.css` as the single source; run `php ops/sync-site-css.php` on release to
+  sync that one CSS row without touching content.
+
+That is how the project site itself is deployed: pulls code + syncs CSS, and leaves pages in the live DB.
+
 ## 6. File storage: local by default, object storage optional
 
 Defaults to `public/uploads` (the `public` disk in `config/filesystem.php`, URL prefix `/uploads`):
