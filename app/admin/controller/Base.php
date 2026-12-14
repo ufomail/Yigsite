@@ -60,7 +60,11 @@ class Base extends Admin
             // 非该场景（个人入口主动改密）保持原行为：只回 status/msg，由页面自己关窗。
             if (array_key_exists('pwd_reset', $user) && (int) ($user['pwd_reset'] ?? 0) === 1) {
                 $home = (string) app_cfg(null, 'login_home', '');
-                return json(['status'=>'00','msg'=>'修改成功','url'=>$home !== '' ? $home : url('admin/Index/index')]);
+                // url() 返回的是 think\route\Url 对象，直接塞进 json 会被序列化成 {}，
+                // 前端拼地址就变成 "/admin/Base/[object Object]" → 404（2026-12-14 实测踩到）。
+                // 这里必须显式转成字符串。
+                $target = $home !== '' ? $home : (string) url('admin/Index/index');
+                return json(['status'=>'00','msg'=>'修改成功','url'=>$target]);
             }
             return json(['status'=>'00','msg'=>'修改成功']);
 		}
