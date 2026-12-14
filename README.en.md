@@ -113,9 +113,30 @@ database/yigsite.db      # the only data file (SQLite, 40 tables)
 public/uploads/          # uploaded images (empty by default)
 ```
 
-- **Backup**: copy `database/` and `public/uploads/`
+- **Backup**: copy `database/` and `public/uploads/` (in WAL mode also copy `*.db-wal` and `*.db-shm`, or stop the site first)
 - **Migration**: copy the folder; no external database
 - There is no installer: deleting `.db` will not bootstrap itself
+
+### Production tip: keep the live database outside git
+
+The committed `database/yigsite.db` is a **seed database** (`admin` / `demo123`).
+If you deploy with git and `git reset --hard` on each release, the seed will overwrite your live
+accounts. Move the live database out of the repo and point `.env` at it:
+
+```ini
+[DATABASE]
+sqlite_path = /www/data/yigsite-main/yigsite.db   # absolute path, outside git
+database    = /www/data/yigsite-main/yigsite.db
+```
+
+```bash
+mkdir -p /www/data/yigsite-main
+sqlite3 database/yigsite.db ".backup '/www/data/yigsite-main/yigsite.db'"
+```
+
+Then releases only touch code, never account data. (The demo site is the opposite — it is meant to reset.)
+
+> Make the directory writable by your PHP-FPM user (`chown www:www`).
 
 ## 6. File storage: local by default, object storage optional
 

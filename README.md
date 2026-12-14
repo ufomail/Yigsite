@@ -108,9 +108,31 @@ database/yigsite.db      # 唯一数据文件（SQLite，40 张表）
 public/uploads/          # 上传的图片（默认空）
 ```
 
-- **备份**：复制 `database/` 与 `public/uploads/`
+- **备份**：复制 `database/` 与 `public/uploads/`（WAL 模式下请连 `*.db-wal`、`*.db-shm` 一起复制，或先停站）
 - **迁移**：整包拷贝，不依赖外部数据库
 - 没有安装器：删掉 `.db` 无法自举，请先备份
+
+### 生产部署建议：把数据库放到 git 之外
+
+默认库里带的是**演示种子数据**（`admin` / `demo123`）。如果你用 git 部署、并且每次发布都
+`git reset --hard`，种子库会把线上账号覆盖掉。做法是把活库挪出去，在 `.env` 里改一行：
+
+```ini
+[DATABASE]
+sqlite_path = /www/data/yigsite-main/yigsite.db   # 绝对路径，git 之外
+database    = /www/data/yigsite-main/yigsite.db
+```
+
+然后从种子库复制一份过去：
+
+```bash
+mkdir -p /www/data/yigsite-main
+sqlite3 database/yigsite.db ".backup '/www/data/yigsite-main/yigsite.db'"
+```
+
+这样发布只动代码，账号与用户数据不受影响。演示站则相反——它本来就该每次重置。
+
+> 换 `sqlite_path` 后记得让该目录对 PHP-FPM 用户可写（`chown www:www`）。
 
 ## 6. 文件存储：默认本地，可切对象存储
 
