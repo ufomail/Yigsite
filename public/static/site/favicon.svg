@@ -1,10 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="站点图标">
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="yigsite-title yigsite-desc">
+  <title id="yigsite-title">YigSite 图标</title>
+  <desc id="yigsite-desc">蓝色圆角方形内的白色字母 Y 与暖色星点，代表艺个站开源自部署建站。</desc>
   <defs>
-    <linearGradient id="f" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1f6feb"/>
-      <stop offset="1" stop-color="#1450b8"/>
+    <linearGradient id="yigsite-bg" x1="14" y1="8" x2="114" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2f7df6"/>
+      <stop offset="0.55" stop-color="#1b5fe0"/>
+      <stop offset="1" stop-color="#0b3a8f"/>
     </linearGradient>
+    <linearGradient id="yigsite-mark" x1="34" y1="34" x2="94" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
+    <clipPath id="yigsite-clip">
+      <rect width="128" height="128" rx="30"/>
+    </clipPath>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#f)"/>
-  <path d="M18 44l10-24 8 18 4-8 6 14z" fill="#fff" opacity="0.94"/>
+  <rect width="128" height="128" rx="30" fill="url(#yigsite-bg)"/>
+  <g clip-path="url(#yigsite-clip)">
+    <circle cx="34" cy="18" r="58" fill="#93c5fd" opacity="0.22"/>
+    <circle cx="112" cy="112" r="44" fill="#061e4d" opacity="0.22"/>
+  </g>
+  <rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#ffffff" stroke-opacity="0.18"/>
+  <path d="M34 33.5 L64 64.5 L94 33.5 M64 64.5 V95" fill="none" stroke="url(#yigsite-mark)" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 16 l2.1 5.9 5.9 2.1 -5.9 2.1 -2.1 5.9 -2.1 -5.9 -5.9 -2.1 5.9 -2.1z" fill="#ffd166"/>
 </svg>
