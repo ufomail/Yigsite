@@ -80,7 +80,7 @@ return [
                 'label'       => '登录背景',
                 'type'        => 10,
                 'ext'         => 'image',
-                'placeholder' => '例如：/admin/page/login/images/denglu.jpg',
+                'placeholder' => '例如：/uploads/login-bg.jpg',
                 'section'     => 'brand',
             ],
             'copyright'      => [

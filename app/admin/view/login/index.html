@@ -28,9 +28,9 @@
 <script>
 (function () {
     var bg = {$loginBgJson|raw};
-    // yig 皮肤：背景由 yig-login.css 的品牌渐变负责，不再请求 H+ 示例图（denglu.jpg）
-    if (<?= \base\AdminSkin::isYig() ? 'true' : 'false' ?>) { return; }
-    if (!bg) { return; }
+    // 旧 H+ 示例图 denglu.jpg 不随 yig/开源版分发，历史残留地址直接忽略，避免 404；
+    // 管理员在「外观设置」配置的其它背景图照常生效（yig 皮肤未配置时仍是品牌渐变）。
+    if (!bg || bg === '/admin/page/login/images/denglu.jpg' || bg === '/static/admin/page/login/images/denglu.jpg') { return; }
     var s = document.body.style;
     s.backgroundImage = "url('" + String(bg).replace(/'/g, '%27') + "')";
     s.backgroundSize = 'cover';

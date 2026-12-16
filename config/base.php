@@ -21,7 +21,8 @@ return [
     // 站点基础信息（供 sys 视图/登录页渲染，缺失仅显示为空，不报错）
     'site_title' => '站点管理后台',
     'site_logo'  => '/admin/img/logo.png',
-    'background' => '/static/admin/page/login/images/denglu.jpg',
+    // 旧版默认背景 denglu.jpg 已不在包内（2026-12-16 清理）；留空由皮肤/管理员配置决定
+    'background' => '',
 
     // URL 形式：1=兼容模式（pathinfo），生成器 common.php 兜底默认 1
     'url_type' => 1,
