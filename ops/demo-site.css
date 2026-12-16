@@ -1,0 +1,593 @@
+/* ==========================================================================
+   演示站「晨光咖啡」· 编辑式版式（站点级 CSS 唯一源，跟随 paper 主题）
+
+   取向：纸本烘焙笔记。细线、衬线标题、字距、编号、非对称栏，去掉渐变、
+   胶囊、圆角卡片、居中三件套与悬浮阴影这些模板化的痕迹。
+
+   用法：php ops/sync-demo-site-css.php
+     把本文件写进 database/yigsite.db 的 cd_site_css 全站行，并把演示站
+     theme_code 设为 paper；只动这两处，不碰页面、区块、内容、菜单。
+   前台加载顺序：tokens.css → motion.css → theme/paper.css → 本片段
+   ========================================================================== */
+
+:root {
+  --font-serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --color-brand: #7c3a24;
+  --color-brand-strong: #5a2718;
+  --color-brand-soft: #f2e8e1;
+  --color-text: #221a15;
+  --color-text-muted: #6d6155;
+  --color-bg: #fbf9f4;
+  --color-bg-soft: #f5f1e9;
+  --color-border: #ddd4c6;
+  --color-footer-bg: #1b1510;
+  --color-footer-text: #cdc0ae;
+  --color-btn-bg: #7c3a24;
+  --color-btn-bg-strong: #5a2718;
+  --color-btn-ink: #fffaf4;
+  --color-rule: rgba(34, 26, 21, .16);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --container-width: 1200px;
+}
+
+body.site-body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--color-brand); color: #fffaf4; }
+
+/* —— 导航：细线、字距、印章式品牌 —— */
+.site-header {
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-bg);
+}
+.site-nav { min-height: 76px; }
+.site-nav__brand {
+  position: relative;
+  padding-left: 16px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--color-text);
+}
+.site-nav__brand::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  background: var(--color-brand);
+}
+.site-nav__links { gap: 28px; }
+.site-nav__links a {
+  position: relative;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  letter-spacing: .16em;
+}
+.site-nav__links a::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 13px;
+  height: 1px;
+  background: var(--color-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s var(--ease-out-soft);
+}
+.site-nav__links a:hover::after,
+.site-nav__links a.is-active::after { transform: scaleX(1); }
+.site-nav__links a.is-active,
+.site-nav__links li.is-current > a { color: var(--color-brand); }
+.site-nav__search input {
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+.site-nav__search input::placeholder { color: var(--color-text-muted); }
+
+/* —— 按钮：小方块实心 / 描边 / 文字箭头 —— */
+.site-btn {
+  border-radius: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  min-height: 44px;
+  padding: 0 26px;
+  box-shadow: none;
+}
+.site-btn--primary {
+  background: var(--color-btn-bg);
+  color: var(--color-btn-ink);
+  box-shadow: none;
+}
+.site-btn--primary:hover {
+  background: var(--color-btn-bg-strong);
+  opacity: 1;
+  transform: none;
+  box-shadow: none;
+}
+.site-btn--secondary {
+  background: transparent;
+  border-color: var(--color-text);
+  color: var(--color-text);
+  box-shadow: none;
+}
+.site-btn--secondary:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+  border-color: var(--color-text);
+  transform: none;
+}
+body:not(.site-hero-overlay) .site-hero:not(.site-hero--video) .site-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text);
+  box-shadow: none;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--color-rule);
+}
+body:not(.site-hero-overlay) .site-hero:not(.site-hero--video) .site-btn--ghost:hover {
+  border-color: transparent;
+  border-bottom-color: var(--color-brand);
+  color: var(--color-brand);
+}
+.site-hero .site-btn--ghost::after { content: "→"; margin-left: 10px; }
+
+/* —— 首屏：左对齐大标题 + 竖排边注 —— */
+.site-hero {
+  text-align: left;
+  background: var(--color-bg);
+  padding: clamp(72px, 9vw, 128px) 0 clamp(64px, 7vw, 104px);
+  border-bottom: 1px solid var(--color-rule);
+  overflow: visible;
+}
+.site-hero::after { display: none; }
+.site-hero > .site-container { position: relative; }
+.site-hero > .site-container::after {
+  content: "WEEKLY ROAST — NO. 01";
+  position: absolute;
+  right: 0;
+  top: 4px;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  padding-left: 12px;
+  border-left: 1px solid var(--color-rule);
+  font-size: 10px;
+  letter-spacing: .34em;
+  color: var(--color-text-muted);
+}
+.site-hero__eyebrow {
+  display: inline-block;
+  margin-bottom: 32px;
+  padding: 0 0 12px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-brand);
+  border-radius: 0;
+  color: var(--color-brand);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .28em;
+}
+.site-hero__title {
+  max-width: 15em;
+  margin-bottom: 28px;
+  font-family: var(--font-serif);
+  font-size: clamp(40px, 5.6vw, 76px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: .01em;
+  text-wrap: balance;
+}
+.site-hero__desc {
+  max-width: 34em;
+  margin-bottom: 36px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--color-text-muted);
+}
+.site-hero__ctas { gap: 14px; }
+
+/* —— 区块：细线分节 + 左对齐标题组 —— */
+.site-section { padding: clamp(64px, 7vw, 100px) 0; }
+.site-section > .site-container {
+  border-top: 1px solid var(--color-rule);
+  padding-top: clamp(36px, 4vw, 56px);
+}
+.site-section__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--color-brand);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .26em;
+  text-align: left;
+}
+.site-section__eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--color-brand);
+}
+.site-section__title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.4vw, 44px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .01em;
+  text-align: left;
+}
+.site-section__title:empty { display: none; }
+.site-section__subtitle {
+  max-width: 44em;
+  margin: 0 0 40px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+/* —— 卡片：细边框、无阴影、统一图片比例 —— */
+.site-card {
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.site-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--color-brand);
+  background: var(--color-bg-soft);
+}
+.site-card__title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.site-card__title a { color: inherit; }
+.site-card__desc { font-size: 14px; line-height: 1.8; }
+.site-card__media {
+  margin: 0 0 20px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.site-card__media img {
+  aspect-ratio: 4 / 3;
+  filter: saturate(.88) contrast(1.02);
+  transition: filter .3s ease;
+}
+.site-card:hover .site-card__media img { filter: saturate(1) contrast(1.02); }
+.site-card__meta { font-size: 11px; letter-spacing: .1em; color: var(--color-text-muted); }
+.site-tag {
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+
+/* —— 三个承诺：报纸三栏 + 序号 —— */
+[data-block-key="feature-home"] .site-grid--3 {
+  gap: 0;
+  counter-reset: note;
+  border-top: 1px solid var(--color-rule);
+}
+[data-block-key="feature-home"] .site-card {
+  counter-increment: note;
+  padding: 32px 28px 36px;
+  border: 0;
+  border-right: 1px solid var(--color-rule);
+  background: transparent;
+}
+[data-block-key="feature-home"] .site-card:first-child { border-left: 1px solid var(--color-rule); }
+[data-block-key="feature-home"] .site-card:hover { border-color: var(--color-rule); background: var(--color-bg-soft); }
+[data-block-key="feature-home"] .site-card::before {
+  content: "0" counter(note);
+  display: block;
+  margin-bottom: 24px;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--color-brand);
+}
+[data-block-key="feature-home"] .site-card__title { font-size: 22px; }
+[data-block-key="feature-home"] .site-card__desc { font-size: 14px; line-height: 1.85; }
+
+/* —— 数据：三栏细线、衬线数字 —— */
+.site-stats {
+  gap: 0;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+.site-stat {
+  padding: 28px 24px;
+  border: 0;
+  border-right: 1px solid var(--color-rule);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+.site-stat:last-child { border-right: 0; }
+.site-stat__value {
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--color-text);
+}
+.site-stat__label {
+  margin-top: 10px;
+  font-size: 11px;
+  letter-spacing: .14em;
+  color: var(--color-text-muted);
+}
+
+/* —— 烘焙场景：图宽文窄、非对称 —— */
+[data-block-key="demo-roastery"] .site-image-text {
+  grid-template-columns: .82fr 1.18fr;
+  gap: clamp(40px, 6vw, 88px);
+  padding: 0;
+  align-items: start;
+}
+[data-block-key="demo-roastery"] .site-image-text__media {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+[data-block-key="demo-roastery"] .site-image-text__media img {
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  box-shadow: none;
+  filter: saturate(.88) contrast(1.02);
+}
+[data-block-key="demo-roastery"] .site-image-text__body { padding-top: 4px; }
+[data-block-key="demo-roastery"] .site-image-text__body h2 {
+  padding-top: 20px;
+  border-top: 2px solid var(--color-brand);
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.8vw, 36px);
+  font-weight: 700;
+}
+[data-block-key="demo-roastery"] .site-image-text__body p {
+  font-size: 15px;
+  line-height: 1.95;
+}
+
+/* —— 图集：方图 + 编号说明 —— */
+.site-gallery--4 { gap: 16px; counter-reset: photo; }
+.site-gallery__item {
+  counter-increment: photo;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.site-gallery__item img {
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--color-border);
+  filter: saturate(.88) contrast(1.02);
+  transition: filter .3s ease;
+}
+.site-gallery__item:hover img { transform: none; filter: saturate(1) contrast(1.02); }
+.site-gallery__cap {
+  margin-top: 10px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--color-rule);
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--color-text-muted);
+}
+.site-gallery__cap::before { content: "0" counter(photo) " — "; color: var(--color-brand); }
+
+/* —— 结尾：整块深墨 + 右侧按钮 —— */
+.site-cta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 12px 40px;
+  padding: clamp(36px, 5vw, 60px);
+  border-radius: 0;
+  background: #221a15;
+  color: #f6f0e7;
+  text-align: left;
+}
+.site-cta::before { display: none; }
+.site-cta h2 {
+  grid-column: 1;
+  margin: 0;
+  color: #f6f0e7;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
+}
+.site-cta p {
+  grid-column: 1;
+  max-width: 36em;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  opacity: .72;
+}
+.site-cta .site-btn--secondary {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  background: transparent;
+  border: 1px solid rgba(246, 240, 231, .6);
+  color: #f6f0e7;
+  box-shadow: none;
+}
+.site-cta .site-btn--secondary:hover { background: #f6f0e7; color: #221a15; }
+.site-cta .site-btn--ghost { border-color: rgba(246, 240, 231, .6); background: transparent; color: #f6f0e7; }
+
+/* —— 页脚 —— */
+.site-footer { margin-top: 0; padding: 64px 0 28px; }
+.site-footer__brand {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  letter-spacing: .06em;
+}
+.site-footer__title {
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.site-footer__desc { line-height: 1.8; }
+.site-copyright { border-top: 1px solid rgba(246, 240, 231, .16); letter-spacing: .08em; }
+
+/* —— 深色系统偏好：保持墨色纸感 —— */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #171310;
+    --color-bg-soft: #211b16;
+    --color-text: #f0e9df;
+    --color-text-muted: #ab9d8e;
+    --color-border: #3a322a;
+    --color-rule: rgba(240, 233, 223, .18);
+    --color-brand: #d08a63;
+    --color-brand-strong: #e2a17d;
+    --color-brand-soft: #2a211b;
+    --color-btn-bg: #d08a63;
+    --color-btn-bg-strong: #e2a17d;
+    --color-btn-ink: #171310;
+    --color-footer-bg: #100d0a;
+  }
+  body.site-body { background: var(--color-bg); color: var(--color-text); }
+}
+
+/* —— 频道页 / 详情页 / 表单：与首页同一套语言 —— */
+.site-page-hero {
+  padding: clamp(56px, 6vw, 88px) 0 clamp(40px, 5vw, 64px);
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-rule);
+}
+.site-page-hero h1 {
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 4.2vw, 56px);
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.site-page-hero p,
+.site-page-hero__meta { color: var(--color-text-muted); }
+.site-breadcrumb {
+  margin-bottom: 28px;
+  font-size: 11px;
+  letter-spacing: .14em;
+  color: var(--color-text-muted);
+}
+.site-breadcrumb a { color: var(--color-text-muted); }
+.site-breadcrumb span { opacity: .5; }
+.site-breadcrumb__current { color: var(--color-brand); }
+.site-tag--light {
+  background: transparent;
+  border: 1px solid var(--color-rule);
+  color: var(--color-text-muted);
+}
+
+/* 分类筛选：下划线文字，不是胶囊 */
+.site-filter {
+  justify-content: flex-start;
+  gap: 28px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--color-rule);
+}
+.site-filter__item {
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  letter-spacing: .14em;
+}
+.site-filter__item:hover { color: var(--color-brand); }
+.site-filter__item.is-active {
+  background: transparent;
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+/* 正文、表单、时间轴 */
+.site-prose { line-height: 1.95; }
+.site-prose p { line-height: 1.95; }
+.site-form__input,
+.site-form__textarea {
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+.site-form__label { font-size: 12px; letter-spacing: .12em; color: var(--color-text-muted); }
+.site-timeline__date { font-family: var(--font-serif); color: var(--color-brand); }
+.site-detail__cover {
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.site-detail__lead {
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.8;
+}
+
+/* —— 响应式 —— */
+@media (max-width: 1024px) {
+  [data-block-key="demo-roastery"] .site-image-text { gap: 40px; }
+  .site-gallery--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .site-hero > .site-container::after { display: none; }
+}
+@media (max-width: 720px) {
+  .site-nav__links, .site-nav__search { display: none; }
+  .site-grid--3 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  [data-block-key="feature-home"] .site-card {
+    border-left: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  [data-block-key="demo-roastery"] .site-image-text { grid-template-columns: 1fr; }
+  [data-block-key="demo-roastery"] .site-image-text--right .site-image-text__media { order: 0; }
+  .site-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-cta { grid-template-columns: 1fr; }
+  .site-cta .site-btn--secondary { grid-column: 1; grid-row: auto; justify-self: start; }
+  .site-footer__cols { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .site-section { padding: 48px 0; }
+  .site-hero { padding: 64px 0 56px; }
+  .site-hero__title { font-size: clamp(34px, 9vw, 44px); }
+  .site-stats { grid-template-columns: 1fr; }
+  .site-stat { border-right: 0; border-bottom: 1px solid var(--color-rule); }
+  .site-footer__cols { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav__links a::after, .site-card, .site-card__media img, .site-gallery__item img { transition: none; }
+}

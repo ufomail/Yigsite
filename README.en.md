@@ -25,7 +25,7 @@ English ｜ [简体中文](README.md)
 
 ## What it looks like
 
-<img src="public/static/site/shots/demo-light-hero.jpg" alt="Front end: demo site hero (theme nova)" width="720">
+<img src="public/static/site/shots/demo-light-hero.jpg" alt="Front end: demo site hero (theme paper)" width="720">
 
 The front end. The demo site "Morning Coffee" — every page, block and piece of content was written
 through the API, not clicked together in the admin panel.
@@ -104,7 +104,9 @@ A fictional brand, "Morninglight Coffee". Every record is sample data:
 - **3 categories**: Single-origin / Blends / Roastery log
 - **9 site navigation entries** (including footer)
 
-Theme `nova`, layout `full-width`.
+Theme `paper`, layout `full-width`. The site-level design layer has a single text source at
+`ops/demo-site.css`; after editing it run `php ops/sync-demo-site-css.php` to write the CSS back
+into the database (touches only the theme and the site CSS row, never pages or content).
 
 ## 5. Where the data lives
 

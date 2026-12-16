@@ -23,7 +23,7 @@
 
 ## 长什么样
 
-<img src="public/static/site/shots/demo-light-hero.jpg" alt="前台：演示站首屏（主题 nova）" width="720">
+<img src="public/static/site/shots/demo-light-hero.jpg" alt="前台：演示站首屏（主题 paper）" width="720">
 
 前台。演示站「晨光咖啡」——页面、区块、内容都是通过接口写进去的，不是后台手点的。
 
@@ -99,7 +99,9 @@ check.php      零依赖自检：php check.php
 - **3 个分类**：单品豆 / 拼配豆 / 烘焙日记
 - **9 条前台导航**（含页脚）
 
-主题 `nova`，布局 `full-width`。想换成自己的站：后台「站点管理」改站名，再逐页改区块。
+主题 `paper`，布局 `full-width`。站点级设计层以 `ops/demo-site.css` 为唯一源，改完跑
+`php ops/sync-demo-site-css.php` 写回数据文件（只同步主题与站点 CSS 行，不动页面和内容）。
+想换成自己的站：后台「站点管理」改站名，再逐页改区块。
 
 ## 5. 数据在哪、怎么备份
 
