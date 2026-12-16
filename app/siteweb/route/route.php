@@ -56,6 +56,7 @@ Route::get('sitemap-content-:page.xml', 'Feed/sitemapContent')->pattern(['page' 
 // （`public/robots.txt` 会拦截所有域名的 /robots.txt，多站点下无法各自写 sitemap）
 Route::get('robots.txt', 'Feed/robots');
 Route::get('llms.txt', 'Feed/llms');
+Route::get('llms-full.txt', 'Feed/llmsFull');
 
 // 表单提交（POST）
 Route::post('contact/submit', 'Contact/submit');

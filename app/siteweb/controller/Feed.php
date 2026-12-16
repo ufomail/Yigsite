@@ -144,8 +144,10 @@ class Feed extends Base
         $out = '# ' . trim((string) $site->name) . "\n\n";
         $desc = trim((string) ($site->seo_description ?? ''));
         if ($desc !== '') {
-            $out .= '> ' . $desc . "\n\n";
+            $out .= '> ' . $desc . "\n";
         }
+        // 让 AI 顺藤摸到完整内容（llmstxt.org 的 llms-full.txt 约定）
+        $out .= '> 完整内容：' . $domain . "/llms-full.txt\n\n";
 
         // 页面（首页 + 普通页）
         $pages = SitePage::where('site_id', $site->id)
@@ -233,6 +235,133 @@ class Feed extends Base
         return response($out, 200, [
             'Content-Type' => 'text/plain; charset=utf-8',
         ]);
+    }
+
+    /**
+     * llms-full.txt（生成式引擎完整内容，2026-12-16 加）
+     *
+     * llmstxt.org 约定：`llms.txt` 给精选入口，`llms-full.txt` 把内容展开，
+     * 让模型一次读完而不必逐页爬。这里按页面分组输出：URL、页面描述、
+     * 以及本页区块里的可见文案（从 config 递归提取，去掉标签/样式/URL/技术键）。
+     *
+     * 为什么从 config 取而不是渲染 HTML：前台渲染链在 Base 里且依赖请求上下文，
+     * 在这里重跑会形成自我请求；config 里的文案就是渲染源，同源且不改库。
+     *
+     * @return \think\response\Html
+     */
+    public function llmsFull()
+    {
+        $domain = rtrim((string) request()->domain(), '/');
+        $site   = $this->site;
+
+        $out = '# ' . trim((string) $site->name) . "（完整内容）\n\n";
+        $desc = trim((string) ($site->seo_description ?? ''));
+        if ($desc !== '') {
+            $out .= '> ' . $desc . "\n\n";
+        }
+        $out .= '精简索引见 ' . $domain . "/llms.txt\n\n";
+
+        $pages = SitePage::where('site_id', $site->id)
+            ->where('status', 1)
+            ->whereNull('delete_time')
+            ->order('sortid asc, id asc')
+            ->select()
+            ->toArray();
+
+        foreach ($pages as $p) {
+            $isHome = (int) $p['is_home'] === 1;
+            $url    = $isHome ? $domain . '/' : $domain . '/p/' . $p['slug'];
+
+            $out .= '## ' . trim((string) $p['title']) . "\n\n";
+            $out .= 'URL: ' . $url . "\n\n";
+
+            $seoDesc = trim((string) ($p['seo_description'] ?? ''));
+            if ($seoDesc !== '') {
+                $out .= $seoDesc . "\n\n";
+            }
+
+            $text = $this->pagePlainText((int) $p['id']);
+            if ($text !== '') {
+                $out .= $text . "\n\n";
+            }
+            $out .= "---\n\n";
+        }
+
+        return response($out, 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+        ]);
+    }
+
+    /**
+     * 取一页区块里的可见文案（llms-full 用）
+     *
+     * @return string 每行一条，已去重
+     */
+    private function pagePlainText(int $pageId): string
+    {
+        $blocks = $this->placedBlocks($pageId);
+        if ($blocks === []) {
+            return '';
+        }
+
+        $lines = [];
+        foreach ($blocks as $block) {
+            $cfg = $this->decodeConfig((string) ($block['config'] ?? ''));
+            if ($cfg !== []) {
+                $this->collectPlainText($cfg, $lines);
+            }
+        }
+
+        $lines = array_values(array_unique(array_filter($lines, static fn ($v) => $v !== '')));
+
+        return implode("\n", array_slice($lines, 0, 200));
+    }
+
+    /**
+     * 递归收集 config 里像「人读的文案」的字符串
+     *
+     * @param array            $node
+     * @param array<int,string> $lines
+     */
+    private function collectPlainText(array $node, array &$lines, string $key = ''): void
+    {
+        static $skipKeys = [
+            'url', 'href', 'src', 'link', 'cta_url', 'icon', 'class', 'style', 'target',
+            'type', 'key', 'id', 'code', 'preset', 'easing', 'align', 'motion', 'reveal',
+            'image', 'cover', 'alt', 'layout_type', 'cols', 'sortid', 'status', 'block_key',
+            'image_template', 'anchor', 'bg', 'color', 'video', 'file', 'template',
+            'side', 'ratio', 'size', 'variant', 'theme', 'tone', 'shape', 'position',
+            'direction', 'width', 'height', 'columns', 'gap', 'padding', 'background',
+            'opacity', 'duration', 'delay', 'trigger', 'once', 'stagger', 'distance',
+        ];
+
+        foreach ($node as $k => $v) {
+            $childKey = is_string($k) ? strtolower($k) : $key;
+            if (is_array($v)) {
+                $this->collectPlainText($v, $lines, $childKey);
+                continue;
+            }
+            if (!is_string($v) || in_array($childKey, $skipKeys, true)) {
+                continue;
+            }
+
+            $text = $v;
+            // raw-html / rich-text 的 html 字段：先剥离样式与脚本，再去标签
+            if (str_contains($text, '<')) {
+                $text = preg_replace('#<(style|script)\b[^>]*>[\s\S]*?</\1>#i', '', $text);
+                $text = strip_tags((string) $text);
+                $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+            $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+            if ($text === '' || mb_strlen($text) < 2) {
+                continue;
+            }
+            // 过滤 URL / 站内路径 / JSON 片段 / 纯数字等技术值
+            if (preg_match('~^(https?://|/|\#|\{|\[)|[{}]|^\d+(\.\d+)?$~', $text)) {
+                continue;
+            }
+            $lines[] = $text;
+        }
     }
 
     /**
@@ -377,7 +506,7 @@ class Feed extends Base
             }
             $urls[] = [
                 'loc'      => $domain . '/p/' . $page['slug'],
-                'lastmod'  => date('Y-m-d', (int) ($page['update_time'] ?: $page['create_time'] ?: time())),
+                'lastmod'  => $this->sitemapDate($page['update_time'] ?: $page['create_time']),
                 'priority' => '0.8',
             ];
         }
@@ -488,6 +617,34 @@ class Feed extends Base
         $this->publishedOnly($query);
 
         return $query;
+    }
+
+    /**
+     * sitemap 的 lastmod：兼容时间戳与 datetime 字符串（2026-12-16 修）
+     *
+     * 站点页的 update_time / create_time 在库里是 datetime 字符串（如 2026-12-14 18:52:15）。
+     * 早先直接 `(int)` 强转只得到年份 2026，`date('Y-m-d', 2026)` 即 1970-01-01，
+     * 内页 lastmod 全部失真，等于没给搜索引擎新鲜度信号。
+     * 这里两种形态都认：纯数字按时间戳，日期串取前 10 位，取不到回落今天。
+     *
+     * @param mixed $value
+     * @return string
+     */
+    private function sitemapDate($value): string
+    {
+        $raw = trim((string) ($value ?? ''));
+        if ($raw === '' || $raw === '0') {
+            return date('Y-m-d');
+        }
+        if (ctype_digit($raw)) {
+            return date('Y-m-d', (int) $raw);
+        }
+        if (preg_match('/^\d{4}-\d{2}-\d{2}/', $raw, $m)) {
+            return $m[0];
+        }
+        $ts = strtotime($raw);
+
+        return $ts !== false ? date('Y-m-d', $ts) : date('Y-m-d');
     }
 
     /**

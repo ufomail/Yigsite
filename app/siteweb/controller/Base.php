@@ -2824,6 +2824,11 @@ class Base
      * 支持的写法（`extra.analytics`）：
      *   · `G-XXXXXXX`   → 按 GA4 注入 gtag.js
      *   · `https://...` → 直接作为脚本地址（Umami/Matomo 等自托管）
+     *   · 32 位十六进制 → 百度统计 ID，注入 hm.js（也可写 `hm:<id>`）
+     *
+     * 另有 `extra.baidu_push`（2026-12-16 加）：置 1 时注入百度站长「自动推送」JS。
+     * 这段 push.js 是通用代码、不含站点密钥，靠 Referer 归属站点；访客访问即提交 URL，
+     * 对应 SOP 第十二步「网页有自动推送功能」。主动推送 API 见 ops/baidu-push.php。
      *
      * 没有配置就返回空串，模板那边原样输出即可（不会多一个空标签）。
      *
@@ -2831,21 +2836,36 @@ class Base
      */
     protected function analyticsHtml(): string
     {
-        $val = trim((string) ($this->siteExtra()['analytics'] ?? ''));
-        if ($val === '') {
-            return '';
+        $html = '';
+        $val  = trim((string) ($this->siteExtra()['analytics'] ?? ''));
+
+        if ($val !== '') {
+            $safe = htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
+
+            if (preg_match('#^https?://#i', $val)) {
+                $html .= '<script defer src="' . $safe . '"></script>';
+            } elseif (preg_match('/^(?:hm[:\/])?([0-9a-f]{32})$/i', $val, $m)) {
+                // 百度统计：hm.js?<32 位 ID>
+                $html .= '<script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");'
+                    . 'hm.src="https://hm.baidu.com/hm.js?' . $m[1] . '";'
+                    . 'var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();</script>';
+            } else {
+                // GA4（测量 ID 形如 G-XXXXXXX；GTM 也可用同一段）
+                $html .= '<script async src="https://www.googletagmanager.com/gtag/js?id=' . $safe . '"></script>'
+                    . '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+                    . 'gtag("js",new Date());gtag("config","' . $safe . '");</script>';
+            }
         }
 
-        $safe = htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
-
-        if (preg_match('#^https?://#i', $val)) {
-            return '<script defer src="' . $safe . '"></script>';
+        if (!empty($this->siteExtra()['baidu_push'])) {
+            $html .= '<script>(function(){var bp=document.createElement("script");'
+                . 'var p=window.location.protocol.split(":")[0];'
+                . 'bp.src=p==="https"?"https://zz.bdstatic.com/linksubmit/push.js"'
+                . ':"http://push.zhanzhang.baidu.com/push.js";'
+                . 'var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(bp,s);})();</script>';
         }
 
-        // GA4（测量 ID 形如 G-XXXXXXX；GTM 也可用同一段）
-        return '<script async src="https://www.googletagmanager.com/gtag/js?id=' . $safe . '"></script>'
-            . '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
-            . 'gtag("js",new Date());gtag("config","' . $safe . '");</script>';
+        return $html;
     }
 
     /**
@@ -2915,6 +2935,64 @@ class Base
         return array_keys($found);
     }
 
+    /**
+     * 软件/产品结构化数据节点（由 extra.software 配置，未配置则不输出）
+     *
+     * 走 extra 而不是硬编码：Base 是站群通用控制器，产品信息属于站点级事实，
+     * 应由各站在 cd_site.extra 里维护（与 favicon / analytics / translate 同一套位置）。
+     * 字段白名单 + 类型收敛，避免把任意配置塞进 JSON-LD 形成非法 schema。
+     *
+     * 可用键：name / applicationCategory / operatingSystem / description /
+     * softwareVersion / license / downloadUrl / installUrl / price / priceCurrency
+     *
+     * @return array|null
+     */
+    protected function softwareNode(string $domain, string $siteName): ?array
+    {
+        $cfg = $this->siteExtra()['software'] ?? null;
+        if (!is_array($cfg) || $cfg === []) {
+            return null;
+        }
+
+        $node = [
+            '@type'     => 'SoftwareApplication',
+            '@id'       => $domain . '/#software',
+            'name'      => trim((string) ($cfg['name'] ?? '')) ?: $siteName,
+            'url'       => $domain . '/',
+            'publisher' => ['@id' => $domain . '/#organization'],
+        ];
+
+        $stringKeys = [
+            'applicationCategory', 'operatingSystem', 'description',
+            'softwareVersion', 'license', 'downloadUrl', 'installUrl',
+        ];
+        foreach ($stringKeys as $key) {
+            $val = trim((string) ($cfg[$key] ?? ''));
+            if ($val !== '') {
+                $node[$key] = $val;
+            }
+        }
+
+        // 描述缺省用站点 seo_description，别让节点只剩一个名字
+        if (!isset($node['description'])) {
+            $desc = trim((string) ($this->site->seo_description ?? ''));
+            if ($desc !== '') {
+                $node['description'] = $desc;
+            }
+        }
+
+        $price = trim((string) ($cfg['price'] ?? ''));
+        if ($price !== '') {
+            $node['offers'] = [
+                '@type'         => 'Offer',
+                'price'         => $price,
+                'priceCurrency' => trim((string) ($cfg['priceCurrency'] ?? '')) ?: 'CNY',
+            ];
+        }
+
+        return $node;
+    }
+
     protected function jsonLd(array $extra = []): string
     {
         $domain   = rtrim((string) request()->domain(), '/');
@@ -2962,6 +3040,12 @@ class Base
         ];
 
         $graph = [$org, $website];
+
+        // 产品/软件结构化数据：站点在 extra.software 配了才输出（见 softwareNode）
+        $software = $this->softwareNode($domain, $siteName);
+        if ($software !== null) {
+            $graph[] = $software;
+        }
 
         // FAQPage：让 AI 搜索直接抽取问答
         if ($this->faqItems !== []) {
