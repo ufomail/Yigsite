@@ -1,10 +1,10 @@
-# 区块目录（43 种）
+# 区块目录（44 种）
 
 > 单一事实源：`GET /api/system/block-types`；接口读取：`GET /api/system/catalog` 的 `block_types`，或 `GET /api/system/block-types`。
 > 下表列"用途 + 最常用参数"；**完整字段/下拉选项/必填项以接口返回为准**。
 > 写之前先 `POST /api/blocks/validate`（`block_type` + `config`）干跑一次。
 > 所有区块都支持附加动效 `config.motion`（可选，15 个预设）；清单与参数见 `api-reference.md` §5.1。
-> `stagger-up` / `stagger-zoom` 只对含 `.site-grid` / `.site-bento` 等 **15 类容器**的区块生效（43 个区块里 24 个含容器）；
+> `stagger-up` / `stagger-zoom` 只对含 `.site-grid` / `.site-bento` 等 **15 类容器**的区块生效（44 个区块里 24 个含容器）；
 > 其余区块配 stagger 会**静默不播** —— 选择速查见 `api-reference.md` §5.1.1。
 
 ---
@@ -22,6 +22,7 @@
 | `float-contact` | 悬浮联系 | 长页常驻转化 | `phone`、`wechat_qr`、`qq`、`email`、`message`、`position`、`back_top` | 每页各配一条 |
 | `toc` | 页内目录 | 长文/文档目录 | `title`、`sticky`、`position` | aside 或 main 顶部 |
 | `raw-html` | 自定义 HTML | 整屏视觉稿 / 绝对定位装饰的逃生舱（原样输出 HTML） | `html`（必填）、`css_class`（外层 class，供页面 CSS 定位） | main |
+| `raw-3d` | 自定义 3D | WebGL 画布 + 手写 three.js 代码的逃生舱（无产品 JSON） | `code`（必填，整段 JS）、`height`（360/480/600/screen）、`css_class` | main |
 
 ---
 
@@ -155,6 +156,7 @@
 | `toc` | 页内目录 | — | — |
 | `search` | 站内搜索 | — | — |
 | `raw-html` | 自定义 HTML | `html`（必填）、`css_class` | — |
+| `raw-3d` | 自定义 3D | `code`（必填） | — |
 
 ---
 
@@ -169,3 +171,7 @@
 7. 未知键不会报错但会返回 `warnings`，且模板可能不读；以 catalog 契约键为准。
 8. **动效写在 `config.motion`**（`{"motion":"fade-up"}`）：未知 `preset` 静默不动效、不报错，
    写完看前台源码有没有 `data-motion`；没配动效的区块不输出 `site-motion`。
+9. **`raw-3d` 不读任何产品字段**：只提供画布 + three.js 运行时，`code` 必填；画面/灯光/相机/交互
+   全部写在代码里（`const { THREE, scene, camera, canvas } = ctx;`，返回 `{update,resize,dispose}`
+   或一个 update 函数）。不要自己建 renderer、不要自己开 `requestAnimationFrame`；宿主已提供
+   本地 three、尺寸、离屏暂停、减动效与错误降级。需要任意 HTML/CSS 用 `raw-html`，两者同层。

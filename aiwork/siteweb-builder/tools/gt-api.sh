@@ -10,7 +10,29 @@ if [ -n "${GT_API_CONFIG:-}" ]; then
   . "$GT_API_CONFIG"
 fi
 
-: "${GT_API_BASE:?请先设置 GT_API_BASE（或设 GT_API_CONFIG 指向配置文件）}"
+case "${1:-}" in
+  onboard)
+    cat <<'EOF'
+还没有 API 根或账号？先选一种接入方式：
+A. 本机安装（Yigsite 开源单站，需 PHP 8.3+）
+   - 下载/克隆：https://github.com/ufomail/Yigsite
+   - 安装教程：https://yigsite.cn/p/install
+   - 进入目录启动：php think run -p 9000
+   - 后台：http://localhost:9000/admin/Login/index（首次登录按提示改密）
+   - API 根：http://localhost:9000/api
+B. 托管站注册（不想运维，马上开站）
+   - 海外免备案：https://platform.mostui.com/signup
+   - 国内备案：https://q0p.top/signup
+   - 注册后保存站点域名与后台初始密码；API 根 = https://<站点域名>/api
+   - 免费/轻量版默认未开放 API：登录后台「套餐与续费」领取试用或升级
+C. 已有 gtsites 站群 / AIwork：向平台方索取 API 根与账号
+选好后：export GT_API_BASE=... GT_API_USER=... GT_API_PASS=... && bash tools/gt-api.sh doctor
+EOF
+    exit 0
+    ;;
+esac
+
+: "${GT_API_BASE:?请先设置 GT_API_BASE（或设 GT_API_CONFIG 指向配置文件；还没有站点可运行 gt-api.sh onboard）}"
 BASE="${GT_API_BASE%/}"
 TOKEN_FILE="${GT_API_TOKEN_FILE:-./.gt-api-token}"
 
@@ -72,10 +94,22 @@ doctor() {
   echo "== 1/5 服务健康（公开）"
   curl -sS "$BASE/system/health" | head -c 400; echo
 
-  echo "== 2/5 账号与授权站点"
+  echo "== 2/5 产品与账号权限"
+  echo "   [产品] /meta："
+  curl -sS "$BASE/meta" | head -c 300; echo
+  echo "   [账号] /auth/me："
   f=$(tmpf); curl -sS -H "Authorization: Bearer $tok" "$BASE/auth/me" > "$f"
   head -c 600 "$f"; echo
   grep -q '"sites"' "$f" || { echo "  ! 未看到 sites 列表：该账号可能没有站点授权"; ok=0; }
+  if grep -q '"api_enabled":false' "$f"; then
+    echo "  ! 当前站点套餐未开放 API：请到站点后台「套餐与续费」领取试用或升级，不要反复重试登录"
+    ok=0
+  fi
+  if grep -q '"level":' "$f"; then
+    echo "  → 站点档位见 sites[].level（1=只读 / 2=可写 / 3=管理）；写前可跑 can <site> <action> 预检"
+  else
+    echo "  → 旧版服务端未返回站点档位：按 /sites 与 /system/openapi 人工确认权限"
+  fi
   rm -f "$f"
 
   echo "== 3/5 契约指纹（openapi 是权威契约）"
@@ -97,7 +131,15 @@ doctor() {
   fi
 
   echo ""
-  if [ "$ok" = "1" ]; then echo "== 体检结论：正常（无阻断项）"; else echo "== 体检结论：有警告项（见上面的 !）"; fi
+  if [ "$ok" = "1" ]; then echo "== 体检结论：正常（无阻断项）"; else echo "== 体检结论：有警告项（见上面的 !，先按提示处理）"; fi
+  echo "== 下一步：先确认目标站点；写之前跑 can <site> <action>，再执行；每步把当前状态与下一步告诉用户"
+}
+
+# 权限预检：can <site> <action>（如 page/update 或 page.update）
+can() {
+  [ -n "${1:-}" ] && [ -n "${2:-}" ] || die "用法：gt-api.sh can <site> <action>"
+  req POST /auth/can "{\"site\":\"$1\",\"action\":\"$2\"}"
+  echo
 }
 
 # 蓝图检查：本地强制 dry_run=1，只看计划不落库
@@ -127,6 +169,7 @@ case "${1:-}" in
   upload) upload "${2:-}" "${3:-}" ;;
   smoke)  smoke ;;
   doctor) doctor ;;
+  can)    can "${2:-}" "${3:-}" ;;
   check)  check "${2:-}" ;;
-  *) die "用法：gt-api.sh smoke|doctor|check <blueprint.json>|login|get <path>|post <path> '<json>'|upload <site> <file>" ;;
+  *) die "用法：gt-api.sh onboard|smoke|doctor|can <site> <action>|check <blueprint.json>|login|get <path>|post <path> '<json>'|upload <site> <file>" ;;
 esac

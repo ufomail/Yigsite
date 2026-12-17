@@ -1,10 +1,46 @@
-# siteweb-builder v1.8 · 单站点建站与运维技能包
+# siteweb-builder v1.14.0 · 单站点建站与运维技能包
 
 > 给 AI Agent（Claude Code / DSH / Cursor / 自研 agent）用的一套「说明书 + 流程 + 接口契约」，
 > 让它能通过本站 API 完成：建站、改版、发内容、调样式、发布、巡检、回滚。
 > **给你的 agent 读的就是这个目录。**
 
 ---
+
+## v1.14.0 更新点（2026-12-18）
+
+- 新增根目录 **`START_HERE.md`**：3 分钟接入入口、三件事汇报、体验验收标准；站点来源默认推荐 **托管注册**（普通客户），本机安装标注为技术用户路径，gtsites 站群通过平台方开通。
+- 凭据安全：新增 `scripts/siteapi.php connect`，客户在本机终端设置 `GT_API_USER`/`GT_API_PASS` 或 token 后连接，输出产品/权限/站点结果，不显示密码和 token；文档明确不要聊天里贴密码。
+- 本机安装补全：PHP 8.3+、`php think run -p 9000`、默认演示账号 admin/demo123 首次登录改密、Ctrl+C 停止、Docker/nginx 选项。
+- 托管注册闭环：提醒保存注册成功页的站点域名、后台初始密码、计费链接；免费/轻量版先到后台「套餐与续费」领取 7 天 API 试用或升级。
+- `doctor` 输出收敛：站点只出现一次、最多显示 5 个（完整见 `--json`）；无 API 根时不再重复报 `API_UNREACHABLE`；CLI 固定 Asia/Shanghai 时区，消除时区误报。
+- 产品身份分清：Yigsite 单站包以托管注册为默认推荐，本机安装备注技术用户；gtsites/AIwork 站群包默认向平台方索取站群 API。
+
+## v1.13.0 更新点（2026-12-18）
+
+- 新增 **接入方式引导**：没有 API 根/账号时，先给出 A 本机安装 Yigsite（`https://github.com/ufomail/Yigsite`，教程 `https://yigsite.cn/p/install`）、B 托管注册（MostUI `https://platform.mostui.com/signup` / 国内 `https://q0p.top/signup`）、C 已有站群三条路径；Agent 只发链接和步骤，等用户选定/完成后才连接。
+- `SKILL.md` 新增 §0.2；`INSTALL.md` 新增 §0 与 §0.1；`prompts.md` 增加接入话术；`preflight-checklist.md` 增加「站点来源已确认」5 项连接与权限检查。
+- `scripts/siteapi.php` 与 `tools/gt-api.*` 新增 `onboard` 命令；`doctor` 缺 API 根/账号时输出本机安装与托管注册链接；托管站免费/轻量版需先领取 API 试用或升级。
+
+## v1.12.0 更新点（2026-12-18）
+
+- 新增 **「每一步操作提示」**：连接产品 → 确认账号/站点/档位 → 写前预检 → 干跑确认 → 执行 → 发布 → 验收，每一步给固定话术与阻塞提示。
+- 接入产品/权限发现：`GET /api/meta`、`GET /api/auth/me`（`product` / `is_super` / `tenant.api_enabled` / `sites[].level`）、`POST /api/auth/can`；OpenAPI 带 `x-action-key` / `x-required-site-level`。
+- `scripts/siteapi.php` 与 `tools/gt-api.*` 的 `doctor` 会显示产品、权限、站点档位与下一步，并新增 `meta` / `can` 命令；排障表补统一 `code`。
+- `prompts.md` 新增「0 连接与权限（先问这些）」；`preflight-checklist.md` 新增连接与权限四项；角色速查同步。
+
+## v1.11.1 更新点（2026-12-17）
+
+- **打包结构修正**：移除 `scripts/samples/` 子目录嵌套（Skill 平台仅支持「根目录 / 二级目录 / 文件」），
+  演练载荷 `blueprint-demo.json`、`contents-demo.json` 移到 `scripts/` 根目录；
+  `rehearsal.ps1` 默认路径与 `SKILL.md` §16 参考表同步。功能与接口不变。
+
+## v1.11 更新点（2026-12-16）
+
+- 同步 **`raw-3d` 自定义 3D 区块**（第 44 种区块）：`code` 必填、`height`（360/480/600/screen）、`css_class`；
+  区块目录 / 蓝图 / 边界 / 仿站 / 主题结构 / 动效矩阵与演练服务契约一并更新，区块总数口径 43 → 44。
+- 新增 **`references/css-icon-guide.md`**：站点前台默认不加载图标字体库时的零依赖图标方案
+  （单字/符号、纯 CSS、内联 SVG、raw-html 内嵌 SVG）；需要时可用 `@font-face` / 完整图标库显式引入（含坑位与授权口径）。
+- `SKILL.md`：§8.7 图标说明参考、任务路由与 §16 参考文件表登记。
 
 ## v1.8 更新点（2026-12-12）
 
@@ -113,25 +149,15 @@ curl -sS "$GT_API_BASE/sites/example/health"     -H "Authorization: Bearer $(cat
 ## 5. 目录结构
 
 ```
-siteweb-builder-v1.8/
-├── README.md                 # 本文件：接入、认证、权限、五分钟上手
-├── CHANGELOG.md              # 版本、兼容策略、已知限制
-├── SKILL.md                  # 主说明书（10 个阶段 + 质量门 + 红线）
-├── config.example.json       # 配置样例（不含口令）
-├── references/
-│   ├── api-reference.md      # 全端点表
-│   ├── blueprint-schema.md   # 蓝图 schema + 示例 + 幂等规则
-│   ├── block-catalog.md      # 43 种区块的用途与关键参数
-│   ├── content-playbook.md   # 文档分析、写作、SEO、素材规范
-│   ├── operations-runbook.md # 发布/定时/巡检/备份/回滚/排障
-│   ├── clone-playbook.md     # 仿站复刻
-│   ├── theme-layout-guide.md # 主题 / 骨架 / 区块结构速查（v1.1 新增）
-│   └── screenshot-to-change-sop.md  # 发截图改页面
-├── examples/
-│   └── blueprint-minimal.json  # 最小可用蓝图（5 个区块 + 首页）
-└── tools/
-    ├── gt-api.sh             # 登录/请求/冒烟（bash）
-    └── gt-api.ps1            # 同上（Windows）
+siteweb-builder/
+├── README.md / CHANGELOG.md / SKILL.md     # 接入说明 / 版本记录 / 主说明书
+├── INSTALL.md / SUPPORT.md / upgrade.md / roles-quickstart.md
+├── prompts.md / preflight-checklist.md / handover.md
+├── config.example.env / manifest.json
+├── references/                             # 13 份参考（api / block-catalog / theme / css-icon / de-ui / saas / …）
+├── examples/                               # 三份蓝图样例
+├── tools/                                  # gt-api.sh / gt-api.ps1（轻量 CLI）
+└── scripts/                                # siteapi.php / serve-mock.php / rehearsal.ps1 / build-manifest.php / blueprint-demo.json / contents-demo.json
 ```
 
 ---
@@ -139,7 +165,7 @@ siteweb-builder-v1.8/
 ## 6. 契约与版本
 
 - **接口契约以 `GET /system/openapi` 为准**（OpenAPI 3.1，机器可直接消费），本包文档是它的说明与用法。
-- 本包版本 `v1.8`；口径变更记在 `CHANGELOG.md`，破坏性变更会提前一个版本标注弃用。
+- 本包版本 `v1.11.1`；口径变更记在 `CHANGELOG.md`，破坏性变更会提前一个版本标注弃用。
 - 遇到文档与接口不一致：**以接口返回为准**，并把差异反馈给平台方。
 
 ---

@@ -8,7 +8,40 @@
 > **写操作兼容 POST 别名**：不支持 PUT/DELETE 的客户端可用
 > `POST /sites/{site}`、`POST /pages/{id}`、`POST /blocks/{id}`、`POST /contents/{id}`、
 > `POST /menus/{id}`、`POST /css/{id}`、`POST /js/{id}`、`POST /categories/{id}`、`POST /domains/{id}`，
-> 以及对应的 `POST .../{id}/delete`。OpenAPI 只登记规范方法，别名不重复列出。
+> 以及对应的 `POST .../{id}/delete`。别名与规范方法共用同一个 `x-action-key` 与权限档位，OpenAPI 已一并列出。
+
+---
+
+## 0. 先看能力发现与权限（新版服务端）
+
+| 方法 | 路径 | 说明 | 鉴权 |
+|---|---|---|---|
+| GET | `/meta` | 产品身份、features、权限档位模型、入口与错误码 | 公开 |
+| POST | `/auth/can` | 操作权限预检：body `{site,action}`；返回 `allowed` 与原因 | JWT |
+| GET | `/auth/me` | 当前账号：`product`、`is_super`、`tenant`、`sites[]`（含 `level/level_name/capabilities`） | JWT |
+
+**权限判定三步**：
+
+1. `GET /meta` 确认产品（`product.code`/`edition`/`deployment`）与能力；
+2. 登录后 `GET /auth/me` 看当前账号站点与档位（`1=只读`、`2=可写`、`3=管理`）、`is_super`、SaaS 套餐 `tenant.api_enabled`；
+3. 写前 `POST /auth/can` `{site,action}`；`allowed=false` 时根据 `code` 给用户下一步（见下表）。
+
+**OpenAPI 权限标记**：`GET /system/openapi` 每个操作带 `x-action-key`（如 `page/update`）与 `x-required-site-level`（`read`/`write`/`admin`/`super`）。
+
+**权限/能力错误码**（响应体 `code` 字段；旧 `status/msg` 仍保留兼容）：
+
+| code | 含义 | 处置 |
+|---|---|---|
+| `AUTH_REQUIRED` | 未带 token | 登录后重试 |
+| `TOKEN_INVALID` | token 无效、过期或已注销 | 重新登录；不要调 `/auth/refresh` |
+| `ACCOUNT_UNAVAILABLE` | 账号不存在/已停用/已删除 | 联系平台方 |
+| `SITE_FORBIDDEN` | 站点不存在或账号无该站点权限 | 核对 `/auth/me` 站点列表；需要就找平台方授权 |
+| `SITE_LEVEL_REQUIRED` | 站点档位不足；`data` 带 required/current level | 换有权限账号或请平台方调整授权 |
+| `NODE_FORBIDDEN` | 角色节点权限不足 | 平台方调整角色 |
+| `SUPER_ONLY` | 仅平台管理员可做（如新建站点/主题文件） | 联系平台方 |
+| `ACTION_UNKNOWN` | 动作未登记授权等级 | 用 OpenAPI 的 `x-action-key` 核对动作名/升级技能包 |
+| `FEATURE_NOT_ENABLED` | 当前产品/套餐未开放 API | 看 `/auth/me` 的 `tenant.api_enabled` |
+| `api_trial_expired` / `api_trial_available` / `api_not_enabled` | API 试用/套餐状态 | 到站点后台「套餐与续费」领取试用或升级 |
 
 ---
 
@@ -17,7 +50,8 @@
 | 方法 | 路径 | 说明 | 关键参数 |
 |---|---|---|---|
 | POST | `/auth/login` | 登录，签发 JWT（公开） | `username`、`password`；可选 `captcha`（应用 config 开启时） |
-| GET | `/auth/me` | 当前用户 + 可管理站点 | — |
+| GET | `/auth/me` | 当前用户 + 产品 + 权限 + 站点（含档位） | — |
+| POST | `/auth/can` | 动作权限预检 | `site`、`action`（`page/update` 或 `page.update`） |
 | POST | `/auth/logout` | 当前 token 进黑名单 | — |
 | POST | `/auth/refresh` | 换新 token，旧 token 立即失效 | — |
 
@@ -27,7 +61,10 @@
 {"status":"200","msg":"登录成功","token":"eyJ…","data":{
   "token":"eyJ…","token_type":"raw","expires_in":7200,
   "user":{"user_id":"…","user":"your-account","name":"你的名字"},
-  "sites":[{"id":7,"code":"demo","name":"…","urls":{…}}]
+  "product":{"code":"…","name":"…","edition":"…","version":"…","deployment":{"mode":"…"}},
+  "is_super":false,
+  "tenant":{"code":"…","plan":"…","api_enabled":true},
+  "sites":[{"id":7,"code":"demo","name":"…","urls":{…},"level":3,"level_name":"管理","capabilities":["read","write","publish"]}]
 }}
 ```
 
@@ -40,6 +77,7 @@
 | 方法 | 路径 | 说明 | 鉴权 |
 |---|---|---|---|
 | GET | `/` | 根路径，等价 `/system/catalog` | 公开 |
+| GET | `/meta` | 产品身份、特性、权限档位模型、入口、错误码 | 公开 |
 | GET | `/system/health` | 数据库/JWT/可写目录检查 | 公开 |
 | GET | `/system/catalog` | 内容类型、区块契约、区块动效预设、骨架、主题、区域 | 公开 |
 | GET | `/system/openapi` | OpenAPI 3.1 文档 | 公开 |
@@ -218,7 +256,7 @@
 `.site-grid`、`.site-bento`、`.site-stats`、`.site-steps`、`.site-timeline`、`.site-gallery`、`.site-logos`、
 `.site-quicklinks`、`.site-downloads`、`.site-faq`、`.site-accordion`、`.site-spec`、`.site-list`、`.site-story`、
 `.site-carousel__track`。
-43 个区块里 **24 个含这些容器**（`feature-grid`、`bento`、`stats`、`counter`、`logo-wall`、`testimonials`、
+44 个区块里 **24 个含这些容器**（`feature-grid`、`bento`、`stats`、`counter`、`logo-wall`、`testimonials`、
 `testimonial-slider`、`team`、`spec-table`、`pricing`、`pricing-toggle`、`download`、`steps`、`timeline`、
 `gallery`、`carousel`、`faq`、`accordion`、`quick-links`、`module-tabs`、`sticky-story`、`case-list`、`news-list`、
 `content-list`）；**其余区块配 stagger 会完全不播**（不报错，页面静止）。

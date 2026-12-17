@@ -191,7 +191,7 @@
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
-| `block_type` | 是* | 43 种类型之一；布局容器不填 |
+| `block_type` | 是* | 44 种类型之一；布局容器不填 |
 | `block_key` | 建议 | 同站点唯一；用于 CSS 作用域与幂等匹配。不填会自动生成，但 `prune_blocks=1` 时会跳过清理 |
 | `title` | 否 | 后台显示名 |
 | `region` | 否 | `header/banner/main/aside-left/aside-right/footer`；子区块默认继承父级。`banner` = 主区之上的通栏横幅（频道/列表页替代自动标题条） |

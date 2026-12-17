@@ -1,0 +1,18 @@
+{
+  "type": 2,
+  "dry_run": 0,
+  "items": [
+    {"type": 2, "slug": "why-static-site", "title": "为什么官网要做成静态结构",
+     "summary": "结构清晰的站点更容易被搜索引擎与 AI 读取。", "cover": "/uploads/site/demo/a.jpg",
+     "publish_at": "2030-01-01 09:00:00"},
+    {"type": 2, "slug": "content-first", "title": "内容先行：先把事实写清再谈排版",
+     "summary": "没有出处的数字不要写进官网。", "cover": "/uploads/site/demo/b.jpg",
+     "publish_at": "2030-01-02 09:00:00"},
+    {"type": 1, "slug": "case-demo", "title": "案例：一个五页站的上线过程",
+     "summary": "从需求确认到发布验收的完整链路。", "cover": "/uploads/site/demo/c.jpg",
+     "publish_at": "2030-01-03 09:00:00"},
+    {"type": 3, "slug": "product-demo", "title": "产品：站群接口的能力边界",
+     "summary": "表现层可改，服务端逻辑找平台方。", "cover": "/uploads/site/demo/d.jpg",
+     "publish_at": "2030-01-04 09:00:00"}
+  ]
+}

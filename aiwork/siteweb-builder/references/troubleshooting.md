@@ -1,8 +1,27 @@
 # 排障总表（Troubleshooting）
 
 > 适用：用本技能包建站/改站/发内容时的报错与"看起来没生效"。
-> 用法：**先看 §1 的信封规则**，再到 §2 查状态码，最后按 §3 的症状表定位。
+> 用法：**连不上/没账号先看 §0**；能连通再看 §1 信封规则，到 §2 查状态码，最后按 §3 的症状表定位。
 > 每一条都给「判据命令 → 修法」；照着跑，不要凭感觉改。
+
+---
+
+## 0. 连不上 / 没账号：先看这节
+
+> 这一节判的是"环境到底能不能用"，不是"接口写错了没"。判据只有一条命令：
+> `php scripts/siteapi.php doctor --json --out=env-doctor.json`（退出码 0=E0/E1、3=E2、4=E3）。
+
+| 症状 | 判据 | 处理 |
+|---|---|---|
+| 所有请求 `Failed to connect` / 超时 | doctor 的 `probes[]` 全部 `reachable=false` | 按 `SKILL.md` §1.1 逐级自举：要 API 根 → 本机站群 → 自带演练服务；仍不通按 §19.5 出 `blocked-report.json` |
+| 能连通但 `status=201 token不能为空` / `HTTP 401` | 有没有登录、token 是否过期 | 重新 `POST /auth/login`；别手工拼 token |
+| 能连通但 `HTTP 404` | API 根少了 `/api`、多了斜杠、或站点 code 写错 | 先 `GET {API根}/system/health` 验根，再 `GET /sites` 验 code |
+| 不知道是什么产品/账号有什么权限 | `GET /api/meta`、`GET /api/auth/me` | 看 `product`、`sites[].level`、`is_super`、`tenant.api_enabled`；旧版没有这些字段时按登录响应和 OpenAPI 人工确认 |
+| health 返回 `data.mock=true` | 打到了演练服务（E2） | 这是演练环境，**不是生产**：产物只能标 `evidence_level=mock`，禁止对外说"已上线" |
+| 没有账号（`blockers` 含 `NO_CREDENTIAL`） | doctor 的 `auth.ok=false` 且无 token | 向平台方索取；先要跑通链路可用演练服务（任意非空账号即可登录） |
+| 有诊断结论但没有响应原文 | `evidence/` 目录是空的 | 视为未执行；按 §19.2 补原文，或改写成 `not_run` |
+
+**三条不要**：不要手写"看起来像响应"的 JSON；不要把 `failed=0`/`pending=4`/`score≥90` 当默认值填；不要在没有任何响应时勾选发布前检查清单。
 
 ---
 
@@ -35,6 +54,15 @@ curl -sS -X POST "$GT_API_BASE/sites/apply" -H "Authorization: Bearer $TOKEN" \
 | `status=201` | **业务失败**（HTTP 200） | 读 `msg`：多数是参数/契约/状态冲突，按提示改 |
 | `status=101` | token 过期（2 小时） | `POST /auth/login` 重新登录，重试当前这一步 |
 | `status=102` | token 失效或已注销 | 同上；若刚调过 `/auth/refresh`，那就是它作废了旧 token |
+| `code=AUTH_REQUIRED` | 未带 token | 登录后重试当前步骤 |
+| `code=TOKEN_INVALID` | token 无效/过期/注销 | 重新登录；不要调 `/auth/refresh` |
+| `code=ACCOUNT_UNAVAILABLE` | 账号不存在/已停用/已删除 | 联系平台方 |
+| `code=SITE_FORBIDDEN` | 站点不存在或账号无站点权限 | 用 `GET /auth/me` 核对站点 code；需要就找平台方授权 |
+| `code=SITE_LEVEL_REQUIRED` | 站点档位不足 | 看响应 `data.required_level` / `current_level`；只读/可写/管理档对应不同操作 |
+| `code=SUPER_ONLY` | 仅平台管理员可做（新建站点/主题文件等） | 联系平台方，不要换路径重试 |
+| `code=NODE_FORBIDDEN` | 角色节点权限不足 | 平台方调整角色 |
+| `code=ACTION_UNKNOWN` | 动作名未在服务端登记 | 用 OpenAPI 的 `x-action-key` 核对/升级技能包 |
+| `code=FEATURE_NOT_ENABLED` 或 `api_trial_*` / `api_not_enabled` | SaaS 套餐未开放 API | 到站点后台「套餐与续费」领取试用或升级；不要反复登录重试 |
 | `HTTP 401` | 未带/带错 Authorization 头 | 检查 `Bearer <token>` 拼写与是否为空 |
 | `HTTP 404` | 路径或站点 code 写错 | `GET /system/catalog` 对路径；`GET /auth/me` 对站点 |
 | `HTTP 422` | 参数与契约不符 | 回 `references/api-reference.md` 对字段；用 `POST /blocks/validate` 干跑 |
@@ -92,9 +120,11 @@ curl -sS -X POST "$GT_API_BASE/sites/apply" -H "Authorization: Bearer $TOKEN" \
 
 | 症状 | 判据 | 修法 |
 |---|---|---|
-| 站点不存在/被拒 | `GET /auth/me` 的站点列表 | 账号只被授权部分站点；要新站点找平台方，不要用别的 code 试 |
-| 能读不能写 | 档位（只读/可写/管理） | 写操作需「可写」，发布/删站/改域名需「管理」 |
-| 新建站点被拒 | — | 只有管理员能建站 |
+| 站点不存在/被拒（`code=SITE_FORBIDDEN`） | `GET /auth/me` 的站点列表 | 账号只被授权部分站点；要新站点找平台方，不要用别的 code 试 |
+| 能读不能写（`code=SITE_LEVEL_REQUIRED`） | 站点档位（只读/可写/管理）与响应 required/current | 写操作需「可写」，发布/删站/改域名需「管理」；动作所需档位看 OpenAPI `x-required-site-level` |
+| 新建站点被拒（`code=SUPER_ONLY`） | 是否列表/主题文件等平台级动作 | 只有平台管理员能做；普通账号不要重试 |
+| 账号没权限但不知差什么 | `POST /auth/can` `{site,action}` | 按 `allowed=false` 的 `code` 与 `current_level/required_level` 给用户下一步 |
+| 当前套餐未开放 API | `/auth/me` 的 `tenant.api_enabled=false`；`code=api_trial_*` | 到站点后台「套餐与续费」领取试用或升级；不要反复重试登录 |
 | 图片上传 403 | `POST /upload/image?site={code}` | 站点不在授权范围，或文件类型/大小不符 |
 
 ### 3.6 结构化数据与 GEO（可选能力）

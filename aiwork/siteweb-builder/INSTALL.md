@@ -5,7 +5,25 @@
 
 ---
 
-## 0. 先准备三样东西
+## 0. 先选站点来源（还没有 API 根 / 账号时先看）
+
+**本包用于 Yigsite 单站；如果你要的是 gtsites 多站点站群/AIwork，请走 C（向平台方索取站群 API），不要拿本包直接管站群。** 不要先去猜接口或账号；先把三条路径和可点击链接发给用户，等用户选定/完成后再进入 §0.1 连接。
+
+| 方式 | 适合 | 入口与步骤 | 连上之后的 API 根 |
+|---|---|---|---|
+| **A. 托管站注册（推荐普通客户）** | 不想装环境、不想运维，马上开站 | 海外免备案：<https://platform.mostui.com/signup>；国内备案：<https://q0p.top/signup>。注册成功页会显示站点域名、后台 admin 初始密码和计费链接，请先保存 | `https://<站点域名>/api`（后台：`https://<站点域名>/admin/Login/index`） |
+| **B. 本机安装（Yigsite 开源单站，技术用户）** | 想自己掌控数据、有 PHP 8.3+ | 下载/克隆：<https://github.com/ufomail/Yigsite>；安装教程：<https://yigsite.cn/p/install>。进入目录执行 `php think run -p 9000`（Windows 同样命令；也可按教程用 Docker / nginx），Ctrl+C 停止；默认演示账号 `admin` / `demo123`，首次登录强制改密 | `http://localhost:9000/api`（后台：`http://localhost:9000/admin/Login/index`） |
+| **C. 已有站点/站群（API 根+账号）** | 平台方已开通或已有 gtsites 站群/AIwork | 向平台方索取 API 根与账号 | 平台方给的 `https://<域名>/api` |
+
+> **A 托管单站**：免费版/轻量版默认 **未开放 API**；登录后台「套餐与续费」领取 7 天 API 免费试用（每站一次）或升级套餐，再继续连接。注册后若 `api_enabled=false`，不要反复重试登录。
+> **B 本机单站**：需要 PHP 8.3+（仓库自带依赖，不用 `composer install`）；首次登录后台按提示改密；正式上线请配域名 + HTTPS。不要用 Yigsite 单站去冒充 gtsites 站群。
+> **C 已有站点/站群**：站群环境、站点授权和 API 账号由平台方开通；拿到 API 根/账号后跳到 §0.1。
+> **只想先看效果**：打开在线演示 <https://demo.yigsite.cn>（数据每天重置，仅体验，不要用于正式交付）。
+> **提示与安全**：Agent 把入口以可点击链接发给用户，问清"选 A 托管注册、B 本机安装、还是 C 已有站点"；**不要让用户在聊天里贴密码**——让用户在本机终端设置 `GT_API_USER`/`GT_API_PASS`（或 `GT_API_TOKEN`）后运行 `scripts/siteapi.php connect`，Agent 只读取连接结果。
+
+---
+
+## 0.1 已有站点：先准备三样东西
 
 | 项 | 形态 | 说明 |
 |---|---|---|
@@ -21,6 +39,8 @@ export GT_API_PASS="你的口令"      # 只放环境变量，别写进文件/�
 
 > 也可以用配置文件：把 `config.example.env` 复制成 `config.env` 填好，再 `export GT_API_CONFIG=./config.env`（两个脚本都会自动加载）。
 > 口令**不要**写进这个文件。
+
+> 不知道 API 根和账号怎么来？回到 §0 选择本机安装或托管注册；没有站点时先不要执行写操作。
 
 ---
 
@@ -62,18 +82,23 @@ export GT_API_PASS="你的口令"      # 只放环境变量，别写进文件/�
 ## 3. 装好后：三分钟跑通
 
 ```bash
-# 1) 体检（链路 + 账号 + 契约 + 区块契约）
+# 1) 连接（推荐：在本机终端设置环境变量；不要把密码发到聊天）
+#    export GT_API_BASE=...  GT_API_USER=...  GT_API_PASS=...  然后：
+php scripts/siteapi.php connect
+
+# 2) 体检（链路 + 账号 + 契约 + 区块契约）
 bash tools/gt-api.sh doctor          # Windows: powershell -ExecutionPolicy Bypass -File tools\gt-api.ps1 doctor
 
-# 2) 用最小蓝图看一个真实计划（不落库）
+# 3) 用最小蓝图看一个真实计划（不落库）
 bash tools/gt-api.sh check examples/blueprint-minimal.json
 
-# 3) 正式建站（把蓝图里 dry_run 改成 0，或去掉该字段）
+# 4) 正式建站（把蓝图里 dry_run 改成 0，或去掉该字段）
 #    然后让 Agent 执行，或自己调 POST /sites/apply
 ```
 
-`doctor` 的判据：能看到 health、账号与站点列表、`openapi` 指纹、`block_types` 数量 → 接入正常。
-有 `!` 开头的警告项：多半是**账号没有站点授权**，找平台方开权限。
+`connect` 只输出产品、API 开通状态、可用站点与下一步，不显示密码和 token；token 保存在本地凭据文件（已被 `.gitignore` 忽略）。
+`doctor` 的判据：能看到产品、健康检查、账号与站点档位、`openapi` 指纹、`block_types` 数量 → 接入正常。
+有 `!` 开头的警告项：多半是**账号没有站点授权**或**套餐未开放 API**，按提示找平台方开通或去后台「套餐与续费」。
 
 ---
 

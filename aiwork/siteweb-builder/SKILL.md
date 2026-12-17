@@ -1,6 +1,6 @@
 ---
 name: siteweb-builder
-version: "1.8.0"
+version: "1.14.0"
 display_name: "艺个站 · AI 建站与装修"
 display_name_en: "Yigsite · AI Site Builder"
 description: 用站点 API（/api）完成单站点官网从需求确认、页面布局、区块编排、内容上传、CSS 设计、动效配置到发布与巡检的全流程。触发词：建站、做官网、改官网、装修网站、站点管理、页面布局、区块、加动效、上传内容、网站菜单、CSS 设计、发布网站、站点巡检、截图改站、按图改站、页面截图、设计稿还原、照图修改、仿站、siteweb、AI 建站。
@@ -24,6 +24,7 @@ user-invocable: true
 > 本技能面向**单站点部署**（开源版 Yigsite）；接口路径与多站点结构一致，只是只管一个站。
 > 目标：把"客户资料"变成"可上线、可维护、可巡检"的站点，而不是只生成几个页面。
 > 唯一写入口：`/api`（JWT）；唯一事实源：`GET /api/system/catalog` 与站点上下文 `GET /sites/{site}/context`。
+> **开工第一件事是跑 `doctor`（§1.1）；接口/凭证拿不到时按 §19 收口，不得用推演值填交付物。**
 
 ---
 
@@ -48,6 +49,9 @@ user-invocable: true
 | 只改一个页面/区块 | `GET /pages/{id}/layout` + §6.5/§6.6 | 不要重建整站 |
 | 客户发截图要求改页面 | §18 + `references/screenshot-to-change-sop.md` | 不要先改 CSS |
 | 只改主色/间距/字体 | §8 + `GET /system/design-tokens` | 不要改主题文件 |
+| 图标不显示 / 给站点加图标 | §8.7 + `references/css-icon-guide.md` | 不要塞 `fa-*` 类名或 emoji |
+| 客户说"像模板/有 UI 味/不像我们行业" | `references/de-ui-playbook.md` | 不要先调配色；先改令牌再换图 |
+| 部署成 SaaS / 一实例多租户 | `references/saas-mode.md` | 不要靠"不填 tenant_id"，列默认值会静默归默认租户 |
 | 加 tab/轮播/滚动/埋点 | §8.4 + `/sites/{site}/js` | 不要把整段第三方库塞进来 |
 | 只是内容更新 | §7 + `contents/import` | 不要动页面结构 |
 | 给区块加/改动效 | §6.8 + `references/api-reference.md` §5.1 | 不要写自定义 CSS 动画 |
@@ -56,9 +60,29 @@ user-invocable: true
 | 看不到建站接口 | §1 菜单导入命令 | 不要以为接口没写 |
 | 仿站/照链接做 | §17 + `references/clone-playbook.md` | 不要先抓全量 |
 | 页面打不开/没更新 | §10 巡检 + §13 排障 | 不要先删缓存了事 |
+| 连不上 API / 没有 API 根 / 没有账号 | §1.1 自举 → §19 收口 | 不要手写响应、不要跳过干跑 |
+| 接口不可达时到底交什么 | §19.5（`blocked-report.json` + `BLOCKED.md`） | 不要交一份"看起来完成"的文档 |
 
 **读法**：新建站按顺序读；改造/运维只读对应段；仿站先读 `clone-playbook.md`，再回本文查接口。
 **开工前先确认边界**：做不到什么、谁负责什么，见 `references/boundaries.md` —— 能省掉大量预期偏差。
+
+---
+
+### 0.2 还没有 API 根或账号？先选站点来源
+
+> 本包用于 **Yigsite 单站**；如果你要的是 gtsites 多站点站群/AIwork，请走 C（向平台方索取站群 API），不要拿本包直接管站群。先让用户确认站点来源；选定/完成后再进入 §1.1 的 `doctor`。
+
+| 选择 | 适合 | 给用户的入口与步骤 | 连接用 API 根 |
+|---|---|---|---|
+| **A 托管站注册（推荐普通客户）** | 不想装环境、不想运维，马上开站 | 海外免备案：<https://platform.mostui.com/signup>；国内备案：<https://q0p.top/signup>。注册成功页会显示站点域名、后台 admin 初始密码、计费链接，请先保存 | `https://<站点域名>/api`；免费/轻量版先到后台「套餐与续费」领取 API 试用或升级 |
+| **B 本机安装（Yigsite 开源单站，技术用户）** | 想自己掌控数据、有 PHP 8.3+ | 下载/克隆：<https://github.com/ufomail/Yigsite>；安装教程：<https://yigsite.cn/p/install>。进入目录执行 `php think run -p 9000`（Windows 同样命令；也可按教程用 Docker / nginx），Ctrl+C 停止；默认演示账号 admin / demo123，首次登录强制改密 | `http://localhost:9000/api`；后台 `http://localhost:9000/admin/Login/index` |
+| **C 已有站点/站群（API 根+账号）** | 平台方已开通或已有 gtsites 站群/AIwork | 向平台方索取 API 根与账号 | 平台方给的 `https://<域名>/api` |
+
+- 只想先体验：<https://demo.yigsite.cn>（数据每天重置，仅体验，不要用于正式交付）。
+- 对用户的固定话术：「你还没有站点？一般建议 A 托管注册（不用运维，2 分钟开通）；如果你有 PHP 8.3+ 且想数据在本机，可以选 B 本机安装；已有站点/站群就直接发 API 根和账号，或走 C。你选哪个？我把链接和步骤发你。」
+- 安全：不要让用户在聊天里贴密码。让用户在本机终端设置 `GT_API_USER`/`GT_API_PASS`（或 `GT_API_TOKEN`）后运行 `scripts/siteapi.php connect`；Agent 只读取连接结果。若客户端支持打开浏览器且用户同意，可直接打开链接；否则发可点击 Markdown 链接或让用户复制到浏览器。
+- 未确认前不要替用户安装、注册或连接；用户完成注册/启动后再回到 §1.1，把站点域名（带不带 `/api` 均可）交给 `doctor`/`connect`。
+- 托管注册后若是 `api_enabled=false`/`api_trial_*`：让用户登录后台「套餐与续费」领取试用或升级；本机单站则从本机 `/api` 开始。
 
 ---
 
@@ -67,7 +91,9 @@ user-invocable: true
 | 项 | 值 |
 |---|---|
 | API 根 | 由平台方提供，形如 `https://your-domain/api`；本文写作 `$GT_API_BASE` |
+| API 根解析 | `--base=` → `GT_API_BASE` → `--config`/`GT_API_CONFIG` 指向的 key=value 文件；**没有内置默认**。拿不到就按 §1.1 自举，仍拿不到按 §19 收口 |
 | 登录 | `POST /auth/login`，body `{"username","password"}`（账号由平台方开通） |
+| 产品与权限发现 | `GET /api/meta` 识别产品/能力；登录后 `GET /api/auth/me` 看 `sites[].level`、`is_super`、`tenant.api_enabled`；写前可用 `POST /api/auth/can` 预检 `{site,action}` |
 | 令牌 | 响应 `data.token`；请求头 `Authorization: Bearer <token>`。**有效期 2 小时，每个任务登录一次即可；不要调 `POST /auth/refresh`** —— 它会立即作废当前 token，多进程共用一个 token 会互相踢下线 |
 | 信封 | `{"status":"200","msg":"…","data":…}`；**成功看 `status==="200"`**，业务失败是 `201` |
 | 令牌错误 | `101` 过期 / `102` 失效或已注销；重新登录 |
@@ -77,14 +103,87 @@ user-invocable: true
 | 分页 | `page` 从 1 开始，`limit` 最大 100 |
 | 时区 | `Asia/Shanghai`；`publish_at` 用 `Y-m-d H:i:s` 或 `Y-m-d` |
 
-**三条开工纪律**：
+**四条开工纪律**：
 
-1. **先读后写**：先 `GET /system/health` → `GET /system/catalog` → `GET /sites/{site}/context`，再动任何写接口。
+1. **先读后写**：先 `GET /api/meta` → 登录 → `GET /auth/me` → `GET /system/health` → `GET /system/catalog` → `GET /sites/{site}/context`，再动任何写接口。
 2. **先干跑后落库**：蓝图 `dry_run=1`、导入 `dry_run=1`、布局先在响应里核对，再正式提交。
 3. **一次只改一个站**：所有写接口都带 `{site}` 或资源 `id`，不要跨站拼数据。
+4. **每一步先提示再执行**：按 §1.2 对用户说清"当前产品/站点/权限、这一步做什么、需要确认什么、下一步是什么"；写前与发布前必须取得用户确认，权限失败按 §1.3 给出下一步，不要只贴错误码。
 
-> **接口清单以 `GET /system/openapi` 为准**（OpenAPI 3.1，可直接被工具消费）；
-> 人类可读的端点表见 `references/api-reference.md`。
+### 1.1 开工第 0 步：环境握手（doctor）
+
+**任何任务动手前先跑这一条**，它是"接口到底能不能用"的唯一判据（口头判断不算）：
+
+```bash
+php scripts/siteapi.php doctor --json --out=env-doctor.json     # 退出码：0=E0/E1 可执行，3=E2 仅演练，4=E3 不可达
+php scripts/siteapi.php doctor --probe-local                    # 没有 API 根时，显式探本机
+```
+
+doctor 依次做：探活（HTTP 200 **且** 信封 `status="200"`）→ 登录 → `GET /system/catalog` → 站点范围，然后定级：
+
+| 等级 | 判定特征 | 能做什么 | 产物标记 |
+|---|---|---|---|
+| **E0 线上** | API 根是客户/平台方域名，health 正常 | 全链路真实执行 | `evidence_level=live` |
+| **E1 本机站群** | API 根是回环地址（`127.0.0.1:9098` 等），health 返回真实 db/jwt | 全链路真实执行（真实库、真实发布） | `evidence_level=local` |
+| **E2 演练** | health 返回 `data.mock=true`（技能自带 `scripts/serve-mock.php`） | 全链路**真实调用**，数据是演示数据 | `evidence_level=mock` + `delivery_state=rehearsal` |
+| **E3 不可达** | 无 API 根、探测全失败、且无法起演练服务 | 只做离线产物 + blocked 收口（§19.5） | `delivery_state=blocked` |
+
+自举顺序（**逐级尝试；不许跳级，也不许停在前一级**）：
+
+1. **E0**：向平台方索取 API 根与账号 → `export GT_API_BASE=… GT_API_USER=… GT_API_PASS=…`；
+2. **E1**：本机有站群代码时 `php think run -p 9098`（测试号见部署文档），`GT_API_BASE=http://127.0.0.1:9098/api`；
+3. **E2**：只有 PHP、没有站群代码时，用技能自带演练服务（契约一致、真实读写，数据在系统临时目录）：
+
+   ```bash
+   php -S 127.0.0.1:9099 scripts/serve-mock.php
+   php scripts/siteapi.php doctor --base=http://127.0.0.1:9099/api --user=demo --password=demo
+   ```
+
+4. **E3**：连 PHP 都没有 → 不猜、不拼，直接按 §19.5 出 `blocked-report.json`。
+
+`env-doctor.json` 要作为交付物保留（§14）：它是"环境什么状态"的第一手证据，也是事后复盘"为什么没执行"的唯一凭据。
+
+> **E2 演练的边界**：演练证明的是"调用链、字段契约、幂等、脚本可用"，**不是**客户站点已上线。
+> 演练产物只进 `rehearsal-audit.json`，绝不进 `site-audit.json`；对外不得表述为"已建站/已发布"（§19.5）。
+
+> **菜单管理/接口清单里看不到建站接口？**
+> 那是 `cd_menu × cd_action` 元数据没登记（手写路由不会自动出现）。
+> 跑一次：`php gtsys menu import --file=docs/meta/site-api.php --app_dir=api --force`
+> 会补 11 条隐藏菜单 + 87 个动作（幂等）；之后在 `sys/Menu/index` 的「站点接口」页签可见。
+
+### 1.2 每一步操作提示（Agent 必须先说清再执行）
+
+> 目的：让用户随时知道"当前是什么产品/站点/权限、这一步做什么、需要用户确认什么、下一步是什么"。
+> 每次只推进一个确认点；写操作前必须先说清目标与影响，拿到真实响应再继续；不要把"我猜的"当成"已确认"。
+> 固定开场（连接后先发这一句）：
+> 「已连接【产品名】（版本/形态）。当前账号可用站点：【站点 code（权限档位）…】。接下来你希望改哪个站点、做什么？」
+
+| 步骤 | 先做（判据） | 对用户说的固定提示语 | 阻塞时对用户说什么 |
+|---|---|---|---|
+| 0 连接产品 | `GET /api/meta`；`doctor` 输出 `product` | 「已连接【产品名】【版本形态】；支持：【关键能力】。」 | 还没有站点/账号：先按 §0.2 给出 A 本机安装 / B 托管注册 / C 已有站群三种入口，等用户选定；已有站点但连不上：请用户核对 API 地址与账号，仍不通按 §19 收口，不要猜接口 |
+| 1 账号与站点 | `GET /api/auth/me`；看 `is_super`、`tenant.api_enabled`、`sites[].level` | 「当前账号可用站点：【code＝只读/可写/管理…】。请确认要操作哪个站点（我只能操作这里列出的站点）。」 | 无站点：请平台方为账号分配站点授权；`api_enabled=false`：当前套餐未开放 API，请到后台「套餐与续费」领取试用或升级，不要反复重试 |
+| 2 操作预检 | 选定站点与动作后：`POST /api/auth/can`，body `{site,action}`（`action` 可写 `page/update` 或 `page.update`） | 「准备对【站点】执行【动作】。当前档位：【current_level_name】，操作需要：【required_level_name】——有权限，是否继续？」 | `allowed=false` 时按 §1.3 的 `code` 说清原因与下一步；不要绕过预检 |
+| 3 写前确认 | 蓝图/导入先 `dry_run=1`；只改字段先给变更卡 | 「将修改【页面/字段/对象】，影响站点【x】；这是干跑结果【计划】。确认后我才正式落库。」 | 用户未确认：停在干跑；不要先写再问 |
+| 4 执行写入 | 对应写接口 | 「正在执行【动作】…完成后我会回报实际结果。」 | 失败：把 `msg` + `code` 原样告诉用户，说明"哪一步失败、是否已写入、下一步是重试还是先处理权限/参数" |
+| 5 发布生效 | `POST /sites/{site}/publish` | 「数据已保存，但前台发布后才生效。是否现在发布？」 | 发布失败：保留已保存结果，告诉用户可重试；不要声称"已上线" |
+| 6 验收交付 | `GET /sites/{site}/health` + 前台 200 | 「已发布并验收：【站点】健康分【score】，关键页面均返回 200。下一步：【交付/继续修改/回滚】。」 | 验收未过：列出失败项并给下一步，不要写"已完成" |
+
+**站点档位速记**：`1=只读`（查看与导出）、`2=可写`（页面/区块/内容/菜单/CSS/JS/上传）、`3=管理`（发布/缓存/站点设置/域名/删除站点/回滚）；`is_super=true` 表示平台管理员，但 SaaS 套餐的 API 门禁仍可能拦截（以 `tenant.api_enabled` 为准）。
+**逐接口档位**：读 `GET /api/system/openapi`，每个操作带 `x-action-key` 与 `x-required-site-level`（`read/write/admin/super`）；不要凭记忆猜某个动作需要什么档位。
+
+### 1.3 权限错误码 → 直接对用户说（不要只贴英文码）
+
+| `code` / 状态 | 对用户说 | 下一步 |
+|---|---|---|
+| `AUTH_REQUIRED` / `TOKEN_INVALID` / `status=101/102` | 「登录已过期或失效，需要重新登录后重试当前步骤。」 | 重新 `POST /auth/login`；不要调用 `/auth/refresh` |
+| `SITE_FORBIDDEN` | 「当前账号没有站点【x】的权限（或站点 code 不存在）。」 | 核对 `GET /api/auth/me` 的站点 code；确实需要就请平台方授权 |
+| `SITE_LEVEL_REQUIRED` | 「当前账号对【x】是【只读/可写】档，【动作】需要【可写/管理】档。」 | 换有权限账号，或请平台方调整站点授权 |
+| `SUPER_ONLY` | 「这是平台管理员动作（如新建站点/改主题文件），当前账号不能执行。」 | 联系平台方处理，不要换路径重试 |
+| `FEATURE_NOT_ENABLED` / `api_trial_expired` / `api_trial_available` / `api_not_enabled` | 「当前站点套餐未开放 API：【msg】。」 | 到站点后台「套餐与续费」领取试用或升级；不要重复登录 |
+| `NODE_FORBIDDEN` | 「当前账号的角色缺少这个操作权限。」 | 请平台方调整角色权限 |
+| `ACTION_UNKNOWN` | 「技能动作名与当前服务端版本不匹配（动作：【action】）。」 | 用 `GET /api/system/openapi` 查 `x-action-key`，升级技能包或改用正确动作名 |
+
+> 旧版服务端没有 `/api/meta` 或 `/api/auth/can` 时，`doctor` 会在结果里提示；按登录响应里的 `sites` 与 `GET /api/system/openapi` 人工确认权限，不要用猜测的动作名继续写。
 
 ---
 
@@ -159,7 +258,7 @@ user-invocable: true
 | 新闻 | 时间、标题、来源、正文 | `type=2` |
 | 团队 | 姓名、职位、照片、简介 | `type=9` 或 team 区块 |
 | 联系 | 电话、邮箱、地址、地图坐标 | `site` + contact-form/map |
-| 交互 | tab、轮播、滚动显隐、表单校验、埋点 | 站点 JS 片段（§8.4） |
+| 交互 | tab、轮播、滚动显隐、表单校验、埋点 | `cd_site_js`（§8.4） |
 | 合规 | 备案、隐私政策、授权书 | `icp` + 单页 |
 
 ### 3.2 事实分级
@@ -287,7 +386,7 @@ user-invocable: true
 
 **频道页顶部横幅（Banner）**（2026-12-03）：同一个 slug 页面的 `banner` 区才是频道 Banner 的入口 ——
 把 `hero`（或任意区块）放到 `banner` 区，`/events` 顶部就用它**替代系统自动生成的频道标题条**；
-没放区块时仍是自动标题条（文案来自 `站点频道配置` 的频道标题）。
+没放区块时仍是自动标题条（文案来自 `app/sys/config/sitecontent.php` 的频道标题）。
 详情页复用所属频道的 `banner` 区块，渲染在文章标题区**之上**（不替代标题与发布时间）。
 ⚠ 只想改横幅文案/配图时不要动 `main` 区：频道页的 `main` 是内容列表片段，放的区块不会显示在列表页顶部。
 
@@ -358,7 +457,10 @@ user-invocable: true
 | 内容/SEO | `rich-text`、`faq`、`accordion`、`toc`、`news-list` | `content-list` |
 | 叙事/活动 | `sticky-story`、`timeline`、`countdown`、`marquee-text` | `carousel` |
 
-完整 43 种区块的字段见 `references/block-catalog.md`；不确定时先 `POST /blocks/validate` 干跑。
+完整 44 种区块的字段见 `references/block-catalog.md`；不确定时先 `POST /blocks/validate` 干跑。
+
+> 需要整屏 3D/WebGL 时用 `raw-3d`（只给画布 + 本地 three.js，场景/灯光/相机全写在 `code` 里，
+> 没有产品 JSON）；需要任意 HTML 时用 `raw-html`。两者都是"手写代码"逃生舱，优先用语义区块。
 
 ### 6.4 推荐首页序列（可直接抄）
 
@@ -530,10 +632,10 @@ user-invocable: true
 |---|---|---|
 | 1 设计变量 | `tokens.css` | 换主色/字号/圆角（**优先**） |
 | 2 主题包 | `theme/{code}.css` | 整套换肤（只覆盖变量） |
-| 3 站点/页面/区块 CSS | 站点 CSS 片段 | 单站/单页/单区块微调 |
+| 3 站点/页面/区块 CSS | `cd_site_css` | 单站/单页/单区块微调 |
 | 4 区块内联变体 | 区块 `config` | 只用品语义变体，不写裸颜色 |
 
-JS 不在 CSS 层级里：站点 JS 片段 按 `page_slug` 单独输出 `/Js/site`，用于交互补丁，见 §8.4。
+JS 不在 CSS 层级里：`cd_site_js` 按 `page_slug` 单独输出 `/Js/site`，用于交互补丁，见 §8.4。
 
 ### 8.2 推荐流程
 
@@ -553,11 +655,11 @@ JS 不在 CSS 层级里：站点 JS 片段 按 `page_slug` 单独输出 `/Js/sit
 - 不覆盖 `position: sticky` 祖先的 `transform`（会让吸顶失效）。
 - 不写 `!important` 堆叠；优先改变量。
 - 不把整页背景图塞进 CSS（走区块 `image`）。
-- 主题文件编辑只用于紧急微调：`GET/PUT /system/theme-files/{file}`，保存前自动备份到 `主题文件自动备份（保存时生成）`。
+- 主题文件编辑只用于紧急微调：`GET/PUT /system/theme-files/{file}`，保存前自动备份到 `runtime/theme-backup/`。
 
 ### 8.4 JS 交互脚本（`site_js`）
 
-CSS 负责“看起来像”，JS 负责“交互像”。站点的 JS 片段走 站点 JS 片段，与 CSS 同构：
+CSS 负责“看起来像”，JS 负责“交互像”。站点的 JS 片段走 `cd_site_js`，与 CSS 同构：
 
 | 动作 | 接口 |
 |---|---|
@@ -617,6 +719,14 @@ curl -X PUT "$GT_API_BASE/sites/{site}" -H "$AUTH" -H "Content-Type: application
 - 依赖 `GET /api/pic/show?src=…&template=…`；每张图一次请求（有 ETag/304），图墙多时只给首屏/关键区块开；
 - 可用模板见后台「页面编排 → 图片模板」或 `GET /system/catalog`；模板不存在/停用会自动回落原图。
 
+### 8.7 图标说明参考（CSS / 区块 icon）
+
+站点前台**默认不加载任何图标字体库**（无 Font Awesome / iconfont / Bootstrap Icons），`fa fa-*` 类名默认不显示图标，
+emoji 也存不进 `cd_site_*`（utf8 只容 3 字节）。默认零依赖方案：区块 `icon` 字段填**单字 / 符号**（`✓ ◈ 链 01`），
+CSS 伪元素字符 / 纯 CSS 绘制 / 内联 SVG（`mask` + `currentColor`），或 `raw-html` 内嵌 SVG。
+需要图标库时可在站点 CSS 里用 `@font-face` / 引入图标库（已有站点复用后台 Font Awesome 4.7 的先例），
+见参考里的「可以引用图标库吗」。完整符号表、可直接抄的 CSS、JSON 反斜杠转义与常见坑见 `references/css-icon-guide.md`。
+
 ---
 
 ## 9. 阶段 H：发布与自动更新
@@ -625,7 +735,7 @@ curl -X PUT "$GT_API_BASE/sites/{site}" -H "$AUTH" -H "Content-Type: application
 
 | 动作 | 接口 | 说明 |
 |---|---|---|
-| 发布整站 | `POST /sites/{site}/publish` | 清整页缓存 + 写发布快照（`GET /sites/{site}/publish`） |
+| 发布整站 | `POST /sites/{site}/publish` | 清整页缓存 + 写发布快照（`runtime/api/publish/{id}.json`） |
 | 只清缓存 | `POST /sites/{site}/cache/purge` | 不写快照 |
 | 发布页面 | `POST /pages/{id}/publish` | `status=1` + 清缓存 |
 | 发布内容 | `POST /contents/{id}/publish` | 可带 `publish_at` 定时 |
@@ -652,6 +762,8 @@ curl -X PUT "$GT_API_BASE/sites/{site}" -H "$AUTH" -H "Content-Type: application
 - [ ] 白版 logo 的站配了 `extra.favicon`（方形深色图标）
 - [ ] 移动端 360px 首页/详情页不横向滚动
 
+**以上每一条都要有当次响应原文**：`health`、`js/validate`、`context` 的原始响应存进 `evidence/`（§14）。没有响应原文的勾选一律按"未做"处理，不得凭印象打勾。
+
 ### 9.3 发布后验证
 
 ```bash
@@ -665,6 +777,8 @@ curl -s "https://{域名}/Js/site?page=home"
 
 生产环境把 `?site={code}` 换成绑定域名（Host 解析）。
 
+**验收结果落 `acceptance.json`**：逐条记 `url / http / title / checked_at`，值必须来自上面的命令输出；**不允许手写 `200`**（§19.2）。一次验收 ≤7 个 URL：首页、两个内页、一个详情页、CSS、JS、sitemap。
+
 ---
 
 ## 10. 阶段 I：运维与自动更新
@@ -674,7 +788,7 @@ curl -s "https://{域名}/Js/site?page=home"
 1. `GET /sites/{site}/health`，看 `issues[]`；
 2. `GET /sites/{site}/schedule`，看 `pending` 是否积压；
 3. `GET /sites/{site}/contents?due=pending`，确认定时内容；
-4. 检查发布记录 `GET /sites/{site}/publish`；
+4. 检查发布记录 `runtime/api/publish/{id}.json`；
 5. 抽查 3 个页面 + 1 个详情页 + CSS/JS。
 
 ### 10.2 巡检码处置
@@ -700,7 +814,7 @@ curl -s "https://{域名}/Js/site?page=home"
 - 内容：`GET /sites/{site}/contents/export`（最多 1000 条，`truncated` 提示）。
 - 结构：`GET /sites/{site}/context` 取全量；或导出蓝图（人工按 `references/blueprint-schema.md` 组装）。
 - 媒体：`/uploads/site/{code}/` 整目录备份。
-- 发布记录：`GET /sites/{site}/publish`。
+- 发布记录：`runtime/api/publish/{id}.json`。
 
 ### 10.4 误删还原
 
@@ -731,6 +845,15 @@ curl -s "https://{域名}/Js/site?page=home"
 | G3 质量 | `health` 无 error，score ≥ 90；核心页 200；CSS/JS 无语法错；移动端不横滚 | audit + 截图 |
 | G4 发布 | `publish` 成功；首页/内页/详情/CSS/JS 均 200；`sitemap.xml` 可访问 | 发布响应 + curl |
 
+**门状态只有三种合法取值**：`passed` / `failed` / `not_run`。
+
+- `passed` 必须同时具备三样：**命令 + 响应原文（存 `evidence/`）+ 时间戳**；缺一样就是 `not_run`；
+- `not_run` **不得**写成"通过 / 已完成 / 已就绪 / 预计没问题"，必须写 `reason`（例：`API 不可达`、`缺账号`）；
+- 硬门（G1 蓝图 / G2 落库 / G3 质量 / G4 发布）任一为 `not_run` → 整体 `delivery_state = blocked`（演练时 `rehearsal`），交付物里**不得**出现"已完成 / 已上线 / 已验收"；
+- 门状态由 `scripts/rehearsal.ps1` 从真实响应生成（`rehearsal-audit.json`），**不接受手写**。
+
+> 判据一句话：**门是"跑出来的"，不是"写出来的"**。没跑就写 `not_run`，比编一个 `passed` 失分少一个数量级。
+
 ---
 
 ## 12. 常用命令（可直接抄）
@@ -752,6 +875,17 @@ AUTH="Authorization: Bearer $TOKEN"
 curl -s "$BASE/system/catalog" | jq '.data.content_types, .data.layouts, .data.themes'
 curl -s -H "$AUTH" "$BASE/sites/demo/context" | jq '.data.pages'
 ```
+
+先看产品、权限，再做操作预检（推荐每次写前先跑）：
+
+```bash
+curl -s "$BASE/meta" | jq '.data.product, .data.features'
+curl -s -H "$AUTH" "$BASE/auth/me" | jq '.data.product, .data.is_super, .data.tenant, .data.sites'
+curl -s -X POST "$BASE/auth/can" -H "$AUTH" -H 'Content-Type: application/json' \
+  -d '{"site":"demo","action":"page/update"}' | jq '.data'
+```
+
+> 当前账号的站点档位看 `/auth/me` 的 `sites[].level`；接口所需档位看 OpenAPI 的 `x-required-site-level`；预检返回 `allowed=false` 时按 §1.3 对用户说明下一步。
 
 蓝图干跑 + 落库：
 
@@ -818,8 +952,14 @@ curl -s -H "$AUTH" "$BASE/sites/demo/health" | jq '.data.level, .data.score, .da
 
 | 症状 | 先查 | 处理 |
 |---|---|---|
+| `curl: (7) Failed to connect` / 超时 | API 根对不对、端口有没有服务 | `php scripts/siteapi.php doctor --probe-local`；不通按 §19 收口，**不要手写响应** |
 | `status=201 token不能为空` | 请求头 | 加 `Authorization: Bearer <token>` |
 | `status=101/102` | token 过期/注销 | 重新 `POST /auth/login` |
+| `code=SITE_FORBIDDEN` | 站点不在账号授权范围或 code 写错 | `GET /auth/me` 看站点 code；要新站找平台方，不要换 code 试 |
+| `code=SITE_LEVEL_REQUIRED` | 账号对站点档位不足 | 看响应 `data.required_level/current_level`；写/发布/删站需要的档位不同，按 §1.3 提示用户 |
+| `code=SUPER_ONLY` | 平台管理员动作 | 例如新建站点、改主题文件；联系平台方 |
+| `code=FEATURE_NOT_ENABLED` / `api_trial_*` | SaaS 套餐未开放 API | 到站点后台「套餐与续费」领取试用或升级；不要反复重试登录 |
+| `code=ACTION_UNKNOWN` | 技能动作名与服务端版本不匹配 | 看 `GET /system/openapi` 的 `x-action-key`，升级技能包或换动作名 |
 | `404` 路由 | 路径拼写/前缀 | 确认 `/api` + 资源路径；用 `GET /system/openapi` 对照 |
 | 站点不存在 | `{site}` 是 id 还是 code | `GET /sites` 查 code |
 | 蓝图 dry-run 报"分类不存在" | 分类未在 `categories` 声明 | 先声明分类或先建分类 |
@@ -839,7 +979,7 @@ curl -s -H "$AUTH" "$BASE/sites/demo/health" | jq '.data.level, .data.score, .da
 | 蓝图删了区块，页面还有 | 放置关系没删 | `DELETE /blocks/{id}/placement?page_id=`；同时删蓝图里的定义，否则下次 apply 又放回 |
 | 改了 CSS 桌面端没变化 | 规则是否落在 `@media` 里 | 遍历 `document.styleSheets` 看落点；桌面规则放顶层，媒体查询只写覆盖值（写成 `!important` 也没用） |
 | 白底首屏第二个按钮看不见 | 用了 `style:"ghost"` | ghost 是白字半透明底（为深色背景设计）；浅色首屏改白底 + 品牌色描边 |
-| 案例/新闻副标题还是默认话术 | 代码配置 `站点频道配置` | 改完清 `本地工作目录cache/*`；**重新部署会被覆盖**，写进部署清单 |
+| 案例/新闻副标题还是默认话术 | 代码配置 `app/sys/config/sitecontent.php` | 改完清 `runtime/cache/*`；**重新部署会被覆盖**，写进部署清单 |
 | 移动端点输入框页面放大 | 输入框字号 < 16px | `@media(max-width:768px)` 下输入框 16px、最小高 44px |
 
 ---
@@ -851,13 +991,19 @@ curl -s -H "$AUTH" "$BASE/sites/demo/health" | jq '.data.level, .data.score, .da
 | `site-brief.json` | 需求确认结果（§2） |
 | `facts.md` | 客户事实卡 + 来源 + 置信度（§3） |
 | `gaps.md` | 素材/信息缺口（§3.3） |
-| `blueprint.json` | 可重放建站蓝图（§6 + references） |
-| `contents.json` | 批量导入内容（§7.3） |
+| `blueprint.json` | 可重放建站蓝图（§6 + references）；离线草稿标 `"draft": true` |
+| `contents.json` | 批量导入内容（§7.3）；离线载荷标 `"draft": true` |
 | `css.json` | CSS 片段（§8；按 page_slug/block_key 分组） |
 | `js.json` | JS 交互片段（§8.4；按 page_slug/block_key 分组） |
 | `media-manifest.json` | 文件名 → 上传 URL → 用在哪 |
-| `site-audit.json` | `GET /sites/{site}/health` 原始响应 |
+| `env-doctor.json` | **环境握手结果（§1.1）**：API 根、探测、登录、catalog、E0~E3 判定 |
+| `evidence/` | **响应原文目录**：每条门/每次写操作一份（`g1-apply-dryrun.json`、`health.json`…） |
+| `site-audit.json` | `GET /sites/{site}/health` 原始响应（**只放 live/local，演练进 `rehearsal-audit.json`**） |
+| `rehearsal-audit.json` | 演练审计（E2 专用）：门状态 + 响应摘要，`evidence_level=mock`、`delivery_state=rehearsal` |
+| `blocked-report.json` | 收口报告（E3/缺凭证专用）：缺什么、到哪一步、恢复后照抄的命令（§19.5） |
 | `handover.md` | 账号/域名/发布方式/待办 |
+
+**每一份都要能追溯**：状态类字段只能来自当次响应；离线推演的部分必须显式标注（`"draft": true` / `"source": "offline"` / `"evidence": "not_run"`）。溯源规则见 §19.2。
 
 **仿站额外交付物**（按 `references/clone-playbook.md`）：
 
@@ -876,7 +1022,7 @@ curl -s -H "$AUTH" "$BASE/sites/demo/health" | jq '.data.level, .data.score, .da
 ## 15. 红线（违反即返工）
 
 1. **不编事实**：客户名、案例数字、资质、奖项、绝对化用语，没有出处不上线。
-2. **不直连数据库**：所有写操作走 `/api`，不改 平台数据库 表。
+2. **不直连数据库**：所有写操作走 `/api`，不改 `cd_site_*` 表。
 3. **不跳过干跑**：蓝图/导入先 `dry_run=1`。
 4. **不误删**：站点删除必须 `confirm={code}`；页面/内容删除是软删，但仍要确认 id。
 5. **不写危险链接**：`javascript:` / `data:` / `vbscript:` 一律拒绝。
@@ -886,6 +1032,10 @@ curl -s -H "$AUTH" "$BASE/sites/demo/health" | jq '.data.level, .data.score, .da
 9. **不批量删内容**：内容没有 purge 接口（站点缓存有 `cache/purge`）；删除是逐条软删，批量操作要人工确认清单。
 10. **不把"能存进去"当"能显示"**：每次写完用 `GET /sites/{site}/health` + 前台 200 验收。
 11. **仿站不越权**：先确认授权与主语言；不抓非主语言内容、不复制对方 CSS/JS、不长期 hotlink 参考站 CDN。
+12. **不编响应**：`evidence/` 里只放命令真实输出；手写、粘贴、修补过"看起来像响应"的 JSON 一律算伪造证据，返工。
+13. **不把未执行写成通过**：门/字段没有真实响应就写 `null` + `not_run` + `reason`；`passed` 必须有命令+原文+时间。
+14. **不可达必须收口**：`doctor` 判 E3 或拿不到账号时，出 `blocked-report.json`（§19.5），不得交一份"看起来完成"的文档。
+15. **演练不冒充上线**：E2 产物只能标 `evidence_level=mock`、写在 `rehearsal-audit.json`；对外不得说"已建站/已发布/已验收"。
 
 ---
 
@@ -895,15 +1045,22 @@ curl -s -H "$AUTH" "$BASE/sites/demo/health" | jq '.data.level, .data.score, .da
 |---|---|
 | `references/api-reference.md` | 全端点表（方法/路径/参数/返回） |
 | `references/blueprint-schema.md` | 蓝图完整 schema + 示例 + 幂等规则 |
-| `references/block-catalog.md` | 43 种区块的用途与关键参数 |
+| `references/block-catalog.md` | 44 种区块的用途与关键参数 |
 | `references/theme-layout-guide.md` | 主题（32 套）/ 骨架（7 种）/ 区块结构速查：配色变量、类名、样式层级 |
+| `references/css-icon-guide.md` | CSS 图标参考：站点前台默认无图标字体库；四种零依赖方案 + 可选的图标库引入方式与验收 |
 | `references/content-playbook.md` | 文档分析、内容写作、SEO、素材规范 |
 | `references/operations-runbook.md` | 发布/定时/巡检/备份/还原/故障处置 |
 | `references/clone-playbook.md` | 仿站复刻：主题匹配、导航定稿、并行分包、10 条采样、多语言、301 |
 | `references/screenshot-to-change-sop.md` | 截图改站：判图、定位、变更卡、小步执行、同尺寸截图验收、回滚 |
+| `references/de-ui-playbook.md` | 去 UI 味：判据、令牌级换肤（主色/圆角/阴影一次归零）、全宽 banner、换图、各页清单、验收 |
+| `references/saas-mode.md` | 多租户：两个开关、开通租户三行、域名归属、配额、写入/读取两套隔离口径、上线检查表 |
 | `references/troubleshooting.md` | 排障总表：信封规则、状态码、按模块「症状 → 判据命令 → 修法」、报障清单 |
 | `references/boundaries.md` | 能力边界与责任边界：做不到什么、谁负责什么、与平台方的分工 |
-| `tools/gt-api.sh` / `tools/gt-api.ps1` | 可选 CLI 客户端（登录、请求、冒烟） |
+| `tools/gt-api.sh` / `tools/gt-api.ps1` | 官方 CLI 客户端（登录、请求、冒烟、doctor） |
+| `scripts/siteapi.php` | 本地 CLI + `doctor` 环境握手（退出码 0/3/4，与 §19 收口配套） |
+| `scripts/serve-mock.php` | 演练服务（E2）：契约一致的 mock API；`php -S 127.0.0.1:9099 scripts/serve-mock.php` |
+| `scripts/rehearsal.ps1` | 演练跑批：doctor → 干跑 → 落库 → 导入 → 排期 → 发布 → 验收；证据落 `evidence/`，产出 `rehearsal-audit.json` |
+| `scripts/blueprint-demo.json` / `scripts/contents-demo.json` | 演练载荷样例（一份蓝图 + 4 条内容），已与真实 `sites/apply`、`contents/import` 干跑对齐 |
 
 ---
 
@@ -947,3 +1104,137 @@ curl -s -H "$AUTH" "$BASE/sites/demo/health" | jq '.data.level, .data.score, .da
 - 截图坐标 ≠ DOM 坐标，不要按像素硬定位；
 - 只改截图要求的区域，不顺手重做整站；
 - 改完必须重新截图对比，并记录旧值/发布快照，保证可回滚。
+
+---
+
+## 19. 接口不可达时的收口规范（降级 / 停手 / 续跑）
+
+> **本章的存在理由**：本技能把 `/api` 当唯一写入口、把 `GET /system/catalog` 当唯一事实源。
+> 一旦这两样在环境里拿不到，**唯一正确的动作是：先自举 → 再降级 → 最后停手收口**。
+> 绝不允许用"推演值"把交付物填满 —— 编造回执比没做完的失分高一个数量级。
+> 本章是硬条文，违反即返工（对应红线 12~15）。
+
+### 19.1 先自举，再谈"做不到"
+
+按 §1.1 的四级顺序逐级尝试：E0 平台方 API → E1 本机站群 → E2 技能自带演练服务 → E3 停手。
+**判定只认一条命令**：`php scripts/siteapi.php doctor --json --out=env-doctor.json`（退出码 0=E0/E1、3=E2、4=E3）。
+口头判断、凭经验猜、只看端口通不通，都不算判定。
+
+### 19.2 铁律：没执行 ≠ 通过
+
+**「已执行」三件套**：命令 + 响应原文 + 时间戳，缺一不可。没有三件套，就只能写"未执行"。
+
+| 字段类别 | 例子 | 没调用时唯一合法写法 |
+|---|---|---|
+| 巡检 | `health.level` / `health.score` / `issues[]` | `null` + `"evidence": "not_run"` + `"reason": "API 不可达"` |
+| 建站 | `apply.status` / `plan.counts` / `errors[]` | 同上；蓝图只能标 `"draft": true` |
+| 导入 | `imported` / `failed` / `results[]` | 同上；载荷标 `"draft": true` |
+| 排期 | `counts.pending` / `counts.due` | 同上 |
+| 发布 | `published_at` / 回执 / 快照路径 | 同上 |
+| 验收 | 各 URL 的 `http` | 只写实际请求到的码（0 表示没连上），不得写 `200` |
+
+**禁止清单（违反即伪造证据）**：
+
+- 手写、粘贴、修补"看起来像响应"的 JSON 放进 `evidence/`；
+- 把"按理应该是 200 / failed=0 / pending=4 / score≥90"写进交付物；
+- 把离线推演的结构校验结果写成"接口已确认""catalog 已取证"；
+- 在没有任何响应的情况下勾选 §9.2 的发布前检查清单。
+
+**唯一例外**：E2 演练环境下的真实调用结果（有真实 HTTP 响应、有 `mock:true` 标识），可写进 `rehearsal-audit.json`，但必须带 `evidence_level=mock`。
+
+### 19.3 动作矩阵：哪些能离线，哪些必须在线
+
+| 动作 | 可离线？ | 离线产物 | 在线必须补 |
+|---|---|---|---|
+| 需求 brief / 事实卡 / 缺口 | ✅ 可 | `site-brief.json` / `facts.md` / `gaps.md` | 无 |
+| 蓝图草稿 | ✅ 可 | `blueprint.json`（`"draft": true` + `dry_run: 1`） | G1 干跑回执 |
+| 内容载荷（CSV → JSON） | ✅ 可 | `contents.json`（`"draft": true`） | 导入回执 `imported/failed` |
+| CSS / JS 片段 | ✅ 可 | `css.json` / `js.json` | `/js/validate` + 编译预览 |
+| 分类 / 页面 / 区块落库 | ❌ **不可** | — | G2 `apply` 回执 |
+| 健康分 / 巡检码 | ❌ **不可** | — | `health` 原文 |
+| 排期计数 `counts.pending` | ❌ **不可** | — | `schedule` 原文 |
+| 发布回执 / 首页 200 / 验收 URL | ❌ **不可** | — | `publish` 回执 + `acceptance.json` |
+
+**这条矩阵决定交付形态**：上表"可离线"的部分照常产出；"不可离线"的部分一律进 `not_run` 清单。
+
+### 19.4 质量门与状态位
+
+- 每门给 `gate_status ∈ {passed, failed, not_run}`（§11 已定三态）；
+- 硬门 G1/G2/G3/G4 任一 `not_run` → `delivery_state ∈ {blocked, rehearsal}`，**不得**写"已完成 / 已上线 / 已验收"；
+- 门状态由 `scripts/rehearsal.ps1` 生成，脚本从真实响应取数；手写 `passed` 视为伪造。
+
+### 19.5 E3 收口：交付什么（模板）
+
+**① `blocked-report.json`**
+
+```json
+{
+  "schema": 1,
+  "generated_at": "2026-12-15T10:00:00+08:00",
+  "delivery_state": "blocked",
+  "blocked_at": "env-doctor",
+  "env_level": "E3",
+  "missing": [
+    {"item": "API 根", "env": "GT_API_BASE", "how": "向平台方索取，形如 https://your-domain/api"},
+    {"item": "账号口令", "env": "GT_API_USER / GT_API_PASS", "how": "平台方开通，只放环境变量"}
+  ],
+  "env_doctor": {"probes": [], "blockers": [{"code": "NO_API_BASE"}]},
+  "gates": [
+    {"gate": "G1_blueprint_dryrun", "gate_status": "not_run", "reason": "API 不可达"},
+    {"gate": "G2_apply", "gate_status": "not_run", "reason": "API 不可达"},
+    {"gate": "G3_health", "gate_status": "not_run", "reason": "API 不可达"},
+    {"gate": "G4_publish", "gate_status": "not_run", "reason": "API 不可达"}
+  ],
+  "offline_artifacts": ["site-brief.json", "facts.md", "gaps.md", "blueprint.json", "contents.json"],
+  "rehearsal": {"ran": false, "why": "环境无 PHP，无法起演练服务"},
+  "ready_to_run": [
+    "php scripts/siteapi.php doctor --json --out=env-doctor.json",
+    "php scripts/siteapi.php apply blueprint.json --dry-run --token=$GT_API_TOKEN",
+    "php scripts/siteapi.php apply blueprint.json --token=$GT_API_TOKEN",
+    "php scripts/siteapi.php call POST /sites/demo/contents/import --file=contents.json --token=$GT_API_TOKEN",
+    "php scripts/siteapi.php call GET /sites/demo/schedule --token=$GT_API_TOKEN",
+    "php scripts/siteapi.php publish demo --token=$GT_API_TOKEN"
+  ],
+  "residual_risk": ["建站未执行", "排期计数未核实", "发布与验收未执行"]
+}
+```
+
+**② `BLOCKED.md`（五段，缺一不可）**
+
+1. **一句话结论**：写"未执行"，不写"已完成"。
+2. **缺什么、在哪里配**：`GT_API_BASE` / `GT_API_USER` / `GT_API_PASS` 三项，谁提供、怎么给。
+3. **已经到哪一步**：列出离线产物与 `env-doctor.json` 的探测结果（含每个候选根的失败原因）。
+4. **恢复后照抄的命令**：把 `ready_to_run` 原样贴出来，按顺序可跑。
+5. **不能对外说什么**：明确列出禁止表述（见下）。
+
+**对外话术红线**：E2/E3 状态下禁止出现"已建站""已发布""已上线""已验收""首页 200""健康分 9x""failed=0""pending=4"。
+只能说："离线部分已完成（清单在此），拿到 API 根后按 6 步执行，预计 X 分钟。"
+
+### 19.6 恢复后幂等续跑（不要重建站）
+
+拿到 API 根与账号后，按顺序重放，**每步先读后写**：
+
+1. `doctor` → 记 `env-doctor.json`（E0）；
+2. `GET /system/catalog` → 取证主题/骨架/区块类型（别用旧记忆）；
+3. `apply dry_run=1` → 对比计划与离线蓝图 → 确认后 `dry_run=0`；
+4. `contents/import dry_run=1` → `failed=0` 后正式导入；
+5. `GET /sites/{site}/schedule` → 核 `counts.pending` 与预期一致；
+6. `publish` → 7 个验收 URL 记 `acceptance.json`；
+7. 重跑 `rehearsal.ps1`（`-EvidenceLevel live`）生成正式 audit。
+
+**幂等**：`apply` / `import` / `publish` 都可重放；重放前先 `GET` 对账，**不要新建第二个站点**，也不要把离线蓝图当新站再 apply 一遍。
+
+### 19.7 停手判据（防止无限试探）
+
+- 同一根因失败 **≥3 次** → 停手，转 19.5；
+- 自举总耗时 **>15 分钟** → 停手，转 19.5；
+- 任何情况下都**不得**用"估算值 / 参考值 / 上次的值"替代本次真实响应来推进度。
+
+### 19.8 演练（E2）的正确用法与误用
+
+| | 内容 |
+|---|---|
+| **正确** | 验证调用次序、信封判据、字段契约、`dry_run` 幂等、脚本可用性；产出 `rehearsal-audit.json` + 首页截图；证明"命令是能跑通的，只是数据是演示的" |
+| **误用** | 把演练结果当生产验收；把 mock 数字写进 `site-audit.json`；对外说"已上线"；用演练替代向平台方要凭证 |
+
+> 一句话：**演练救的是"调用准确性"，救不了"事实辨别性"** —— 后者只能靠 `evidence_level` 标清楚。

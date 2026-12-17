@@ -1,5 +1,115 @@
 # 变更日志
 
+## v1.14.0 — 2026-12-18
+
+按产品经理评审优化首次接入体验：默认路径更清晰、凭据不在聊天中传递、doctor 输出收敛；接口与字段不变。
+
+新增/变更：
+
+- 新增 `START_HERE.md`（3 分钟入口、Agent 三件事汇报、体验验收标准）。
+- `SKILL.md` §0.2 按产品类型重写：Yigsite 单站默认推荐托管注册；本机安装标注技术用户；gtsites/AIwork 站群走平台开通。
+- `INSTALL.md` 重写站点来源与连接步骤；补本机 PHP 8.3+/初始账号/停止方式，托管注册成功页与 API 试用说明。
+- `scripts/siteapi.php` 新增 `connect`（本机环境变量/口令登录，token 落本地文件，不显示密码/token）；`doctor` 去重、站点限显 5 个、固定 Asia/Shanghai 时区。
+- `prompts.md`、`preflight-checklist.md`、`roles-quickstart.md` 同步接入话术、站点来源检查与安全提示；`tools/gt-api.*` 增 `onboard`。
+
+## v1.13.0 — 2026-12-18
+
+补齐「没有站点时怎么接入」的本机安装/托管注册/已有站群三条路径引导；接口与字段不变。
+
+新增：
+
+- `SKILL.md` §0.2「还没有 API 根或账号？先选站点来源」：Yigsite 本机安装、MostUI/q0p 托管注册、已有站群三条路径的链接、连接方式与固定话术。
+- `INSTALL.md` §0「先选站点来源」（本机安装 `http://localhost:9000/api` / 托管注册 `https://<站点域名>/api`）与 §0.1 连接准备。
+- `prompts.md` 增加本机安装、托管注册并连接的话术；`preflight-checklist.md` 增加「站点来源已确认」。
+- `scripts/siteapi.php`、`tools/gt-api.*` 新增 `onboard`；`doctor` 在缺 API 根/账号时输出本机安装与托管注册链接。
+- 托管站免费/轻量版默认未开放 API：技能提示登录后台「套餐与续费」领取 7 天试用或升级后再连接。
+
+## v1.12.0 — 2026-12-18
+
+补齐 API 能力发现与「每一步操作先给用户明确提示」；接口路径与既有字段保持兼容。
+
+新增：
+
+- `SKILL.md` §1.2「每一步操作提示」与 §1.3「权限错误码 → 直接对用户说」。
+- 能力发现：`GET /api/meta`、`GET /api/auth/me`（`product` / `is_super` / `tenant.api_enabled` / `sites[].level`）、`POST /api/auth/can`；OpenAPI `x-action-key` / `x-required-site-level`。
+- `references/api-reference.md`、`references/troubleshooting.md` 补权限/套餐错误码与站点档位；`scripts/siteapi.php`、`tools/gt-api.*` 的 `doctor` 输出产品/权限/站点档位，并新增 `meta` / `can` 命令。
+- `prompts.md` 新增「0 连接与权限（先问这些）」；`preflight-checklist.md` 新增连接与权限四项；`roles-quickstart.md` 同步。
+
+兼容性：新增接口/字段为可选扩展；旧版服务端缺少 `/meta`、`/auth/can` 或站点档位时给出降级提示并继续按原接口工作。
+
+## v1.11.1 — 2026-12-17
+
+修复 Skill 平台目录层级超限；接口、字段与功能不变。
+
+变更：
+
+- 移除 `scripts/samples/` 子目录嵌套（平台仅支持「根目录 / 二级目录 / 文件」两级目录结构）：
+  演练载荷 `blueprint-demo.json`、`contents-demo.json` 移到 `scripts/` 根目录；
+  `scripts/rehearsal.ps1` 的默认载荷路径与 `SKILL.md` §16 参考文件表同步更新。
+- `README.md` 目录树同步；版本号升至 1.11.1。
+
+## v1.11 — 2026-12-16
+
+同步自定义 3D 区块与 CSS 图标参考；接口与路径不变。
+
+新增：
+
+- `references/css-icon-guide.md`：站点前台默认不加载图标字体库时的四种零依赖图标方案
+  （单字/符号、纯 CSS 绘制、内联 SVG data URI、raw-html 内嵌 SVG）与 BMP 符号表、尺寸/对比度基线、常见坑、验收；
+  同时说明需要时如何显式引入图标库（`@font-face` 复用后台 Font Awesome 4.7 / 引入完整图标库 + 基础类 `fa`），
+  以及 `@import` 在片段拼接中可能被忽略、外链 CDN 风险与授权口径。
+- `raw-3d` 自定义 3D 区块（第 44 种）：只给画布 + 本地 three.js 运行时 + 手写 `code`（必填）、
+  `height`（360/480/600/screen）、`css_class`；不读任何产品字段。
+
+修订：
+
+- `references/block-catalog.md`、`blueprint-schema.md`、`boundaries.md`、`clone-playbook.md`、
+  `api-reference.md`、`theme-layout-guide.md`：区块总数口径 43 → 44，补 `raw-3d` 用法、边界、仿站与样式类 `.site-raw3d`。
+- `SKILL.md`：§8.7 图标说明参考与 §16 参考文件表登记；区块口径 43 → 44，补 `raw-3d` / `raw-html` 逃生舱分工。
+- `scripts/serve-mock.php`：mock catalog 补 `raw-3d` 契约（code / height / css_class）。
+- 任务路由补「图标不显示 / 给站点加图标」。
+
+## v1.10 — 2026-12-16
+
+新增多租户（SaaS）模式说明；接口与路径不变。
+
+新增：
+
+- `references/saas-mode.md`：一实例多租户的完整口径。
+  - **两个开关**：`TENANT_MODE`（single/multi，运行期强制）与 `TENANT_PROFILE`（saas/group，只改文案）；
+  - **开通租户三行**：`cd_tenant` + `cd_user` + `cd_tenant_member`，含 CLI `tenant init` 与手工 SQL 两种；
+  - **域名归属**：域名记在 `cd_site_domain`（不是 `cd_site.domain`），同一域名不能跨租户；
+  - **配额**：`sku_limit` / `plan_id` / `expire_date` 三个字段的语义与校验位置；
+  - **隔离口径**：写入靠显式 `tenant_id`、站群读取靠站点授权（`grantedSiteIds`）、后台 CRUD 靠 `data_scope_where`；
+  - 上线检查表 + 五条反例（都来自实测）。
+
+修订：
+
+- `SKILL.md`：任务路由新增「部署成 SaaS / 一实例多租户」；§16 参考文件表登记新文档。
+
+## v1.9 — 2026-12-16
+
+新增「去 UI 味」方法论；接口与路径不变。
+
+新增：
+
+- `references/de-ui-playbook.md`：客户说"像模板 / 有 UI 味 / 不像我们行业"时的完整打法。
+  - 六条判据帮你指出味道从哪来（紫色主色、胶囊、大圆角+投影、大留白、居中巨标题、图库摆拍图）；
+  - **令牌级换肤**：覆盖 `--color-brand*` / `--color-border` / `--radius-*` / `--shadow-*`，
+    一次干掉全站紫色与胶囊，比逐组件覆盖省 80% 工作量；
+  - 五个高频动作的可复制 CSS：全宽 banner（含负 margin 出血与遮罩）、标题左对齐（含 flex 换行陷阱）、
+    圆角/阴影归零（图片圆角常挂在父容器）、压留白（要压过 `sections-airy` 变体）、深色顶栏页脚；
+  - **换图优先于调色**：握手、纸飞机、山顶张臂这类图库图是"假"的最强信号，
+    给候选图拼 contact sheet 一次挑完，上传站内不 hotlink；
+  - 各页面清单（首页/内页/列表/详情/表单）+ 可用性边界 + 验收判据。
+- `scripts/build-manifest.php`：重建 `manifest.json`（版本 + 构建时间 + 每个文件的字节数与 SHA-256）。
+  版本默认从 CHANGELOG 第一行解析，也可 `--version=` 指定。
+
+修订：
+
+- `SKILL.md`：任务路由新增一行「客户说像模板/有 UI 味」→ 指向 `de-ui-playbook.md`；§16 参考文件表同步登记。
+- `manifest.json`：改为脚本生成，修正 v1.8 清单与磁盘实际文件不一致的问题（清单里列了已删除的 `PUBLISH.md`）。
+
 ## v1.8 — 2026-12-12
 
 补齐「上架就绪」物料与角色视角；接口与路径不变。

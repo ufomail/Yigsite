@@ -159,7 +159,7 @@
 | 产品与价格 | `spec-table` → `.site-spec`；`comparison-table` → `.site-table-wrap`；`pricing` → `.site-grid`；`pricing-toggle` → `.site-toggle`；`download` → `.site-downloads` |
 | 内容与富文本 | `rich-text` → `.site-prose`；`case-list` / `news-list` / `content-list` → `.site-grid` + `.site-card`；`gallery` → `.site-gallery`；`carousel` → `.site-carousel`；`video` → `.site-video`；`before-after` → `.site-ba`；`faq` → `.site-faq`；`accordion` → `.site-accordion`；`search` → `.site-search` |
 | 转化 | `cta` → `.site-cta`；`contact-form` → `.site-contact`；`map` → `.site-map`；`countdown` → `.site-countdown` |
-| 自定义 | `raw-html` → `.site-raw-html`（内容原样输出，样式由站点 CSS 负责） |
+| 自定义 | `raw-html` → `.site-raw-html`（内容原样输出，样式由站点 CSS 负责）；`raw-3d` → `.site-raw3d`（canvas 默认透明，高度由 `height` 选档，其余由代码/站点 CSS 决定） |
 
 > 多个区块共用 `.site-grid` / `.site-card` 时，给根元素加自定义类（`css_class` 参数）再写样式，
 > 例如 `css_class="case-grid"` → `.case-grid .site-card { … }`，避免影响同页其它区块。

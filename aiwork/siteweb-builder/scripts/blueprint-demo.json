@@ -1,0 +1,46 @@
+{
+  "dry_run": 0,
+  "mode": "merge",
+  "blueprint": {
+    "site": {"code": "demo", "name": "演练站", "seo_title": "演练站 - 契约联调"},
+    "categories": [
+      {"slug": "news", "name": "新闻", "sort": 1},
+      {"slug": "case", "name": "案例", "sort": 2},
+      {"slug": "product", "name": "产品", "sort": 3},
+      {"slug": "faq", "name": "问答", "sort": 4}
+    ],
+    "pages": [
+      {
+        "slug": "home",
+        "title": "首页",
+        "seo_title": "首页",
+        "is_home": 1,
+        "layout_key": "full-width",
+        "blocks": [
+          {"block_key": "nav-main", "block_type": "nav", "region": "header", "config": {}},
+          {"block_key": "hero-home", "block_type": "hero", "region": "main",
+           "config": {"title": "演练首屏", "subtitle": "契约联调用，非生产数据",
+                      "ctas": [{"text": "联系我们", "url": "/p/about", "style": "primary"}]}},
+          {"block_key": "text-home", "block_type": "rich-text", "region": "main",
+           "config": {"html": "<p>这是演练正文，用来验证首页能真实渲染出区块。</p>"}},
+          {"block_key": "cards-home", "block_type": "feature-grid", "region": "main", "sort": 2,
+           "config": {"items": [{"title": "建站", "desc": "蓝图落库"}, {"title": "内容", "desc": "批量导入"}]}}
+        ]
+      },
+      {
+        "slug": "about",
+        "title": "关于我们",
+        "seo_title": "关于我们",
+        "layout_key": "default",
+        "blocks": [
+          {"block_key": "about-intro", "block_type": "rich-text", "region": "main",
+           "config": {"title": "关于我们", "html": "<p>演练用简介，验证内页也能落区块。</p>"}}
+        ]
+      }
+    ],
+    "menus": {
+      "header": [{"title": "首页", "url": "/p/home"}, {"title": "关于", "url": "/p/about"}],
+      "footer": [{"title": "关于", "url": "/p/about"}]
+    }
+  }
+}

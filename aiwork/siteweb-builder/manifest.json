@@ -1,153 +1,189 @@
 {
-  "name": "siteweb-builder",
-  "version": "1.8.0",
-  "built_at": "2026-12-12T01:24:35+0800",
-  "file_count": 29,
-  "files": [
-    {
-      "path": ".gitignore",
-      "bytes": 83,
-      "sha256": "e61d624a8848bc93027677894def10cde33c0efc118c4354bc30b7a67a922986"
-    },
-    {
-      "path": "CHANGELOG.md",
-      "bytes": 12451,
-      "sha256": "3eb33a12959eec59fc4a45f7558589884e8c85f7471f6682877886a51d610132"
-    },
-    {
-      "path": "INSTALL.md",
-      "bytes": 4901,
-      "sha256": "cd683b15e70016c5b9eeed0780c4d223f999ec65f1df819235ccf3a0ac3650bf"
-    },
-    {
-      "path": "LICENSE",
-      "bytes": 2499,
-      "sha256": "ce1bb5b31e26438da79add08c836150b265cb2f74719b5c145a0b7c5ec63ab2d"
-    },
-    {
-      "path": "PUBLISH.md",
-      "bytes": 3841,
-      "sha256": "bf352edfb433d23a2644a28cb72697c496307507c58934d5afce9e071b966dfe"
-    },
-    {
-      "path": "README.md",
-      "bytes": 8327,
-      "sha256": "5cc1a91acbb346389ad7f7b9dd668d5b339d3bab7a28a16c2a5d43af26ec9527"
-    },
-    {
-      "path": "SKILL.md",
-      "bytes": 52657,
-      "sha256": "5fdf05111df36c1c85995356b0c31d06a3e9f118dce767cb59f3460fcceccef8"
-    },
-    {
-      "path": "SUPPORT.md",
-      "bytes": 3024,
-      "sha256": "eeaa84cbb00f739dfcf9ba8ef203ff4ee0b19139fe8ef43a8a064bda5d9dc57a"
-    },
-    {
-      "path": "config.example.env",
-      "bytes": 840,
-      "sha256": "4ad16c99bcb4c7a121a35d31906db39ccb112a51af89bdfb12151b3bc5466506"
-    },
-    {
-      "path": "examples/blueprint-company-5p.json",
-      "bytes": 10651,
-      "sha256": "ed98d66b9b45f688a7b36d02f9ed47bc5a2fdc6662ab94a0fcadd3e5a4911e03"
-    },
-    {
-      "path": "examples/blueprint-minimal.json",
-      "bytes": 2127,
-      "sha256": "8eb5f88b0eedb6d0482b19128785c052404b68867e81476bf4183e4fad313e03"
-    },
-    {
-      "path": "examples/blueprint-with-content.json",
-      "bytes": 6170,
-      "sha256": "1a44d3650617926ad58305d9fa2c530e34f6f9a5ddb8fb38cabc928628ca362a"
-    },
-    {
-      "path": "handover.md",
-      "bytes": 3146,
-      "sha256": "042c77207ea04497d803dc3f6f44794de5703ed3e5f0b751fbeefc95d590e838"
-    },
-    {
-      "path": "preflight-checklist.md",
-      "bytes": 3970,
-      "sha256": "1a590b82bf077f8dc4b80f82bb54d613035d8cb72391b5faa73980ef879cda92"
-    },
-    {
-      "path": "prompts.md",
-      "bytes": 5058,
-      "sha256": "c820769623f638933d3f755aabd599cb03a80a5f6bf8064cf68670a868435e75"
-    },
-    {
-      "path": "references/api-reference.md",
-      "bytes": 18462,
-      "sha256": "7345c6e87fdec0452b0b38c3eaeca7806af66371b541dceb79286c0c5a5098a9"
-    },
-    {
-      "path": "references/block-catalog.md",
-      "bytes": 10580,
-      "sha256": "d96b249c1e18a5d3e8180a59887cfa2763b441dc38430b85f46c8e8384b33404"
-    },
-    {
-      "path": "references/blueprint-schema.md",
-      "bytes": 13372,
-      "sha256": "9b60695fc2694c3ef971429c16f0e2b5e766574042730ade8af1894a096065eb"
-    },
-    {
-      "path": "references/boundaries.md",
-      "bytes": 4594,
-      "sha256": "c20fff0861a1758a73ed13a96cdecf5553d93b30571b99062768b4afc7325a15"
-    },
-    {
-      "path": "references/clone-playbook.md",
-      "bytes": 13378,
-      "sha256": "3e672574be1cd37fe476a054d9233b97e632347f92ee37e1751a5ae7d9d88cba"
-    },
-    {
-      "path": "references/content-playbook.md",
-      "bytes": 14342,
-      "sha256": "dad2f78ddd2584900cdd7c3cbe925c2549e0e2b4f8d55f39844ddc46efc61816"
-    },
-    {
-      "path": "references/operations-runbook.md",
-      "bytes": 10671,
-      "sha256": "3a37e5125bd7885f4859265c8ca67118d05fe6d7e056bafe221317545d6d7a40"
-    },
-    {
-      "path": "references/screenshot-to-change-sop.md",
-      "bytes": 9903,
-      "sha256": "5f48ebacadf8e9134cde1493fb56b0e14c63b26c1a5399abcd7edc6fdc8394d2"
-    },
-    {
-      "path": "references/theme-layout-guide.md",
-      "bytes": 13723,
-      "sha256": "689488872a7a97cf2a95b835087469a85dbd9b7c8d555bafa6d6ed92e0ba3d63"
-    },
-    {
-      "path": "references/troubleshooting.md",
-      "bytes": 7071,
-      "sha256": "fa54073cb10fe2328b915338e1b86d33e9a9e3fdf5eeb3573bb7777b918f431c"
-    },
-    {
-      "path": "roles-quickstart.md",
-      "bytes": 3619,
-      "sha256": "069e33448211f32f7284f84aa90fb79ec85ae0bb4a62838cf9df9836e3e1c4b9"
-    },
-    {
-      "path": "tools/gt-api.ps1",
-      "bytes": 7897,
-      "sha256": "598e7e05c14a396b68427a02d06fcf5387688cf9a7e41fbbca1c770f0a54227e"
-    },
-    {
-      "path": "tools/gt-api.sh",
-      "bytes": 4966,
-      "sha256": "dc5153da79e9238eb642ebc3b4193bf3afcb4017a42e8a8350f5f74dda2688d0"
-    },
-    {
-      "path": "upgrade.md",
-      "bytes": 4205,
-      "sha256": "7cb2df2f4bc82e7ba50f262ec68cb8647e1a0d54afceb0826d85f6b8fdff717e"
-    }
-  ]
+    "name": "siteweb-builder",
+    "version": "1.14.0",
+    "built_at": "2026-12-18T02:40:38+08:00",
+    "file_count": 36,
+    "total_bytes": 432418,
+    "files": [
+        {
+            "path": "CHANGELOG.md",
+            "bytes": 20006,
+            "sha256": "247dc9beca7d04fac8d6c3e7d98b57b60846b96d6bb237bef01dadb405b1962c"
+        },
+        {
+            "path": "INSTALL.md",
+            "bytes": 8076,
+            "sha256": "a53d56bf90eee3b5254d42d85e69f652b19c791021ea8c2b070d9991dce8d1fc"
+        },
+        {
+            "path": "README.md",
+            "bytes": 11886,
+            "sha256": "4a0d374a331d1927b2352a28538a4570d902eb07fcff01c135a043ae416a2d3d"
+        },
+        {
+            "path": "SKILL.md",
+            "bytes": 78909,
+            "sha256": "42d61c659dc2f16da3283b456f7d8f30b5c50c7796206a0f141b46cb68781957"
+        },
+        {
+            "path": "START_HERE.md",
+            "bytes": 3267,
+            "sha256": "32e9fdf9080ae499557dfb0c06228bd6407ec8a03d0fb6b281a182abd243e5c8"
+        },
+        {
+            "path": "SUPPORT.md",
+            "bytes": 3108,
+            "sha256": "58237d512e9bbb38ed67da45c337e9a951364b2a1011cf31baae5ded2649d028"
+        },
+        {
+            "path": "config.example.env",
+            "bytes": 858,
+            "sha256": "df773589a6350eff43e25fc6d9e40485932dd12307dee4b5b45eeb312e7a75ab"
+        },
+        {
+            "path": "examples/blueprint-company-5p.json",
+            "bytes": 10947,
+            "sha256": "bab8660e85bc0332d5dfb83f660fed64aa0a3d1163a025b77ddf4fb16652508a"
+        },
+        {
+            "path": "examples/blueprint-minimal.json",
+            "bytes": 2203,
+            "sha256": "23dfc591ecacb46acf995b62889a2f159d7a78aed5fb1229ad953669193afaf6"
+        },
+        {
+            "path": "examples/blueprint-with-content.json",
+            "bytes": 6343,
+            "sha256": "7aadba1467edc27956e42a2f7866592277aea2dc5e69bf57e936f071daee795e"
+        },
+        {
+            "path": "handover.md",
+            "bytes": 3244,
+            "sha256": "8f4eebf5d89a01e1d144177c9339129c2a7adccba7aad23cf486f202063cb844"
+        },
+        {
+            "path": "preflight-checklist.md",
+            "bytes": 4834,
+            "sha256": "df69970e5ef17a20ec38921138ae11b54ee426b9d0d1144dce334eaf8c33ed12"
+        },
+        {
+            "path": "prompts.md",
+            "bytes": 8176,
+            "sha256": "d98aeb4b77d4a56cb695f1bb7c0149cd5c45c4575bb0b360608dff9ea8ab9c33"
+        },
+        {
+            "path": "references/api-reference.md",
+            "bytes": 21536,
+            "sha256": "ac179981bbb3ae7f1cf484c9f11b1ef90443dba036b35feb209a3a436a07b618"
+        },
+        {
+            "path": "references/block-catalog.md",
+            "bytes": 11478,
+            "sha256": "e2a85aaa2f4b62943b671b323bc17200df2e8850e2838c0faa250c013d5a2f68"
+        },
+        {
+            "path": "references/blueprint-schema.md",
+            "bytes": 13822,
+            "sha256": "3f324c9d719269f04d0e28b905268467e22ea823970e7c90577868a564c970b3"
+        },
+        {
+            "path": "references/boundaries.md",
+            "bytes": 5974,
+            "sha256": "dd49f44b04bdf1f6debb70fe959922232b33c0ba531f3e64857e8042e41c86dc"
+        },
+        {
+            "path": "references/clone-playbook.md",
+            "bytes": 13716,
+            "sha256": "f24a4e298eaf4a6a242d2ac53a617711eee08eed0494a2c25b0ca021b7cc5ae6"
+        },
+        {
+            "path": "references/content-playbook.md",
+            "bytes": 14598,
+            "sha256": "9596f69b0f622a929a01dad3b2b3b1610211651e1bb4a4671fac29d9734004fc"
+        },
+        {
+            "path": "references/css-icon-guide.md",
+            "bytes": 13002,
+            "sha256": "9d27a93a3d2b32036292b94defd2b4a77108915d479fa4efdf7ae9ff219fdacc"
+        },
+        {
+            "path": "references/de-ui-playbook.md",
+            "bytes": 8798,
+            "sha256": "11582788f6a1b95d480070c45d023d27940e7a959d68feaf8cbc57fdabc5fec9"
+        },
+        {
+            "path": "references/operations-runbook.md",
+            "bytes": 10885,
+            "sha256": "ed5064a82decdf53d8120dd6216a72263b377bfd580bbec980b235bfd8578f8d"
+        },
+        {
+            "path": "references/saas-mode.md",
+            "bytes": 6380,
+            "sha256": "f860b2e5636c2dd5554eb952e1e611ec08ae2af55f3289b9b1a6732bba028dd8"
+        },
+        {
+            "path": "references/screenshot-to-change-sop.md",
+            "bytes": 10124,
+            "sha256": "121dc5c1caa818a92b6083ba95b59725fa72d66e8e8ba87a8d9d9c301afb2509"
+        },
+        {
+            "path": "references/theme-layout-guide.md",
+            "bytes": 14051,
+            "sha256": "eda646d8c0ad2d3182cd54ff9e798c4d55b75a1d5c51117fb1299a2298bd6e52"
+        },
+        {
+            "path": "references/troubleshooting.md",
+            "bytes": 10494,
+            "sha256": "702469cf1b9ee4d7259791f1d33e2cb3f00a8db943511ac3c4568742b8173c46"
+        },
+        {
+            "path": "roles-quickstart.md",
+            "bytes": 4172,
+            "sha256": "d748dba69dc6ea188d26345eb8ade1cf504f3f9a96e5c60b449791208298267b"
+        },
+        {
+            "path": "scripts/blueprint-demo.json",
+            "bytes": 1925,
+            "sha256": "ec0b2286aab7acc1c5b9638a05a2922708326a01632f23502ea66414d9f55961"
+        },
+        {
+            "path": "scripts/build-manifest.php",
+            "bytes": 2879,
+            "sha256": "238cf70bdf435ffef82f82c4d2b4e3e40fb84771c739913673363f2cb167907b"
+        },
+        {
+            "path": "scripts/contents-demo.json",
+            "bytes": 1017,
+            "sha256": "579c8d780766593e8ea3d4cca3d7faddc917f0c94ad8b93d4fad004d33b383bd"
+        },
+        {
+            "path": "scripts/rehearsal.ps1",
+            "bytes": 11167,
+            "sha256": "971d9588e3a350b5044b3c1de56a4a1f2c44b569567fb482fb3a47559f2ab27d"
+        },
+        {
+            "path": "scripts/serve-mock.php",
+            "bytes": 35307,
+            "sha256": "d276d6a7a55e891bbb77abed4bf2c0f5997e46b2d069ace75b9cac4df701bb85"
+        },
+        {
+            "path": "scripts/siteapi.php",
+            "bytes": 37606,
+            "sha256": "1dfcfbf217d6cf0e660ff6785a515794180f5e8269f40e9c94dc16c31ca159b6"
+        },
+        {
+            "path": "tools/gt-api.ps1",
+            "bytes": 10290,
+            "sha256": "79ca035f7766b0bc62abd1b16a114d0665227932c584944a9b8c54c2e91f0eb4"
+        },
+        {
+            "path": "tools/gt-api.sh",
+            "bytes": 7035,
+            "sha256": "f6417a3d2adb1e2f97c4027a21515e04fcf302cc826cb33bd6ebf5d2f073cea1"
+        },
+        {
+            "path": "upgrade.md",
+            "bytes": 4305,
+            "sha256": "acdefff1fbdcc8dffb7451c97faca515481f5c7fd5e13fb05bc69de6bcb6c431"
+        }
+    ]
 }

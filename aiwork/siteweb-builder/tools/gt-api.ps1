@@ -1,7 +1,8 @@
-# siteweb-builder - API client for Windows (login / request / smoke / doctor / check / upload)
+# siteweb-builder - API client for Windows (login / request / smoke / doctor / can / check / upload)
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File tools\gt-api.ps1 smoke
 #   powershell -ExecutionPolicy Bypass -File tools\gt-api.ps1 doctor
+#   powershell -ExecutionPolicy Bypass -File tools\gt-api.ps1 can <site> <action>
 #   powershell -ExecutionPolicy Bypass -File tools\gt-api.ps1 check .\blueprint.json
 #   powershell -ExecutionPolicy Bypass -File tools\gt-api.ps1 upload <site> <file>
 # NOTE: this file is intentionally ASCII-only. Windows PowerShell 5.1 reads a
@@ -31,7 +32,23 @@ if ($env:GT_API_CONFIG) {
     }
 }
 
-if (-not $env:GT_API_BASE) { throw "GT_API_BASE is not set. Example: `$env:GT_API_BASE='https://your-domain/api'" }
+if ($Command.ToLower() -eq "onboard") {
+    Write-Output "No API base or account yet? Choose one onboarding path:"
+    Write-Output "A. Local install (Yigsite open-source single site; PHP 8.3+ required):"
+    Write-Output "   - Download/clone: https://github.com/ufomail/Yigsite"
+    Write-Output "   - Install guide: https://yigsite.cn/p/install"
+    Write-Output "   - Start: php think run -p 9000"
+    Write-Output "   - Admin: http://localhost:9000/admin/Login/index ; API base: http://localhost:9000/api"
+    Write-Output "B. Hosted signup (no server needed):"
+    Write-Output "   - Overseas: https://platform.mostui.com/signup"
+    Write-Output "   - Mainland China (ICP): https://q0p.top/signup"
+    Write-Output "   - After signup use https://<your-site>/api ; free/lite plans must claim API trial or upgrade in the site admin"
+    Write-Output "C. Existing gtsites / AIwork site group: ask the platform for API base and account"
+    Write-Output "Then: `$env:GT_API_BASE='...'; `$env:GT_API_USER='...'; `$env:GT_API_PASS='...'; .\gt-api.ps1 doctor"
+    return
+}
+
+if (-not $env:GT_API_BASE) { throw "GT_API_BASE is not set. Example: `$env:GT_API_BASE='https://your-domain/api'; run 'gt-api.ps1 onboard' if you have no site yet" }
 $Base = $env:GT_API_BASE.TrimEnd('/')
 $TokenFile = if ($env:GT_API_TOKEN_FILE) { $env:GT_API_TOKEN_FILE } else { ".\.gt-api-token" }
 
@@ -113,10 +130,21 @@ switch ($Command.ToLower()) {
         Write-Output "== 1/5 service health (public)"
         Invoke-RestMethod -Method Get -Uri "$Base/system/health" | ConvertTo-Json -Depth 5
 
-        Write-Output "== 2/5 account and managed sites"
+        Write-Output "== 2/5 product and account permissions"
+        Write-Output "   [product] /meta:"
+        Invoke-RestMethod -Method Get -Uri "$Base/meta" | ConvertTo-Json -Depth 6
         $me = Invoke-RestMethod -Method Get -Uri "$Base/auth/me" -Headers @{ Authorization = "Bearer $tok" }
         $me | ConvertTo-Json -Depth 6
         if (-not $me.data.sites) { Write-Output "  ! no sites in response - the account may have no site grant"; $ok = $false }
+        if ($me.data.tenant -and $me.data.tenant.api_enabled -eq $false) {
+            Write-Output "  ! API is not enabled for this plan: open the site admin 'Plan and renewal' to start trial or upgrade; do not retry login"
+            $ok = $false
+        }
+        if ($me.data.sites) {
+            Write-Output "  -> site levels are in sites[].level (1=read / 2=write / 3=admin); run 'can <site> <action>' before writing"
+        } else {
+            Write-Output "  -> legacy server may not return site levels; check /sites and /system/openapi manually"
+        }
 
         Write-Output "== 3/5 contract fingerprint (openapi is authoritative)"
         $oa = Invoke-WebRequest -Method Get -Uri "$Base/system/openapi" -UseBasicParsing
@@ -153,7 +181,13 @@ switch ($Command.ToLower()) {
         }
 
         Write-Output ""
-        if ($ok) { Write-Output "== doctor: OK (no blockers)" } else { Write-Output "== doctor: warnings above (see !)" }
+        if ($ok) { Write-Output "== doctor: OK (no blockers)" } else { Write-Output "== doctor: warnings above (see !; fix before continuing)" }
+        Write-Output "== next: confirm the target site, run 'can <site> <action>' before writing, and tell the user the current state and next step"
+    }
+    "can" {
+        if (-not $Arg1 -or -not $Arg2) { throw "Usage: gt-api.ps1 can <site> <action>" }
+        $body = @{ site = $Arg1; action = $Arg2 } | ConvertTo-Json -Compress
+        Invoke-GtRequest -Method Post -Uri "$Base/auth/can" -Json $body | ConvertTo-Json -Depth 8
     }
     "check" {
         if (-not $Arg1) { throw "Usage: gt-api.ps1 check <blueprint.json>" }
@@ -162,5 +196,5 @@ switch ($Command.ToLower()) {
         $dry = [regex]::Replace($raw, '"dry_run"\s*:\s*0', '"dry_run": 1')
         Invoke-GtRequest -Method Post -Uri "$Base/sites/apply" -Json $dry | ConvertTo-Json -Depth 10
     }
-    default { throw "Usage: gt-api.ps1 smoke|doctor|check <blueprint.json>|login|get <path>|post <path> '<json>'|upload <site> <file>" }
+    default { throw "Usage: gt-api.ps1 onboard|smoke|doctor|can <site> <action>|check <blueprint.json>|login|get <path>|post <path> '<json>'|upload <site> <file>" }
 }
