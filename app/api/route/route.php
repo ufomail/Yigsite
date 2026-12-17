@@ -33,10 +33,12 @@ $delete = static fn (string $rule, string $route) => Route::delete($rule, $route
 
 // ── 首页/文档 ───────────────────────────────────────────────────────────
 $get('/', 'System/catalog');
+$get('meta', 'System/meta');
 
 // ── 认证 ───────────────────────────────────────────────────────────────
 $post('auth/login', 'AuthApi/login');
 $get('auth/me', 'AuthApi/me');
+$post('auth/can', 'AuthApi/can');
 $post('auth/logout', 'AuthApi/logout');
 $post('auth/refresh', 'AuthApi/refresh');
 

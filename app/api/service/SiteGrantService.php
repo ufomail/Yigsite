@@ -27,6 +27,7 @@
 
 namespace app\api\service;
 
+use base\ApiException;
 use data\model\Site;
 use data\model\SiteUser;
 
@@ -165,7 +166,7 @@ class SiteGrantService
     {
         $key = strtolower(trim($controller)) . '/' . strtolower(trim($action));
         if (!array_key_exists($key, self::LEVELS)) {
-            throw new \RuntimeException('站点域动作未登记授权等级：' . $key);
+            throw new ApiException('站点域动作未登记授权等级：' . $key, 'ACTION_UNKNOWN');
         }
 
         return self::LEVELS[$key];
@@ -227,7 +228,10 @@ class SiteGrantService
     public static function assertSuper(string $uid): void
     {
         if (!self::isSuper($uid)) {
-            throw new \RuntimeException('该操作仅限管理员');
+            throw new ApiException('该操作仅限管理员', 'SUPER_ONLY', [
+                'required_level'      => self::L_SUPER,
+                'required_level_name' => self::levelName(self::L_SUPER),
+            ]);
         }
     }
 
@@ -249,20 +253,31 @@ class SiteGrantService
             return;
         }
         if ($need >= self::L_SUPER) {
-            throw new \RuntimeException('该操作仅限管理员');
+            throw new ApiException('该操作仅限管理员', 'SUPER_ONLY', [
+                'required_level'      => self::L_SUPER,
+                'required_level_name' => self::levelName(self::L_SUPER),
+            ]);
         }
         if ($uid === '') {
-            throw new \RuntimeException('登录状态已失效，请重新登录');
+            throw new ApiException('登录状态已失效，请重新登录', 'AUTH_REQUIRED');
         }
 
         $level = self::levelOf($uid, $siteId);
         if ($level === 0) {
-            throw new \RuntimeException('站点不存在或无权操作');
+            throw new ApiException('站点不存在或无权操作', 'SITE_FORBIDDEN');
         }
         if ($level < $need) {
-            throw new \RuntimeException(
+            throw new ApiException(
                 '当前账号对该站点的权限不足（' . self::levelName($level) . '），该操作需要'
-                . self::levelName($need) . '档'
+                . self::levelName($need) . '档',
+                'SITE_LEVEL_REQUIRED',
+                [
+                    'site_id'             => $siteId,
+                    'required_level'      => $need,
+                    'required_level_name' => self::levelName($need),
+                    'current_level'       => $level,
+                    'current_level_name'  => self::levelName($level),
+                ]
             );
         }
     }

@@ -15,6 +15,7 @@
 namespace app\api\controller;
 
 use app\api\service\SiteApiService;
+use base\ApiProduct;
 use think\facade\Db;
 
 class System extends Common
@@ -136,6 +137,32 @@ class System extends Common
                     'custom_js'  => '/Js/site?page={slug}（page 可为 category/detail/search）',
                 ],
                 'js_scopes' => ['global', 'page', 'category', 'detail', 'search'],
+            ],
+        ]);
+    }
+
+    /**
+     * 产品身份与权限模型元数据
+     *
+     * GET /api/meta
+     *
+     * 公开接口：先告诉客户端“这是什么产品、有哪些能力、权限档位怎么定义”，
+     * 再让客户端读 /system/openapi 的 x-action-key / x-required-site-level；
+     * 登录后用 /auth/me 获取当前账号的实际站点档位与超管标记。
+     *
+     * @return \think\response\Json
+     */
+    public function meta()
+    {
+        return json([
+            'status' => $this->successCode,
+            'msg'    => 'ok',
+            'data'   => [
+                'product'          => ApiProduct::info(),
+                'features'         => ApiProduct::features(),
+                'permission_model' => ApiProduct::permissionModel(),
+                'endpoints'        => ApiProduct::endpoints(),
+                'errors'           => ApiProduct::errorModel(),
             ],
         ]);
     }

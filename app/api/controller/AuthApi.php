@@ -19,6 +19,8 @@
 namespace app\api\controller;
 
 use app\api\service\SiteGrantService;
+use base\ApiException;
+use base\ApiProduct;
 use base\miniapp\TokenService;
 use think\exception\ValidateException;
 use think\facade\Db;
@@ -92,12 +94,18 @@ class AuthApi extends Api
 
             event('LoginLog', $user);
 
+            $context = $this->accountContext($uid);
+
             return $this->ajaxReturn($this->successCode, '登录成功', [
                 'token'      => $token,
                 'token_type' => 'raw',   // 直接放在 Authorization 头，前缀 Bearer 也兼容
                 'expires_in' => (int) app_cfg(null, 'jwt_expire', 7200),
                 'user'       => $this->publicUser($user, $cfg),
-                'sites'      => $this->siteOptions($uid),
+                'product'    => $context['product'],
+                'is_super'   => $context['is_super'],
+                'global_capabilities' => $context['global_capabilities'],
+                'tenant'     => $context['tenant'],
+                'sites'      => $context['sites'],
             ], $token);
         });
     }
@@ -115,9 +123,15 @@ class AuthApi extends Api
             $cfg  = app_login_cfg();
             $user = $this->request->user ?? [];
 
+            $context = $this->accountContext($this->userId());
+
             return $this->ajaxReturn($this->successCode, 'ok', [
-                'user'  => $this->publicUser(is_array($user) ? $user : [], $cfg),
-                'sites' => $this->siteOptions($this->userId()),
+                'user'       => $this->publicUser(is_array($user) ? $user : [], $cfg),
+                'product'    => $context['product'],
+                'is_super'   => $context['is_super'],
+                'global_capabilities' => $context['global_capabilities'],
+                'tenant'     => $context['tenant'],
+                'sites'      => $context['sites'],
             ]);
         });
     }
@@ -184,6 +198,122 @@ class AuthApi extends Api
     }
 
     /**
+     * 操作权限预检
+     *
+     * POST /api/auth/can
+     * Body: {"site":"kesui","action":"page/update"}（动作同时兼容 page.update）
+     *
+     * 返回 allowed/required_level/current_level 等结构化结果；
+     * 这是“查询”接口，成功时 HTTP/信封仍为 200，无权限时 allowed=false + code。
+     * 真正的写操作仍由各业务接口的服务端守卫做最终校验。
+     *
+     * @return \think\response\Json
+     */
+    public function can()
+    {
+        return $this->run(function () {
+            $uid     = $this->userId();
+            $siteKey = trim($this->str('site'));
+            $rawAct  = strtolower(trim($this->str('action')));
+            if ($siteKey === '') {
+                throw new ValidateException('缺少 site');
+            }
+            if ($rawAct === '') {
+                throw new ValidateException('缺少 action');
+            }
+
+            $actionKey = str_replace('.', '/', $rawAct);
+            $parts     = explode('/', $actionKey, 2);
+            if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+                throw new ApiException('动作格式应为 controller/action 或 controller.action：' . $rawAct, 'ACTION_UNKNOWN');
+            }
+            $need = SiteGrantService::levelFor($parts[0], $parts[1]);
+
+            $isSuper = SiteGrantService::isSuper($uid);
+            $site    = \app\api\service\SiteApiService::findSite($siteKey, false);
+            $current = 0;
+            if ($site !== null) {
+                $current = $isSuper ? SiteGrantService::L_ADMIN : SiteGrantService::levelOf($uid, (int) $site->id);
+            }
+
+            $data = [
+                'allowed'             => false,
+                'action'              => $parts[0] . '/' . $parts[1],
+                'site'                => $site ? [
+                    'id'   => (int) $site->id,
+                    'code' => (string) $site->code,
+                    'name' => (string) $site->name,
+                ] : ['key' => $siteKey],
+                'is_super'            => $isSuper,
+                'required_level'      => $need,
+                'required_level_name' => SiteGrantService::levelName($need),
+                'current_level'       => $current,
+                'current_level_name'  => $current > 0 ? SiteGrantService::levelName($current) : '无授权',
+                'code'                => null,
+                'reason'              => null,
+            ];
+
+            if ($site === null) {
+                $data['code']   = 'SITE_FORBIDDEN';
+                $data['reason'] = '站点不存在或无权操作';
+                return $this->ok($data, '无权限');
+            }
+
+            if (!ApiProduct::apiEnabled($uid)) {
+                $data['code']   = 'FEATURE_NOT_ENABLED';
+                $data['reason'] = '当前产品/套餐未开放 API';
+                return $this->ok($data, '未开放 API');
+            }
+
+            if ($need >= SiteGrantService::L_SUPER && !$isSuper) {
+                $data['code']   = 'SUPER_ONLY';
+                $data['reason'] = '该操作仅限管理员';
+                return $this->ok($data, '无权限');
+            }
+
+            if ($isSuper) {
+                $data['allowed'] = true;
+                return $this->ok($data, '允许');
+            }
+
+            if ($current === 0) {
+                $data['code']   = 'SITE_FORBIDDEN';
+                $data['reason'] = '站点不存在或无权操作';
+                return $this->ok($data, '无权限');
+            }
+
+            if ($current < $need) {
+                $data['code']   = 'SITE_LEVEL_REQUIRED';
+                $data['reason'] = '当前账号对该站点的权限不足（' . SiteGrantService::levelName($current)
+                    . '），该操作需要' . SiteGrantService::levelName($need) . '档';
+                return $this->ok($data, '权限不足');
+            }
+
+            $data['allowed'] = true;
+            return $this->ok($data, '允许');
+        });
+    }
+
+    /**
+     * 当前账号的产品身份、权限与站点上下文
+     *
+     * @param string $uid
+     * @return array
+     */
+    private function accountContext(string $uid): array
+    {
+        $isSuper = SiteGrantService::isSuper($uid);
+
+        return [
+            'product'             => ApiProduct::info(),
+            'is_super'            => $isSuper,
+            'global_capabilities' => ApiProduct::globalCapabilities($isSuper),
+            'tenant'              => ApiProduct::tenantInfo($uid),
+            'sites'               => $this->siteOptions($uid),
+        ];
+    }
+
+    /**
      * 当前账号可管理的站点（2026-12-03 起按站点授权收窄：超管=全部启用站点，普通账号=被授权站点）
      *
      * @param string $uid 当前登录账号主键
@@ -191,11 +321,17 @@ class AuthApi extends Api
      */
     private function siteOptions(string $uid): array
     {
-        $rows = SiteGrantService::grantedSites($uid, true);
+        $rows    = SiteGrantService::grantedSites($uid, true);
+        $isSuper = SiteGrantService::isSuper($uid);
 
         foreach ($rows as &$row) {
             $model = \data\model\Site::find((int) $row['id']);
             $row['urls'] = $model ? \app\api\service\SiteApiService::siteUrls($model) : [];
+            // 站点档位：超管等价于管理档；普通账号读取 cd_site_user.level
+            $level = $isSuper ? SiteGrantService::L_ADMIN : SiteGrantService::levelOf($uid, (int) $row['id']);
+            $row['level']        = $level;
+            $row['level_name']   = SiteGrantService::levelName($level);
+            $row['capabilities'] = ApiProduct::siteCapabilities($level, $isSuper);
         }
         unset($row);
 

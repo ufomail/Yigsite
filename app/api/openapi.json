@@ -3,7 +3,12 @@
     "info": {
         "title": "api · 站点管理接口",
         "version": "1.0.0",
-        "description": "面向 AI Agent 与外部程序的站点管理 API：站点、页面布局、区块、内容、菜单、CSS、JS、发布与运维巡检。统一信封 {status,msg,data}；成功 status=200，业务失败 status=201。"
+        "description": "面向 AI Agent 与外部程序的站点管理 API：站点、页面布局、区块、内容、菜单、CSS、JS、发布与运维巡检。统一信封 {status,msg,data}；成功 status=200，业务失败 status=201。",
+        "x-api-meta": "/api/meta",
+        "x-permission-fields": [
+            "x-action-key",
+            "x-required-site-level"
+        ]
     },
     "servers": [
         {
@@ -81,7 +86,8 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "authapi/login"
             }
         },
         "/auth/me": {
@@ -107,7 +113,8 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "authapi/me"
             }
         },
         "/auth/logout": {
@@ -133,7 +140,8 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "authapi/logout"
             }
         },
         "/auth/refresh": {
@@ -159,7 +167,8 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "authapi/refresh"
             }
         },
         "/": {
@@ -181,7 +190,8 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "system/catalog"
             }
         },
         "/system/health": {
@@ -203,7 +213,8 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "system/health"
             }
         },
         "/system/catalog": {
@@ -225,7 +236,8 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "system/catalog"
             }
         },
         "/system/openapi": {
@@ -247,7 +259,8 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "system/openapi"
             }
         },
         "/system/block-types": {
@@ -273,7 +286,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "block/types",
+                "x-required-site-level": "read"
             }
         },
         "/system/themes": {
@@ -299,7 +314,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "css/themes",
+                "x-required-site-level": "read"
             }
         },
         "/system/design-tokens": {
@@ -325,7 +342,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "css/tokens",
+                "x-required-site-level": "read"
             }
         },
         "/system/theme-files": {
@@ -351,7 +370,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "css/themefiles",
+                "x-required-site-level": "super"
             }
         },
         "/system/theme-files/{file}": {
@@ -387,7 +408,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "css/readthemefile",
+                "x-required-site-level": "super"
             },
             "put": {
                 "tags": [
@@ -435,7 +458,45 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "css/savethemefile",
+                "x-required-site-level": "super"
+            },
+            "post": {
+                "tags": [
+                    "CSS"
+                ],
+                "summary": "css/savethemefile（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "file",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "css/savethemefile",
+                "x-required-site-level": "super"
             }
         },
         "/sites": {
@@ -491,7 +552,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/index",
+                "x-required-site-level": "read"
             },
             "post": {
                 "tags": [
@@ -533,7 +596,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "site/create",
+                "x-required-site-level": "super"
             }
         },
         "/sites/apply": {
@@ -588,7 +653,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "site/apply",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}": {
@@ -625,7 +692,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/read",
+                "x-required-site-level": "read"
             },
             "put": {
                 "tags": [
@@ -675,7 +744,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "site/update",
+                "x-required-site-level": "admin"
             },
             "delete": {
                 "tags": [
@@ -718,7 +789,45 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/delete",
+                "x-required-site-level": "admin"
+            },
+            "post": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "site/update（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/update",
+                "x-required-site-level": "admin"
             }
         },
         "/sites/{site}/context": {
@@ -755,7 +864,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/context",
+                "x-required-site-level": "read"
             }
         },
         "/sites/{site}/health": {
@@ -792,7 +903,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/health",
+                "x-required-site-level": "read"
             }
         },
         "/sites/{site}/publish": {
@@ -829,7 +942,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/publish",
+                "x-required-site-level": "admin"
             },
             "get": {
                 "tags": [
@@ -864,7 +979,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/lastpublish",
+                "x-required-site-level": "read"
             }
         },
         "/sites/{site}/cache/purge": {
@@ -901,7 +1018,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/purge",
+                "x-required-site-level": "admin"
             }
         },
         "/sites/{site}/schedule": {
@@ -938,7 +1057,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/schedule",
+                "x-required-site-level": "read"
             }
         },
         "/sites/{site}/schedule/run": {
@@ -975,7 +1096,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/runschedule",
+                "x-required-site-level": "admin"
             }
         },
         "/sites/{site}/domains": {
@@ -1012,7 +1135,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/domains",
+                "x-required-site-level": "read"
             },
             "post": {
                 "tags": [
@@ -1062,7 +1187,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "site/adddomain",
+                "x-required-site-level": "admin"
             }
         },
         "/domains/{id}": {
@@ -1113,7 +1240,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "site/updatedomain",
+                "x-required-site-level": "admin"
             },
             "delete": {
                 "tags": [
@@ -1148,7 +1277,45 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "site/deletedomain",
+                "x-required-site-level": "admin"
+            },
+            "post": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "site/updatedomain（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/updatedomain",
+                "x-required-site-level": "admin"
             }
         },
         "/sites/{site}/pages": {
@@ -1185,7 +1352,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "page/index",
+                "x-required-site-level": "read"
             },
             "post": {
                 "tags": [
@@ -1238,7 +1407,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "page/create",
+                "x-required-site-level": "write"
             }
         },
         "/pages/{id}": {
@@ -1275,7 +1446,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "page/read",
+                "x-required-site-level": "read"
             },
             "put": {
                 "tags": [
@@ -1325,7 +1498,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "page/update",
+                "x-required-site-level": "write"
             },
             "delete": {
                 "tags": [
@@ -1367,7 +1542,45 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "page/delete",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "页面"
+                ],
+                "summary": "page/update（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "page/update",
+                "x-required-site-level": "write"
             }
         },
         "/pages/{id}/publish": {
@@ -1404,7 +1617,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "page/publish",
+                "x-required-site-level": "write"
             }
         },
         "/pages/{id}/unpublish": {
@@ -1441,7 +1656,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "page/unpublish",
+                "x-required-site-level": "write"
             }
         },
         "/pages/{id}/layout": {
@@ -1478,7 +1695,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "page/layout",
+                "x-required-site-level": "read"
             },
             "put": {
                 "tags": [
@@ -1548,7 +1767,45 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "page/savelayout",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "页面"
+                ],
+                "summary": "page/savelayout（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "page/savelayout",
+                "x-required-site-level": "write"
             }
         },
         "/pages/{id}/blocks": {
@@ -1606,7 +1863,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "page/addblock",
+                "x-required-site-level": "write"
             }
         },
         "/pages/{id}/duplicate": {
@@ -1657,7 +1916,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "page/duplicate",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/blocks": {
@@ -1694,7 +1955,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "block/index",
+                "x-required-site-level": "read"
             },
             "post": {
                 "tags": [
@@ -1755,7 +2018,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "block/create",
+                "x-required-site-level": "write"
             }
         },
         "/blocks/{id}": {
@@ -1792,7 +2057,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "block/read",
+                "x-required-site-level": "read"
             },
             "put": {
                 "tags": [
@@ -1842,7 +2109,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "block/update",
+                "x-required-site-level": "write"
             },
             "delete": {
                 "tags": [
@@ -1877,7 +2146,45 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "block/delete",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "区块"
+                ],
+                "summary": "block/update（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "block/update",
+                "x-required-site-level": "write"
             }
         },
         "/blocks/{id}/placement": {
@@ -1930,7 +2237,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "block/placement",
+                "x-required-site-level": "write"
             },
             "delete": {
                 "tags": [
@@ -1973,7 +2282,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "block/unplacement",
+                "x-required-site-level": "write"
             }
         },
         "/blocks/validate": {
@@ -2016,7 +2327,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "block/validate",
+                "x-required-site-level": "read"
             }
         },
         "/sites/{site}/contents": {
@@ -2106,7 +2419,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "content/index",
+                "x-required-site-level": "read"
             },
             "post": {
                 "tags": [
@@ -2162,7 +2477,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "content/create",
+                "x-required-site-level": "write"
             }
         },
         "/contents/{id}": {
@@ -2199,7 +2516,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "content/read",
+                "x-required-site-level": "read"
             },
             "put": {
                 "tags": [
@@ -2249,7 +2568,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "content/update",
+                "x-required-site-level": "write"
             },
             "delete": {
                 "tags": [
@@ -2284,7 +2605,45 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "content/delete",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "内容"
+                ],
+                "summary": "content/update（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "content/update",
+                "x-required-site-level": "write"
             }
         },
         "/contents/{id}/publish": {
@@ -2335,7 +2694,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "content/publish",
+                "x-required-site-level": "write"
             }
         },
         "/contents/{id}/unpublish": {
@@ -2372,7 +2733,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "content/unpublish",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/contents/batch": {
@@ -2431,7 +2794,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "content/batch",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/contents/import": {
@@ -2498,7 +2863,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "content/import",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/contents/export": {
@@ -2535,7 +2902,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "content/export",
+                "x-required-site-level": "read"
             }
         },
         "/sites/{site}/categories": {
@@ -2572,7 +2941,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "content/categories",
+                "x-required-site-level": "read"
             },
             "post": {
                 "tags": [
@@ -2623,7 +2994,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "content/createcategory",
+                "x-required-site-level": "write"
             }
         },
         "/categories/{id}": {
@@ -2674,7 +3047,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "content/updatecategory",
+                "x-required-site-level": "write"
             },
             "delete": {
                 "tags": [
@@ -2709,7 +3084,45 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "content/deletecategory",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "内容"
+                ],
+                "summary": "content/updatecategory（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "content/updatecategory",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/menus": {
@@ -2746,7 +3159,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "menu/index",
+                "x-required-site-level": "read"
             },
             "put": {
                 "tags": [
@@ -2810,7 +3225,45 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "menu/save",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "菜单"
+                ],
+                "summary": "menu/save（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "menu/save",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/menus/item": {
@@ -2863,7 +3316,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "menu/create",
+                "x-required-site-level": "write"
             }
         },
         "/menus/{id}": {
@@ -2914,7 +3369,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "menu/update",
+                "x-required-site-level": "write"
             },
             "delete": {
                 "tags": [
@@ -2949,7 +3406,45 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "menu/delete",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "菜单"
+                ],
+                "summary": "menu/update（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "menu/update",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/css": {
@@ -2986,7 +3481,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "css/index",
+                "x-required-site-level": "read"
             },
             "post": {
                 "tags": [
@@ -3038,7 +3535,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "css/create",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/css/compiled": {
@@ -3082,7 +3581,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "css/compiled",
+                "x-required-site-level": "read"
             }
         },
         "/css/{id}": {
@@ -3119,7 +3620,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "css/read",
+                "x-required-site-level": "read"
             },
             "put": {
                 "tags": [
@@ -3168,7 +3671,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "css/update",
+                "x-required-site-level": "write"
             },
             "delete": {
                 "tags": [
@@ -3203,7 +3708,45 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "css/delete",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "CSS"
+                ],
+                "summary": "css/update（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "css/update",
+                "x-required-site-level": "write"
             }
         },
         "/css/validate": {
@@ -3243,7 +3786,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "css/validate",
+                "x-required-site-level": "read"
             }
         },
         "/sites/{site}/js": {
@@ -3280,7 +3825,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "js/index",
+                "x-required-site-level": "read"
             },
             "post": {
                 "tags": [
@@ -3332,7 +3879,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "js/create",
+                "x-required-site-level": "write"
             }
         },
         "/sites/{site}/js/compiled": {
@@ -3377,7 +3926,9 @@
                         },
                         "description": "真实页面 slug，或 category/detail/search"
                     }
-                ]
+                ],
+                "x-action-key": "js/compiled",
+                "x-required-site-level": "read"
             }
         },
         "/js/{id}": {
@@ -3414,7 +3965,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "js/read",
+                "x-required-site-level": "read"
             },
             "put": {
                 "tags": [
@@ -3463,7 +4016,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "js/update",
+                "x-required-site-level": "write"
             },
             "delete": {
                 "tags": [
@@ -3498,7 +4053,45 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "js/delete",
+                "x-required-site-level": "write"
+            },
+            "post": {
+                "tags": [
+                    "JS"
+                ],
+                "summary": "js/update（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "js/update",
+                "x-required-site-level": "write"
             }
         },
         "/js/validate": {
@@ -3538,7 +4131,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "js/validate",
+                "x-required-site-level": "read"
             }
         },
         "/recycle/list": {
@@ -3606,7 +4201,9 @@
                             "type": "integer"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "recycle/index",
+                "x-required-site-level": "read"
             }
         },
         "/recycle/restore": {
@@ -3647,7 +4244,9 @@
                             }
                         }
                     }
-                }
+                },
+                "x-action-key": "recycle/restore",
+                "x-required-site-level": "write"
             }
         },
         "/upload/image": {
@@ -3683,7 +4282,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "upload/image",
+                "x-required-site-level": "write"
             }
         },
         "/upload/file": {
@@ -3719,7 +4320,9 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "upload/file",
+                "x-required-site-level": "write"
             }
         },
         "/upload/files": {
@@ -3756,7 +4359,748 @@
                             "type": "string"
                         }
                     }
-                ]
+                ],
+                "x-action-key": "upload/index",
+                "x-required-site-level": "read"
+            }
+        },
+        "/meta": {
+            "get": {
+                "tags": [
+                    "系统"
+                ],
+                "summary": "产品身份与权限模型元数据",
+                "description": "",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-action-key": "system/meta"
+            }
+        },
+        "/auth/can": {
+            "post": {
+                "tags": [
+                    "认证"
+                ],
+                "summary": "操作权限预检",
+                "description": "",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": true
+                            },
+                            "example": {
+                                "site": "kesui",
+                                "action": "page/update"
+                            }
+                        }
+                    }
+                },
+                "x-action-key": "authapi/can"
+            }
+        },
+        "/sites/{site}/releases": {
+            "get": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "发布快照列表",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/releases",
+                "x-required-site-level": "read"
+            }
+        },
+        "/sites/{site}/releases/{release}/diff": {
+            "get": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "发布快照与当前差异",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "release",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/releasediff",
+                "x-required-site-level": "read"
+            }
+        },
+        "/sites/{site}/releases/{release}": {
+            "get": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "发布快照详情",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "release",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/release",
+                "x-required-site-level": "read"
+            },
+            "delete": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "删除发布快照",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "release",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/deleterelease",
+                "x-required-site-level": "admin"
+            }
+        },
+        "/sites/{site}/releases/{release}/rollback": {
+            "post": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "回滚到发布快照",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "release",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/rollback",
+                "x-required-site-level": "admin"
+            }
+        },
+        "/sites/{site}/releases/{release}/delete": {
+            "post": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "删除发布快照",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "release",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/deleterelease",
+                "x-required-site-level": "admin"
+            }
+        },
+        "/sites/{site}/delete": {
+            "post": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "site/delete（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "site",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/delete",
+                "x-required-site-level": "admin"
+            }
+        },
+        "/domains/{id}/delete": {
+            "post": {
+                "tags": [
+                    "站点"
+                ],
+                "summary": "site/deletedomain（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "site/deletedomain",
+                "x-required-site-level": "admin"
+            }
+        },
+        "/pages/{id}/delete": {
+            "post": {
+                "tags": [
+                    "页面"
+                ],
+                "summary": "page/delete（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "page/delete",
+                "x-required-site-level": "write"
+            }
+        },
+        "/blocks/{id}/unplacement": {
+            "post": {
+                "tags": [
+                    "区块"
+                ],
+                "summary": "block/unplacement（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "block/unplacement",
+                "x-required-site-level": "write"
+            }
+        },
+        "/blocks/{id}/delete": {
+            "post": {
+                "tags": [
+                    "区块"
+                ],
+                "summary": "block/delete（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "block/delete",
+                "x-required-site-level": "write"
+            }
+        },
+        "/contents/batch": {
+            "post": {
+                "tags": [
+                    "内容"
+                ],
+                "summary": "content/batch（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-action-key": "content/batch",
+                "x-required-site-level": "write"
+            }
+        },
+        "/contents/{id}/delete": {
+            "post": {
+                "tags": [
+                    "内容"
+                ],
+                "summary": "content/delete（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "content/delete",
+                "x-required-site-level": "write"
+            }
+        },
+        "/categories/{id}/delete": {
+            "post": {
+                "tags": [
+                    "内容"
+                ],
+                "summary": "content/deletecategory（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "content/deletecategory",
+                "x-required-site-level": "write"
+            }
+        },
+        "/menus/{id}/delete": {
+            "post": {
+                "tags": [
+                    "菜单"
+                ],
+                "summary": "menu/delete（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "menu/delete",
+                "x-required-site-level": "write"
+            }
+        },
+        "/css/{id}/delete": {
+            "post": {
+                "tags": [
+                    "CSS"
+                ],
+                "summary": "css/delete（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "css/delete",
+                "x-required-site-level": "write"
+            }
+        },
+        "/js/{id}/delete": {
+            "post": {
+                "tags": [
+                    "JS"
+                ],
+                "summary": "js/delete（兼容入口）",
+                "description": "路由表已有、由 OpenAPI 权限元数据同步脚本自动补充的接口声明；详细字段以对应控制器/技能文档为准。",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "统一信封；业务成功 status=200，业务失败 status=201",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-action-key": "js/delete",
+                "x-required-site-level": "write"
             }
         }
     },
@@ -3785,7 +5129,11 @@
                         "type": "string"
                     },
                     "data": {
-                        "description": "业务数据；列表为 {rows,total,page,limit,pages}"
+                        "description": "业务数据；权限失败时可能是 {required_level,current_level,...} 等上下文"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "统一机器错误码；详见 GET /api/meta 的 errors.codes"
                     }
                 }
             }

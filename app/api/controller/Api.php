@@ -21,6 +21,7 @@
 namespace app\api\controller;
 
 use app\api\service\SiteGrantService;
+use base\ApiException;
 use data\model\Site;
 use think\exception\ValidateException;
 use think\facade\Log;
@@ -68,6 +69,28 @@ class Api extends Common
     protected function fail(string $msg, $code = null)
     {
         return json(['status' => $code ?? $this->errorCode, 'msg' => $msg]);
+    }
+
+    /**
+     * 带统一机器错误码的失败响应
+     *
+     * 说明：旧客户端仍可只看 status/msg；新客户端用 code 判定原因，
+     * 权限/档位相关上下文放在 data 里（结构固定）。
+     *
+     * @param string     $msg       可安全展示的业务文案
+     * @param string     $errorCode 统一错误码
+     * @param array      $data      可公开的上下文
+     * @param string|int $status    兼容旧业务码（默认 201）
+     * @return \think\response\Json
+     */
+    protected function failWithError(string $msg, string $errorCode, array $data = [], $status = null)
+    {
+        $res = ['status' => $status ?? $this->errorCode, 'msg' => $msg, 'code' => $errorCode];
+        if ($data !== []) {
+            $res['data'] = $data;
+        }
+
+        return json($res);
     }
 
     /**
@@ -267,7 +290,7 @@ class Api extends Common
     {
         $site = \app\api\service\SiteApiService::findSite($key, $onlyActive);
         if ($site === null) {
-            throw new \RuntimeException('站点不存在或已删除：' . $key);
+            throw new ApiException('站点不存在或已删除：' . $key, 'SITE_FORBIDDEN');
         }
 
         // 站点级授权（2026-12-03）：按**当前动作**登记所需等级校验；超管不受限，无授权即拒。
@@ -331,6 +354,8 @@ class Api extends Common
     {
         try {
             return $fn();
+        } catch (ApiException $e) {
+            return $this->failWithError($e->getMessage(), $e->getApiCode(), $e->getDetails());
         } catch (ValidateException $e) {
             return $this->fail($e->getMessage());
         } catch (\RuntimeException $e) {

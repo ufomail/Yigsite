@@ -20,10 +20,10 @@ class JwtAuth
 		// 本项目的 JWT 校验只认裸 token，这里统一剥掉前缀，两种写法都可用）
 		$token = is_string($token) ? (string) preg_replace('/^Bearer\s+/i', '', trim($token)) : $token;
 		if(!$token){
-			return json(['status'=>config('my.errorCode'),'msg'=>'token不能为空']);
+			return json(['status'=>config('my.errorCode'),'code'=>'AUTH_REQUIRED','msg'=>'token不能为空']);
 		}
 		if(count(explode('.',$token)) <> 3){
-			return json(['status'=>config('my.errorCode'),'msg'=>'token格式错误']);
+			return json(['status'=>config('my.errorCode'),'code'=>'TOKEN_INVALID','msg'=>'token格式错误']);
 		}
 		$jwt = Jwt::getInstance();
 		// JWT 参数：优先应用级 config（jwt_iss/jwt_aud/jwt_secret，见
@@ -38,14 +38,14 @@ class JwtAuth
 		try {
 			$payload = $jwt->decode();
 		} catch (\Firebase\JWT\ExpiredException $e) {
-			return json(['status'=>config('my.jwtExpireCode'),'msg'=>'token过期']);
+			return json(['status'=>config('my.jwtExpireCode'),'code'=>'TOKEN_INVALID','msg'=>'token过期']);
 		} catch (\Throwable $e) {
-			return json(['status'=>config('my.jwtErrorCode'),'msg'=>'token失效']);
+			return json(['status'=>config('my.jwtErrorCode'),'code'=>'TOKEN_INVALID','msg'=>'token失效']);
 		}
 
 		// 注销黑名单（2026-10-22）：退出登录后 token 在 exp 前仍会带签名，必须服务端拒绝
 		if (JwtBlacklist::isRevoked($token)) {
-			return json(['status'=>config('my.jwtErrorCode'),'msg'=>'token已注销']);
+			return json(['status'=>config('my.jwtErrorCode'),'code'=>'TOKEN_INVALID','msg'=>'token已注销']);
 		}
 
 		// ── 双凭证分流（2026-10-11）：client JWT（typ=client + sub=client_id，Oauth::token 签发）
@@ -61,7 +61,7 @@ class JwtAuth
 				->where('expires_at', '>', $now)
 				->find();
 			if (!$row) {
-				return json(['status'=>config('my.jwtErrorCode'),'msg'=>'token失效']);
+				return json(['status'=>config('my.jwtErrorCode'),'code'=>'TOKEN_INVALID','msg'=>'token失效']);
 			}
 			$row->save(['last_used_at' => $now]);
 			$request->uid = 'c:' . $sub;
@@ -77,7 +77,7 @@ class JwtAuth
 			if ($user === null) {
 				// 2026-10-22 收口：token 签名有效 ≠ 用户仍存在/仍启用。
 				// 原实现只验签，已删除/禁用用户拿旧 token 仍可调全部接口（最长 jwt_expire 窗口）。
-				return json(['status'=>config('my.jwtErrorCode'),'msg'=>'账号不存在或已停用']);
+				return json(['status'=>config('my.jwtErrorCode'),'code'=>'ACCOUNT_UNAVAILABLE','msg'=>'账号不存在或已停用']);
 			}
 			$request->uid  = $uid;
 			$request->user = $user;
@@ -104,12 +104,12 @@ class JwtAuth
 				$except = $this->nodeGuardExcept();
 				$key = strtolower($ctrl . '/' . $act);
 				if (!in_array($key, $except, true) && !has_node_for_user($uid, $node, $app)) {
-					return json(['status'=>config('my.errorCode'),'msg'=>'没有该操作权限','node'=>$node], 403);
+					return json(['status'=>config('my.errorCode'),'code'=>'NODE_FORBIDDEN','msg'=>'没有该操作权限','node'=>$node], 403);
 				}
 			}
 			return ApiProjection::filter($request, $next($request));
 		}else{
-			return json(['status'=>config('my.jwtErrorCode'),'msg'=>'token失效']);
+			return json(['status'=>config('my.jwtErrorCode'),'code'=>'TOKEN_INVALID','msg'=>'token失效']);
 		}
     }
 
