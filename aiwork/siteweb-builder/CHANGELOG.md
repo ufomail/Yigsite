@@ -1,5 +1,14 @@
 # 变更日志
 
+## v1.14.1 — 2026-12-18
+
+在包根目录加入 Yigsite 图标，便于 WorkBuddy 技能展示。
+
+新增：
+
+- `icon.png`：512×512 PNG（`brand/yigsite-icon.png`），随包分发。
+- `manifest.json` 增加 `icon: "icon.png"` 字段（`scripts/build-manifest.php` 自动写入）。
+
 ## v1.14.0 — 2026-12-18
 
 按产品经理评审优化首次接入体验：默认路径更清晰、凭据不在聊天中传递、doctor 输出收敛；接口与字段不变。

@@ -1,6 +1,6 @@
 ---
 name: siteweb-builder
-version: "1.14.0"
+version: "1.14.1"
 display_name: "艺个站 · AI 建站与装修"
 display_name_en: "Yigsite · AI Site Builder"
 description: 用站点 API（/api）完成单站点官网从需求确认、页面布局、区块编排、内容上传、CSS 设计、动效配置到发布与巡检的全流程。触发词：建站、做官网、改官网、装修网站、站点管理、页面布局、区块、加动效、上传内容、网站菜单、CSS 设计、发布网站、站点巡检、截图改站、按图改站、页面截图、设计稿还原、照图修改、仿站、siteweb、AI 建站。

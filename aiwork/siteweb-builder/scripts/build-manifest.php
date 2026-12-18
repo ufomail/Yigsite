@@ -79,8 +79,11 @@ $manifest = [
     'built_at'   => (new DateTimeImmutable('now', new DateTimeZone('Asia/Shanghai')))->format('c'),
     'file_count' => count($files),
     'total_bytes'=> array_sum(array_column($files, 'bytes')),
-    'files'      => $files,
 ];
+if (is_file($root . '/icon.png')) {
+    $manifest['icon'] = 'icon.png';
+}
+$manifest['files'] = $files;
 
 $json = json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 if ($json === false || file_put_contents($manifestPath, $json . "\n") === false) {

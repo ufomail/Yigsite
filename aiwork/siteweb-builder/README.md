@@ -1,10 +1,14 @@
-# siteweb-builder v1.14.0 · 单站点建站与运维技能包
+# siteweb-builder v1.14.1 · 单站点建站与运维技能包
 
 > 给 AI Agent（Claude Code / DSH / Cursor / 自研 agent）用的一套「说明书 + 流程 + 接口契约」，
 > 让它能通过本站 API 完成：建站、改版、发内容、调样式、发布、巡检、回滚。
 > **给你的 agent 读的就是这个目录。**
 
 ---
+
+## v1.14.1 更新点（2026-12-18）
+
+- 包根目录新增 **Yigsite 图标 `icon.png`**（512×512 PNG，来自 `brand/yigsite-icon.png`），并写入 `manifest.json` 的 `icon` 字段；WorkBuddy 上架时可直接使用该图标（若平台要求单独上传，也使用同一个文件）。
 
 ## v1.14.0 更新点（2026-12-18）
 

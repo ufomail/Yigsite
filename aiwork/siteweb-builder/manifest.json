@@ -1,14 +1,15 @@
 {
     "name": "siteweb-builder",
-    "version": "1.14.0",
-    "built_at": "2026-12-18T02:40:38+08:00",
-    "file_count": 36,
-    "total_bytes": 432418,
+    "version": "1.14.1",
+    "built_at": "2026-12-18T12:08:50+08:00",
+    "file_count": 37,
+    "total_bytes": 587049,
+    "icon": "icon.png",
     "files": [
         {
             "path": "CHANGELOG.md",
-            "bytes": 20006,
-            "sha256": "247dc9beca7d04fac8d6c3e7d98b57b60846b96d6bb237bef01dadb405b1962c"
+            "bytes": 20304,
+            "sha256": "2d45865706fd9c47babece77609c744c19d1871b300240a3f1fde6427bcbf2c3"
         },
         {
             "path": "INSTALL.md",
@@ -17,13 +18,13 @@
         },
         {
             "path": "README.md",
-            "bytes": 11886,
-            "sha256": "4a0d374a331d1927b2352a28538a4570d902eb07fcff01c135a043ae416a2d3d"
+            "bytes": 12187,
+            "sha256": "58f297bf0846b943596283070d771fbdb324af4e972389b118ccf1b768612c89"
         },
         {
             "path": "SKILL.md",
             "bytes": 78909,
-            "sha256": "42d61c659dc2f16da3283b456f7d8f30b5c50c7796206a0f141b46cb68781957"
+            "sha256": "392b6f77974e65c3c429df43f62a06f055bb8420f559ab4de27584edada5940f"
         },
         {
             "path": "START_HERE.md",
@@ -59,6 +60,11 @@
             "path": "handover.md",
             "bytes": 3244,
             "sha256": "8f4eebf5d89a01e1d144177c9339129c2a7adccba7aad23cf486f202063cb844"
+        },
+        {
+            "path": "icon.png",
+            "bytes": 153957,
+            "sha256": "0eb03ced87535e9be3c998824391225d67d00e8b3d81c42600f298fe564e48e1"
         },
         {
             "path": "preflight-checklist.md",
@@ -147,8 +153,8 @@
         },
         {
             "path": "scripts/build-manifest.php",
-            "bytes": 2879,
-            "sha256": "238cf70bdf435ffef82f82c4d2b4e3e40fb84771c739913673363f2cb167907b"
+            "bytes": 2954,
+            "sha256": "99c92a598bda7129d69c1395375f769e5b8925ec39ce759cb1be95f73b69522e"
         },
         {
             "path": "scripts/contents-demo.json",
