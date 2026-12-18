@@ -1,6 +1,6 @@
 ---
 name: siteweb-builder
-version: "1.14.1"
+version: "1.14.2"
 display_name: "艺个站 · AI 建站与装修"
 display_name_en: "Yigsite · AI Site Builder"
 description: 用站点 API（/api）完成单站点官网从需求确认、页面布局、区块编排、内容上传、CSS 设计、动效配置到发布与巡检的全流程。触发词：建站、做官网、改官网、装修网站、站点管理、页面布局、区块、加动效、上传内容、网站菜单、CSS 设计、发布网站、站点巡检、截图改站、按图改站、页面截图、设计稿还原、照图修改、仿站、siteweb、AI 建站。
@@ -8,13 +8,13 @@ description_zh: "用站点 API 完成单站点官网从需求确认、页面布�
 description_en: "Build and maintain a single-site website through the Siteweb API: requirement intake, navigation, page layout, content upload, CSS/JS design, motion, publishing, and ongoing QA. Supports site cloning and screenshot-driven edits."
 author: "Yigsite"
 examples_zh:
-  - "帮我把首页首屏标题改成「每周三烘一次，周四送到你家」，副标题缩短一点"
-  - "给功能网格加淡入上浮的动效，时长 900，子项错峰 120"
-  - "写一篇烘焙笔记，下周一早上 9 点自动发布"
+  - "我还没有站点，先告诉我托管注册和本机安装怎么选，给我链接"
+  - "帮我做一个 5 页公司官网，先出蓝图和页面清单给我确认"
+  - "把首页首屏标题改短一点，先给方案，确认后再发布并检查前台是否正常"
 examples_en:
-  - "Change the homepage hero title and shorten the subtitle"
-  - "Add a fade-up motion to the feature grid, 900ms, 120ms stagger"
-  - "Write a roasting note and schedule it for next Monday 9am"
+  - "I don't have a site yet. Tell me whether hosted signup or local install fits me and send the links."
+  - "Build a 5-page company website for me and show the blueprint and page list for confirmation first."
+  - "Shorten the homepage hero title, show me the plan first, then publish and verify the live site."
 user-invocable: true
 ---
 

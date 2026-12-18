@@ -1,15 +1,15 @@
 {
     "name": "siteweb-builder",
-    "version": "1.14.1",
-    "built_at": "2026-12-18T12:08:50+08:00",
+    "version": "1.14.2",
+    "built_at": "2026-12-18T12:10:25+08:00",
     "file_count": 37,
-    "total_bytes": 587049,
+    "total_bytes": 587978,
     "icon": "icon.png",
     "files": [
         {
             "path": "CHANGELOG.md",
-            "bytes": 20304,
-            "sha256": "2d45865706fd9c47babece77609c744c19d1871b300240a3f1fde6427bcbf2c3"
+            "bytes": 20868,
+            "sha256": "889059174ef12da7eb4adbd82da0fd1fcadcbf4c4180408df6e50b2a70b76331"
         },
         {
             "path": "INSTALL.md",
@@ -18,13 +18,13 @@
         },
         {
             "path": "README.md",
-            "bytes": 12187,
-            "sha256": "58f297bf0846b943596283070d771fbdb324af4e972389b118ccf1b768612c89"
+            "bytes": 12409,
+            "sha256": "9ce5cb2c1355cc6e5ccbfd9feccd72435b979b45ebc8c7cde9e7082c1873d105"
         },
         {
             "path": "SKILL.md",
-            "bytes": 78909,
-            "sha256": "392b6f77974e65c3c429df43f62a06f055bb8420f559ab4de27584edada5940f"
+            "bytes": 79052,
+            "sha256": "08ecee0f55c74b7356c2669703c19cb7dfdffc5f839ba77e1d0bf0d9097b8747"
         },
         {
             "path": "START_HERE.md",
